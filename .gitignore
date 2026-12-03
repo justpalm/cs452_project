@@ -1,0 +1,15 @@
+# Local secrets and dependencies anywhere in the repository
+**/node_modules/
+**/.env*
+!**/.env.example
+**/.next/
+**/out/
+**/coverage/
+**/*.tsbuildinfo
+.DS_Store
+Thumbs.db
+*.log
+
+# Downloaded source material and generated embeddings stay local.
+data/
+
