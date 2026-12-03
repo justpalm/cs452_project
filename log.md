@@ -8,7 +8,11 @@ HOURS : 1.75
 - Started to work on the ERD diagram, which I am saving on LucidChart. From there we will build out the architecture and find out what can and should work.
 
 ## 2026-12-03
-**Hours worked:** [Add hours]
+**Hours worked:** 2.5 hours
 - Investigated deterministic scripture URL generation and explored linking directly to general conference talks and BYU Speeches.
 - Refined the MVP development roadmap into six milestones, separating infrastructure, UI, data ingestion, retrieval, AI integration, and evaluation.
 - Identified outstanding architectural decisions involving passage chunking, embedding models, runtime text retrieval, and content permissions.
+- Built out repo architecture. Decided ultimately that BYU speeches and scriptures will be the move. Deterministically building the urls will be better from local pdfs
+- Church is still strict abuot scrapping. Consulted old embeddings and think they won't be helpful. I do have the raw text though, could possibly get paragraphs out of it, but need to check that
+- ERD seems to be done. Supabase is setup and integration should be ready with that.
+- BYU Speeches should be deterministic enough too.
