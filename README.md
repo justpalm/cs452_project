@@ -71,3 +71,9 @@ embeddings. A Supabase publishable key may be exposed to the browser; database
 policies must enforce data access when the schema is introduced. Provider keys
 and any Supabase secret key belong only in server-side environment variables.
 
+
+## Original project proposal
+
+See the [original project proposal](docs/project-proposal.md) for the initial
+project goals, design sketches, and source-permission considerations. The current
+implementation decisions are recorded in [architecture decisions](docs/decisions.md).

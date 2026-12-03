@@ -103,3 +103,22 @@ until the work has been reviewed personally.
   `main` branch. `git remote -v` confirmed the fetch and push URLs. No commits,
   pulls, merges, or pushes were performed; local files remain uncommitted.
 - Review: TODO
+
+## 2026-12-03: Integrate the existing GitHub history
+
+- Tool: OpenAI Codex and Git CLI.
+- Task: Resolve the rejected push by integrating the existing GitHub history
+  with the locally committed application foundation and retrying the push.
+- Files changed: [README.md](README.md),
+  [docs/project-proposal.md](docs/project-proposal.md) (new file), and
+  [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). The existing GitHub class log,
+  [log.md](log.md), was brought into the local working tree unchanged.
+- Work performed: Fetched `origin/main` and identified independent histories.
+  Merged both histories, resolving the README conflict by keeping the local
+  setup guide and preserving the remote proposal verbatim in its own document.
+  Added links from the setup guide to the original proposal and current decisions.
+- Validation: Checked that both original branch tips are ancestors of the merge,
+  the proposal and class log match the remote originals, and the merge contains
+  no conflict markers or whitespace errors. No application code was changed.
+  Push and synchronization results are reported in the accompanying session.
+- Review: TODO
