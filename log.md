@@ -19,8 +19,8 @@ HOURS : 1.75
 
 ## 2026-12-04
 **Hours worked:** [1.75]
--Enabled pgvector in Supabase and verified communication between the browser, Next.js server, and PostgreSQL database. Added database health checks and confirmed lint, type checking, production build, and vector tests passed.
--Refined the Lucidchart ERD’s publication, content-chunk, and message fields; removed redundant chunk metadata and clarified scripture and speech passage references.
--Documented integer identifiers and shared registries for parsing, chunking, and embedding configurations, leaving exact strategies and model selection pending. Updated setup documentation and installed a reusable daily project logger skill.
+- Enabled pgvector in Supabase and verified communication between the browser, Next.js server, and PostgreSQL database. Added database health checks and confirmed lint, type checking, production build, and vector tests passed.
+- Refined the Lucidchart ERD’s publication, content-chunk, and message fields; removed redundant chunk metadata and clarified scripture and speech passage references.
+- Documented integer identifiers and shared registries for parsing, chunking, and embedding configurations, leaving exact strategies and model selection pending. Updated setup documentation and installed a reusable daily project logger skill.
 - Documented the decision to use positive integer identifiers for parsing, chunking, and embedding configurations, with immutable shared definitions and rules for rejecting unknown identifiers and matching query embeddings.
 - Added separate strategy registry tables with unassigned placeholders and candidate scripture/speech grouping rules; model selection, exact extraction rules, and schema implementation remain pending.
