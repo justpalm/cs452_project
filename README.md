@@ -53,6 +53,53 @@ npm run build
 | [docs/decisions.md](./docs/decisions.md) | Architecture decisions and unresolved choices |
 | [AGENTS.md](./AGENTS.md) | Project references and contributor instructions |
 
+The main directories and selected files are shown below. Dependencies, build
+output, and local environment files are omitted. Ingestion, retrieval, generation,
+and features currently contain README guidance for future implementation.
+
+```text
+gospel_ai/
+├── README.md
+├── AGENTS.md
+├── AI-ATTRIBUTION.md
+├── log.md
+├── database/
+│   ├── README.md
+│   ├── migrations/
+│   └── seeds/
+├── docs/
+│   ├── decisions.md
+│   ├── project-proposal.md
+│   └── roadmap.md
+└── frontend/
+    ├── package.json
+    ├── next.config.ts
+    ├── tsconfig.json
+    ├── public/
+    └── src/
+        ├── app/
+        │   ├── api/
+        │   │   └── health/
+        │   │       └── route.ts
+        │   ├── globals.css
+        │   ├── layout.tsx
+        │   └── page.tsx
+        ├── components/
+        │   ├── health-check.tsx
+        │   └── ui/
+        │       ├── button.tsx
+        │       └── card.tsx
+        ├── features/
+        ├── lib/
+        │   └── utils.ts
+        └── server/
+            ├── db/
+            │   └── client.ts
+            ├── generation/
+            ├── ingestion/
+            └── retrieval/
+```
+
 Next.js supplies the backend inside this application. There is no separate
 backend service to run. Keep database access and AI calls in `src/server`, with
 `server-only` imports protecting implementation modules from client imports.

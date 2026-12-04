@@ -122,3 +122,15 @@ until the work has been reviewed personally.
   no conflict markers or whitespace errors. No application code was changed.
   Push and synchronization results are reported in the accompanying session.
 - Review: TODO
+
+## 2026-12-03: Add a repository directory tree
+
+- Tool: OpenAI Codex.
+- Task: Append a directory tree to the repository layout documentation.
+- Files changed: [README.md](README.md) and
+  [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Added a tree of the main directories and selected files,
+  noting omitted local/generated files and the modules that contain only guidance.
+- Validation: Compared tree entries with the current filesystem and checked
+  the diff for whitespace errors. No application code was changed.
+- Review: TODO
