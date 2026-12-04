@@ -8,7 +8,7 @@ HOURS : 1.75
 - Started to work on the ERD diagram, which I am saving on LucidChart. From there we will build out the architecture and find out what can and should work.
 
 ## 2026-12-03
-**Hours worked:** 2.5 hours
+**Hours worked:** 2.75 hours
 - Investigated deterministic scripture URL generation and explored linking directly to general conference talks and BYU Speeches.
 - Refined the MVP development roadmap into six milestones, separating infrastructure, UI, data ingestion, retrieval, AI integration, and evaluation.
 - Identified outstanding architectural decisions involving passage chunking, embedding models, runtime text retrieval, and content permissions.
@@ -18,6 +18,9 @@ HOURS : 1.75
 - BYU Speeches should be deterministic enough too.
 
 ## 2026-12-04
-**Hours worked:** [Add hours]
+**Hours worked:** [1.75]
+-Enabled pgvector in Supabase and verified communication between the browser, Next.js server, and PostgreSQL database. Added database health checks and confirmed lint, type checking, production build, and vector tests passed.
+-Refined the Lucidchart ERD’s publication, content-chunk, and message fields; removed redundant chunk metadata and clarified scripture and speech passage references.
+-Documented integer identifiers and shared registries for parsing, chunking, and embedding configurations, leaving exact strategies and model selection pending. Updated setup documentation and installed a reusable daily project logger skill.
 - Documented the decision to use positive integer identifiers for parsing, chunking, and embedding configurations, with immutable shared definitions and rules for rejecting unknown identifiers and matching query embeddings.
 - Added separate strategy registry tables with unassigned placeholders and candidate scripture/speech grouping rules; model selection, exact extraction rules, and schema implementation remain pending.
