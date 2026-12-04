@@ -344,3 +344,12 @@ until the work has been reviewed personally.
 - Files changed: [log.md](log.md) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended).
 - Validation: Reviewed the local README, roadmap, attribution records, Git history and target diff; checked whitespace and preserved the existing log bytes. Application checks do not apply to this Markdown-only update.
 - Review: TODO
+
+
+## 2026-12-04: Resolve diverged main branch
+
+- Tool: OpenAI Codex with sync workflow.
+- Task: Merge origin/main into local main after a non-fast-forward push rejection, preserving existing commits and both dated log entries.
+- Files changed: [log.md](log.md) (merge resolution) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended).
+- Validation: Confirmed the remote December 3 entry and 2.5 hours and local December 4 entry are preserved; checked conflict markers and whitespace. No application code changed during the merge; application checks were not rerun.
+- Review: TODO
