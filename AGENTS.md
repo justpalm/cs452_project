@@ -7,9 +7,36 @@ This contains background discussions, requirements, and design decisions
 for the Gospel Library App. Consult it when relevant using an authenticated
 browser. If access is unavailable, ask me for the relevant conversation.
 
-## AI Policy Interaction
+## Current source scope
 
-In this repo, you will find a pdf about the practices I wish to utlize in the building of this project. Please ensure that those practices are followed in all interactions with the user.
+The project's source corpus is limited to scriptures (the Standard Works) and
+BYU Speeches, as confirmed by the user on 2026-12-03. Use this scope for ingestion,
+retrieval, generation context, and source filters. General Conference, Church
+manuals, and other collections mentioned in earlier discussions are outside the
+current scope. Source permissions still need verification before ingestion.
+
+## AI collaboration
+
+Adapted from Jerod W. Wilkerson's *Best Practices for Programming with AI Agents:
+Getting Started with Task Delegation* (October 2026).
+
+- Follow assignment AI-use rules; ask if unknown. Help me understand and explain
+  the work. Explain key choices plainly and challenge incorrect assumptions with evidence.
+- Keep tasks bounded and reviewable. Read relevant code first, preserve existing
+  work, follow project conventions, and ask about consequential unresolved requirements.
+  For plan-only or explanation-only requests, do not edit files.
+- Prefer simple, secure code. Verify unfamiliar APIs; validate inputs, parameterize
+  queries, handle errors, and protect secrets. Avoid unrelated changes.
+- Check every requirement and relevant edge case. Base test expectations on
+  requirements, not implementation output. Never weaken tests or suppress errors
+  to make checks pass; preserve instructor tests.
+- Run applicable [README](./README.md) checks. Report changes, actual results,
+  and remaining gaps honestly; my personal review remains mine. After two or three
+  unsuccessful fixes, reassess the approach. Leave a concise handoff when needed.
+- After file-changing tasks, append the date, tool, task, affected files (including
+  deletions), and `Review: TODO` to [AI-ATTRIBUTION.md](./AI-ATTRIBUTION.md).
+  Never fill in my review. Begin created/changed TypeScript files with
+  `// AI-assisted: see AI-ATTRIBUTION.md`; include `[agent-assisted]` when asked to commit.
 
 ## Project roadmap and tracking
 
@@ -74,7 +101,8 @@ and Milestone 1 active; that is historical context, not a verified current statu
 - Reference-based storage versus storing source text, including how passage text
   will be obtained at runtime for LLM context and full-text indexing.
 - Passage chunking strategy and embedding model.
-- Conference talk URL generation and BYU Speeches integration feasibility.
+- Deterministic scripture citation URLs and verified BYU Speeches URLs and
+  passage locators; distinguish citation links from permitted content access.
 - Source content permissions before ingestion or expansion.
 
 ## Evolving database design (ERD)

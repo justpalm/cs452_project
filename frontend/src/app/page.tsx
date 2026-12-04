@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 import { BookOpen, CheckCircle2, ArrowUpRight } from "lucide-react";
 
 import { HealthCheck } from "@/components/health-check";
@@ -29,7 +30,7 @@ export default function Home() {
             <CardTitle className="flex items-center gap-2">
               <CheckCircle2 className="size-5" aria-hidden="true" /> Application status
             </CardTitle>
-            <CardDescription>Check that the interface can reach its server.</CardDescription>
+            <CardDescription>Check the server connection to PostgreSQL and pgvector.</CardDescription>
           </CardHeader>
           <CardContent><HealthCheck /></CardContent>
         </Card>
@@ -40,7 +41,7 @@ export default function Home() {
           </CardHeader>
           <CardContent className="space-y-4 text-sm leading-6 text-muted-foreground">
             <p>Start with a small collection, find relevant passages, and return a summary with clickable citations.</p>
-            <p>The database and AI services are not connected yet.</p>
+            <p>Database connectivity can be checked here. Search and AI answers are coming in later milestones.</p>
           </CardContent>
         </Card>
       </div>

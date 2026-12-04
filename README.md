@@ -1,6 +1,7 @@
 # Gospel Library AI
 
-A source-grounded study application. The first product goal is one question in
+A source-grounded study application limited to scriptures (the Standard Works)
+and BYU Speeches. The first product goal is one question in
 Balanced mode returning an answer summary and verifiable source citations.
 
 ## Stack
@@ -24,7 +25,11 @@ npm run dev
 Open http://localhost:3000. The foundation page and `/api/health` work without
 credentials. Add Supabase settings to `.env.local` when connecting a project;
 restart the development server after changing environment variables.
-The status check verifies the Next.js server, not database connectivity.
+The page's **Check database connection** button verifies PostgreSQL SQL execution
+and known pgvector distances through the Next.js server. It requires the migration
+described in [database setup](database/README.md).
+`/api/health` checks server liveness only; `/api/health/database` checks database
+readiness and returns HTTP 503 when configuration, connectivity, or vector checks fail.
 
 ## Verify
 
@@ -37,6 +42,69 @@ npm run build
 ```
 
 `npm start` serves the production build after `npm run build`.
+
+## Ingestion and indexing strategy
+
+Design decision recorded on 2026-12-04; ingestion and application tables are not
+implemented yet. Each chunk will retain three positive integer identifiers:
+
+| Chunk field | What its identifier refers to |
+| --- | --- |
+| `parser_version` | Source-specific extraction rules, including paragraph counting, headings, footnotes, and text normalization |
+| `chunking_version` | Grouping rules, including target size, source boundaries, overlap, and treatment of long units |
+| `embedding_model` | An embedding configuration: provider, exact model/revision where available, dimensions, and input preprocessing/settings |
+
+These are application-defined identifiers, not provider model names or database
+search indexes. Define each strategy once in a shared registry rather than
+repeating its description on every chunk. This section is the documentation
+home for that registry until ingestion configuration exists in code; keep it
+aligned with that configuration when implemented. Database lookup tables can
+enforce these references later if needed; none have been created or selected
+as an implementation requirement.
+
+The registry spaces below are ready to fill in. `TBD` rows are planning
+placeholders, not assigned IDs or finalized strategy definitions. Assign a
+positive integer only once its complete definition is recorded.
+
+### Parsing strategy registry
+
+| Parser ID | Source | Extraction and unit numbering | Headings/footnotes | Text normalization | Status |
+| --- | --- | --- | --- | --- | --- |
+| TBD | Scriptures | Extract numbered verses; exact rules TBD | TBD | TBD | Not assigned |
+| TBD | BYU Speeches | Extract speech-body paragraphs; counting rules TBD | TBD | TBD | Not assigned |
+
+### Chunking strategy registry
+
+| Chunking ID | Source | Target grouping | Boundaries and final chunk | Overlap/token handling | Status |
+| --- | --- | --- | --- | --- | --- |
+| TBD | Scriptures | Up to 3 whole verses (candidate) | Stay within chapter/section; allow shorter final chunk | TBD | Not assigned |
+| TBD | BYU Speeches | Up to 2 whole paragraphs (candidate) | Stay within speech; allow shorter final chunk | TBD | Not assigned |
+
+Splitting within a verse or paragraph requires finer locators before use.
+
+### Embedding configuration registry
+
+| Embedding ID | Provider | Model/revision | Dimensions | Input preprocessing/settings | Status |
+| --- | --- | --- | --- | --- | --- |
+| TBD | TBD | TBD | TBD | TBD | Not assigned |
+
+Search configuration: similarity metric and vector-index strategy are TBD.
+Fix dimensions in the vector-column definition before migration. Record any
+model revision identifier the provider exposes; a local integer alone does not
+guarantee that a provider's model alias stays unchanged.
+
+For every assigned identifier, record the complete rules/settings and applicable
+source types here or in the future shared configuration. Never redefine or reuse
+an identifier: assign a new one when its behavior changes, preserving the old
+definition. Different identifiers can exist independently in each of the three
+registries. Unknown identifiers must be rejected during ingestion/retrieval.
+Query embeddings must use the same embedding configuration as the searched
+chunks; matching dimensions alone is insufficient. Changes to extraction or
+grouping require rebuilding affected chunks; changes to the embedding
+configuration require re-embedding affected text and matching query settings.
+Preserve saved citation targets when replacing chunks.
+
+See [architecture decisions](./docs/decisions.md) for rationale and ERD status.
 
 ## Repository layout
 
@@ -108,9 +176,11 @@ no empty test suite presented as coverage.
 
 ## Current scope
 
-This is the repository and application foundation. Authentication, schema
-migrations, ingestion, retrieval, chat persistence, and AI generation are not
-implemented yet. No Supabase project or AI provider account is created by setup.
+This is the repository and application foundation. A development Supabase project
+has been connected and the pgvector/readiness migration applied and verified.
+Authentication, application tables, ingestion, retrieval, chat persistence, and AI
+generation are not implemented yet. Following the local setup commands does not
+provision a new Supabase project or AI provider account.
 See the [roadmap](./docs/roadmap.md) for the next steps.
 
 Never commit `.env.local`, database secrets, downloaded content, or generated

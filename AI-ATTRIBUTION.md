@@ -4,6 +4,24 @@ This log records AI-assisted work separately from the development roadmap and
 daily class project log. Review fields belong to the student and remain `TODO`
 until the work has been reviewed personally.
 
+## 2026-12-03: Clarify source scope and review retrieval design
+
+- Tool: OpenAI Codex.
+- Task: Review the ERD and earlier URL discussions; record that the project is
+  limited to scriptures and BYU Speeches, with small passage chunks and
+  URL-based content access as the current direction.
+- Files changed: [AGENTS.md](AGENTS.md), [README.md](README.md),
+  [docs/decisions.md](docs/decisions.md), [docs/roadmap.md](docs/roadmap.md), and
+  [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Evidence: Read all 12 Lucidchart canvas items and the project conversations
+  Linking Specific Page Content, Scripture Link Generation, and Generate BYU
+  Links. The earlier conversations' source-site claims were not independently
+  reverified during this review.
+- Validation: Reviewed the documentation diff and checked whitespace. No schema,
+  database, application code, or Lucidchart entities were changed; application
+  checks were not rerun for this documentation-only task.
+- Review: TODO
+
 ## 2026-12-03: Project foundation (retrospective entry)
 
 - Tool: OpenAI Codex, with Next.js and shadcn/ui scaffolding tools.
@@ -133,4 +151,196 @@ until the work has been reviewed personally.
   noting omitted local/generated files and the modules that contain only guidance.
 - Validation: Compared tree entries with the current filesystem and checked
   the diff for whitespace errors. No application code was changed.
+- Review: TODO
+
+## 2026-12-03: Enable PostgreSQL vector support and verify app connectivity
+
+- Tool: OpenAI Codex, Supabase MCP, browser tools, and npm validation commands.
+- Task: Set up PostgreSQL/pgvector in the existing Supabase project, verify
+  known vector comparisons without permanent test data, and connect the Next.js
+  server to the database following the explained setup plan.
+- Files changed:
+  - [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+  - [README.md](README.md).
+  - [database/README.md](database/README.md).
+  - [database/migrations/README.md](database/migrations/README.md).
+  - [database/migrations/20261204062616_enable_pgvector.sql](database/migrations/20261204062616_enable_pgvector.sql) (new file).
+  - [database/tests/pgvector.sql](database/tests/pgvector.sql) (new file).
+  - [docs/decisions.md](docs/decisions.md).
+  - [docs/roadmap.md](docs/roadmap.md).
+  - [frontend/src/server/db/health.ts](frontend/src/server/db/health.ts) (new file).
+  - [frontend/src/app/api/health/database/route.ts](frontend/src/app/api/health/database/route.ts) (new file).
+  - [frontend/src/components/health-check.tsx](frontend/src/components/health-check.tsx).
+  - [frontend/src/app/page.tsx](frontend/src/app/page.tsx).
+  - Local-only `frontend/.env.local` (new file, ignored): project URL and active
+    publishable key. No privileged credentials were used or recorded here.
+- External changes: Applied migration `20261204062616` to Supabase development
+  project `ccvxbezixnmbphxnvhur`. Following the Supabase connector's setup guidance,
+  installed Supabase's `supabase-postgres-best-practices` skill globally under
+  `C:/Users/palme/.agents/skills/` and read its applicable security guidance.
+- Work performed: Enabled pgvector 0.8.2 in `extensions`, added a fixed read-only
+  SQL readiness function with caller privileges and explicit execute grants,
+  implemented an uncached server readiness endpoint with a five-second database
+  request timeout, and connected the home-page button to that endpoint. Added
+  SQL checks and updated setup, architecture, and verified progress records.
+- Validation: Lint, typecheck, and production build passed. SQL tests as `anon`
+  verified cosine distances 0/1/2, Euclidean distance 5, and nearest-vector
+  ordering without persistent fixtures. Production readiness returned generic
+  HTTP 503 without environment configuration and HTTP 200 with the project
+  configuration; server liveness stayed HTTP 200. Browser button displayed the
+  successful database/vector check. Git confirms the local environment is ignored.
+- Limits: No application tables, authentication policies, source data ingestion,
+  embedding model selection, retrieval feature, or generation were implemented.
+- Review: TODO
+
+## 2026-12-03: Summarize AI collaboration practices
+
+- Tool: OpenAI Codex.
+- Task: Replace routine reading of the AI best-practices PDF with concise,
+  project-specific agent guidance and update the root agent instructions.
+- Files changed: [docs/ai-collaboration.md](docs/ai-collaboration.md) (new file),
+  [AGENTS.md](AGENTS.md), and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Read the 22-page guide, summarized its collaboration, review,
+  verification, debugging, learning, and attribution practices, and linked the
+  summary from the root instructions. Left the source PDF in place pending
+  the student's confirmation of deletion.
+- Validation: Compared the summary with the source guide, checked local links,
+  and checked the task diff for whitespace errors. Documentation only; no
+  application checks were needed or run.
+- Review: TODO
+
+## 2026-12-03: Verify database setup attribution coverage
+
+- Tool: OpenAI Codex.
+- Task: Ensure the completed PostgreSQL/pgvector setup work is recorded in the
+  attribution log at the student's request.
+- Files changed: [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Confirmed the existing "Enable PostgreSQL vector support and
+  verify app connectivity" entry records the migration, SQL tests, server and
+  interface changes, local environment setup, documentation, external Supabase
+  changes, validation results, and implementation limits. Preserved that entry
+  and its pending student review without duplicating its implementation claims.
+- Validation: All 12 file links in that entry resolve. No application or database
+  changes were made, and the previously recorded checks were not rerun.
+- Review: TODO
+
+## 2026-12-03: Consolidate AI collaboration instructions
+
+- Tool: OpenAI Codex.
+- Task: Put concise collaboration rules directly in the root agent instructions
+  and remove the separate summary and source PDF, as authorized by the student.
+- Files changed: [AGENTS.md](AGENTS.md), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md),
+  docs/ai-collaboration.md (deleted), and
+  Best_Practices_for_Programming_with_AI_Agents-Getting_Started_with_Task_Delegation.pdf
+  (deleted).
+- Work performed: Condensed the guidance into six standing bullets covering
+  learning, scope, security, verification, debugging, and attribution. Preserved
+  the guide's author/title credit and removed the extra reading requirement.
+- Validation: Checked the instruction diff for whitespace errors, confirmed both
+  obsolete files are absent, and checked for references outside historical logs.
+  No application code changed; application checks were not run.
+- Review: TODO
+
+## 2026-12-03: Edit ERD review notes in Lucidchart
+
+- Tool: OpenAI Codex and authenticated integrated browser.
+- Task: Edit the existing Lucidchart ERD through the browser using the preceding
+  review, preserving unresolved design choices as proposals.
+- External artifact changed: ERD Diagram Gospel Library AI, document
+  `766fadc5-84b4-46b8-a967-a885f66e4807`, Page 1. Updated the preliminary-scope,
+  proposed-constraints, and URL-retrieval notes. All six entity boxes retain
+  their original fields; no database changes were made.
+- Files changed: [docs/decisions.md](docs/decisions.md),
+  [docs/roadmap.md](docs/roadmap.md), and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Validation: Reloaded Lucidchart and read all 12 canvas items, confirming the
+  three updated notes persisted and the six entity definitions were preserved.
+  Checked documentation whitespace; application checks were not applicable.
+- Review: TODO
+
+## 2026-12-03: Edit ERD entity fields directly
+
+- Tool: OpenAI Codex and authenticated integrated browser.
+- Task: Apply the ERD refinements to the actual entity boxes, as requested after
+  the initial annotation-only edit.
+- External artifact changed: Lucidchart document
+  `766fadc5-84b4-46b8-a967-a885f66e4807`, Page 1. Expanded PUBLICATIONS from
+  seven to 13 fields, CONTENT_CHUNKS from five to 17 fields, and MESSAGES from
+  five to six fields. Updated the constraints and retrieval notes to match.
+  USERS, CONVERSATIONS and CITATIONS retain their existing rows.
+- Files changed: [docs/decisions.md](docs/decisions.md),
+  [docs/roadmap.md](docs/roadmap.md), and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Validation: Reloaded Lucidchart and read all 12 canvas items; confirmed the
+  new entity fields and revised notes persisted. Checked documentation
+  whitespace. No application code or database changes; application checks were
+  not run. Visual layout was not independently verified by screenshot.
+- Review: TODO
+
+## 2026-12-03: Simplify chunk fields and explain the ERD
+
+- Tool: OpenAI Codex and authenticated integrated browser.
+- Task: Explain the publication/chunk design shown by the user and remove
+  redundant fields directly from Lucidchart.
+- External artifact changed: Lucidchart document
+  `766fadc5-84b4-46b8-a967-a885f66e4807`, Page 1. Reduced CONTENT_CHUNKS from
+  17 to 13 fields by removing section_reference, locator_type, chunk_index and
+  embedding_dimensions. Updated constraints and retrieval notes to derive
+  labels, units and ordering and use fixed vector dimensions. Preserved all
+  other entities. Documented the whole-unit locator assumption and limitations.
+- Files changed: [docs/decisions.md](docs/decisions.md),
+  [docs/roadmap.md](docs/roadmap.md), and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Validation: Reloaded Lucidchart and read all 12 canvas items, confirming the
+  simplified entity and matching notes persisted. Checked documentation
+  whitespace. No database or application code changed; application checks
+  were not run. Visual layout was not independently verified by screenshot.
+- Review: TODO
+
+## 2026-12-03: Save Daily Project Logger skill locally
+
+- Tool: OpenAI Codex with skill-creator.
+- Task: Install the user-provided Daily Project Logger skill as a reusable personal Codex skill, preserving its contents exactly.
+- Files changed: `C:/Users/palme/.codex/skills/daily-project-logger/SKILL.md` (created outside the repository) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended).
+- Validation: Confirmed matching SHA-256 hashes for the supplied and installed skill. Inspected required name and description frontmatter. The bundled validator could not run because Python package PyYAML is unavailable.
+- Review: TODO
+
+## 2026-12-04: Record integer strategy and embedding identifiers
+
+- Tool: OpenAI Codex.
+- Task: Record the user's choice to keep parsing, chunking and embedding
+  configuration references as integer identifiers with shared definitions.
+- Files changed: [README.md](README.md), [docs/decisions.md](docs/decisions.md),
+  [docs/roadmap.md](docs/roadmap.md), and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Added the ingestion/indexing strategy documentation home,
+  defined the purpose of each integer field and immutable ID mappings, and
+  recorded unassigned settings and optional future lookup tables. Documented
+  that Lucidchart still has the previously verified text field types; no browser,
+  application code, database or migration changes were made in this task.
+- Validation: Reviewed the documentation changes, checked local Markdown link
+  targets and the new heading anchor, and ran a whitespace check. Application
+  checks were not run for this documentation-only task.
+- Review: TODO
+
+## 2026-12-04: Reserve strategy registry space in the README
+
+- Tool: OpenAI Codex.
+- Task: Provide a dedicated place to record each integer parsing, chunking and
+  embedding identifier and its definition.
+- Files changed: [README.md](README.md), [docs/decisions.md](docs/decisions.md),
+  and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Added separate parsing, chunking and embedding registry
+  tables with explicit unassigned placeholders and candidate grouping rules.
+  No model, numeric ID or extraction strategy was finalized.
+- Validation: Reviewed the registry sections, verified their heading anchors
+  and current documentation links, and checked whitespace. A broader link scan
+  also found a pre-existing historical attribution link to the previously
+  deleted docs/ai-collaboration.md; that historical entry was preserved.
+  Application checks were not run for these documentation-only changes.
+- Review: TODO
+
+
+## 2026-12-04: Update daily project log
+
+- Tool: OpenAI Codex with daily-project-logger.
+- Task: Record verified December 4 documentation work in the class project log; preserve historical entries and leave hours for the student.
+- Files changed: [log.md](log.md) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended).
+- Validation: Reviewed the local README, roadmap, attribution records, Git history and target diff; checked whitespace and preserved the existing log bytes. Application checks do not apply to this Markdown-only update.
 - Review: TODO
