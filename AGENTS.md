@@ -20,8 +20,11 @@ current scope. Source permissions still need verification before ingestion.
 Adapted from Jerod W. Wilkerson's *Best Practices for Programming with AI Agents:
 Getting Started with Task Delegation* (October 2026).
 
-- Follow assignment AI-use rules; ask if unknown. Help me understand and explain
-  the work. Explain key choices plainly and challenge incorrect assumptions with evidence.
+- The user's AI-use requirement is to understand what they are building. Do not
+  ask for an assignment AI-use level or additional assignment AI-use restrictions.
+  Help me understand and explain the work. Explain key choices plainly and
+  challenge incorrect assumptions with evidence. Retain the Wilkerson-derived
+  scope and technical practices below.
 - Keep tasks bounded and reviewable. Read relevant code first, preserve existing
   work, follow project conventions, and ask about consequential unresolved requirements.
   For plan-only or explanation-only requests, do not edit files.

@@ -353,3 +353,14 @@ until the work has been reviewed personally.
 - Files changed: [log.md](log.md) (merge resolution) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended).
 - Validation: Confirmed the remote December 3 entry and 2.5 hours and local December 4 entry are preserved; checked conflict markers and whitespace. No application code changed during the merge; application checks were not rerun.
 - Review: TODO
+
+## 2026-12-04: Clarify AI collaboration requirements
+
+- Tool: OpenAI Codex.
+- Task: Remove requests for assignment AI-use levels and emphasize the user's
+  requirement to understand what they are building, preserving the other
+  Wilkerson-derived guidance and project scope.
+- Files changed: [AGENTS.md](AGENTS.md) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Validation: Reviewed the targeted diff and checked whitespace. Application
+  checks do not apply to this instructions-only change.
+- Review: TODO
