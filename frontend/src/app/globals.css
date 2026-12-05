@@ -128,3 +128,8 @@
     @apply font-sans;
   }
 }
+
+.study-workspace :is(button, a, input):focus-visible {
+  outline: 2px solid #527348;
+  outline-offset: 3px;
+}

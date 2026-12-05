@@ -24,3 +24,9 @@ Here is the beginning of my report log for my final project!
 - Documented integer identifiers and shared registries for parsing, chunking, and embedding configurations, leaving exact strategies and model selection pending. Updated setup documentation and installed a reusable daily project logger skill.
 - Documented the decision to use positive integer identifiers for parsing, chunking, and embedding configurations, with immutable shared definitions and rules for rejecting unknown identifiers and matching query embeddings.
 - Added separate strategy registry tables with unassigned placeholders and candidate scripture/speech grouping rules; model selection, exact extraction rules, and schema implementation remain pending.
+
+### Second Session
+**Hours worked:** [Add hours]
+- Planned Milestone 3 using English scriptures and BYU Speeches, selecting the Book of Mormon and speeches from calendar years 2024-2026 as the preliminary dataset, with Moroni 7 and Dieter F. Uchtdorf's April 15, 2025 devotional as the first examples.
+- Refined reference-only database storage: resolve scripture text from local PDFs, generate Church citation URLs from structured references, and retain verified BYU speech URLs with paragraph locators. Selected three-verse groups and paragraph pairs restarting at section headings; exact extraction rules, embedding configuration, and permission evidence remain pending.
+- Saved hash-verified scripture PDF copies in ignored local storage and prepared highlighted review previews: 16 three-verse groups covering Moroni 7, including page-spanning verses, and 40 candidate groups covering 78 speech paragraphs with attached lists. No embeddings were generated or database changes made.

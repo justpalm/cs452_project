@@ -353,3 +353,60 @@ until the work has been reviewed personally.
 - Files changed: [log.md](log.md) (merge resolution) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended).
 - Validation: Confirmed the remote December 3 entry and 2.5 hours and local December 4 entry are preserved; checked conflict markers and whitespace. No application code changed during the merge; application checks were not rerun.
 - Review: TODO
+
+## 2026-12-04: Build the Balanced-mode simulated interface
+
+- Tool: OpenAI Codex, npm, integrated browser and headless Playwright/Edge.
+- Task: Start Milestone 2 with a bounded, reviewable ChatGPT-style mock interface
+  in an isolated worktree. No commit or push requested or performed.
+- Files changed:
+  - [frontend/src/app/page.tsx](frontend/src/app/page.tsx).
+  - [frontend/src/app/globals.css](frontend/src/app/globals.css).
+  - [frontend/src/app/status/page.tsx](frontend/src/app/status/page.tsx) (new).
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx) (new).
+  - [frontend/src/features/chat/mock-response.ts](frontend/src/features/chat/mock-response.ts) (new).
+  - [README.md](README.md).
+  - [docs/roadmap.md](docs/roadmap.md).
+  - [docs/decisions.md](docs/decisions.md).
+  - [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Added responsive conversation history, new/switch behavior,
+  labeled fixed mock summaries, reference cards, source filtering limited to
+  scriptures/Standard Works and BYU Speeches, and keyboard input validation.
+  Preserved health diagnostics at `/status`. No schema, daily log, corpus,
+  authentication, persistent storage, retrieval or generation changes.
+- Validation: npm install from lockfile, lint, typecheck and production build
+  passed. Browser behavior checks cover selected source combinations, unchanged
+  earlier citations, no-source/whitespace guards, new/switch/refresh, Enter and
+  Shift+Enter. Inspected desktop/mobile screenshots; headless Edge verified no
+  horizontal overflow including a 2,000-character unbroken input and no runtime
+  errors. Source reference URLs/metadata checked. Database not reverified here.
+- Context limits: Requested course AI-use rules and additional external design
+  context; no response received during implementation. Authenticated project
+  references unavailable; used preserved local roadmap and explicit user scope.
+- Review: TODO
+
+## 2026-12-04: Organize local scripture PDFs and preview candidate chunks
+
+- Tool: OpenAI Codex, Python/PyMuPDF, PowerShell, and integrated browser.
+- Task: Copy the user-supplied scripture PDFs into ignored local storage; prepare a visual review of Moroni 7 and Dieter F. Uchtdorf's BYU devotional, Joyfully Receive the Unexpected Messiah (2025-04-15). This is a bounded preview, not production ingestion.
+- Files created (all under ignored local data):
+  - [data/sources/scriptures/King_James_Bible.pdf](data/sources/scriptures/King_James_Bible.pdf).
+  - [data/sources/scriptures/Triple_Combination.pdf](data/sources/scriptures/Triple_Combination.pdf).
+  - [data/previews/milestone-3/build_moroni_preview.py](data/previews/milestone-3/build_moroni_preview.py) (one-off, source-layout-specific review script).
+  - [data/previews/milestone-3/moroni-7-chunk-review.pdf](data/previews/milestone-3/moroni-7-chunk-review.pdf).
+  - [data/previews/milestone-3/moroni-7-chunk-map.json](data/previews/milestone-3/moroni-7-chunk-map.json).
+  - [data/previews/milestone-3/uchtdorf-chunk-map.json](data/previews/milestone-3/uchtdorf-chunk-map.json) (ranges and headings only; no speech text).
+  - Rendered inspection images in data/previews/milestone-3/: moroni-7-original.png and moroni-7-review-1.png through moroni-7-review-5.png.
+- Files changed: [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended).
+- Browser-only work: Applied a temporary labeled highlight overlay to the official BYU speech page. Refresh removes it; no speech transcript was saved. Paragraph pairs restart at headings; lists provisionally accompany their introducing paragraph. Paragraph numbers are local review locators, not verified public anchors.
+- Validation: Both PDF copies match their original SHA-256 hashes; Git ignores both. Moroni 7 preview covers verse starts 1-48 exactly once in sequence, grouped into 16 three-verse ranges across PDF pages 540-544. The final verse continues above Chapter 8. Rendered and visually inspected all five preview pages. Browser DOM check confirms 78 body paragraphs and two attached lists in 40 candidate groups, with no unmarked body paragraph. No production parser, normalization rules, registry IDs, embedding provider, or schema was selected.
+- Scope: Original files and existing uncommitted interface changes preserved. No Church website crawl, embedding calls, database changes, application changes, commit, or push. Application checks were not rerun because no application code changed. Course AI-use rules requested again and remain unanswered at preparation time; permission evidence for production ingestion remains to be recorded.
+- Review: TODO
+
+## 2026-12-04: Record Milestone 3 planning and chunk-preview session
+
+- Tool: OpenAI Codex using the daily-project-logger skill.
+- Task: Append a separate December 4 work session summarizing verified source-scope decisions, passage-resolution planning, and local visual chunk previews from this conversation.
+- Files changed: [log.md](log.md) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). No deletions.
+- Validation: Preserved previous dates, bullets and hours; added three concise bullets and a new hours placeholder. Reviewed the Markdown diff and whitespace checks. No application code changed; application checks were not rerun. Not committed or pushed, preserving the user's planning-session restriction.
+- Review: TODO

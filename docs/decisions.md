@@ -168,3 +168,24 @@ Choose embedding dimensions before creating vector-column migrations. Resolve
 passage access before implementing generation. Do not infer that a saved URL
 alone gives the LLM the passage's contents.
 
+## Implemented: bounded Balanced-mode interface simulation (2026-12-04)
+
+The home route hosts a client-side study workspace. React state holds conversation
+history only for the current page lifetime; refresh and leaving the page reset it.
+Drafts clear when switching conversations. No authentication, saved history,
+retrieval, generation or follow-up intelligence is implied by the interface.
+Balanced is a fixed workflow label, not a control promising other modes.
+
+A pure fixture module in `frontend/src/features/chat/mock-response.ts` selects
+hand-picked scripture and BYU Speeches references for the next reply. Responses
+are fixed faith/confidence examples regardless of question wording, explicitly
+identified as such. Filters snapshot references at send time; earlier replies
+remain unchanged. The scripture toggle covers the Standard Works as a source
+category, but the only scripture fixture is Alma 32:27. The BYU fixture links to
+the full speech, with no invented paragraph locator. Reference metadata/URLs
+were checked, but citation access does not establish ingestion permissions.
+
+This is a presentation boundary, not a proposed database schema or production
+retrieval/generation contract. Existing server-only ingestion, retrieval and
+generation boundaries remain untouched. Foundation diagnostics moved from the
+home page to `/status`; the health endpoints are unchanged.

@@ -22,14 +22,26 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. The foundation page and `/api/health` work without
+Open http://localhost:3000. The simulated study workspace and `/api/health` work without
 credentials. Add Supabase settings to `.env.local` when connecting a project;
 restart the development server after changing environment variables.
-The page's **Check database connection** button verifies PostgreSQL SQL execution
+The `/status` page's **Check database connection** button verifies PostgreSQL SQL execution
 and known pgvector distances through the Next.js server. It requires the migration
 described in [database setup](database/README.md).
 `/api/health` checks server liveness only; `/api/health/database` checks database
 readiness and returns HTTP 503 when configuration, connectivity, or vector checks fail.
+
+## Interface smoke check
+
+At `/`, select **Try the example**, then send. Expect a clearly labeled mock
+summary and two clickable reference cards. Disable either source and send again;
+the new reply should use only the selected source, without changing earlier
+replies. Disable both: sending must be unavailable. Blank/whitespace questions
+must not send. Enter sends; Shift+Enter inserts a newline (2,000-character limit).
+Create a conversation, switch between histories, and refresh: only the initial
+empty conversation and labeled demo should remain. Drafts clear when switching
+conversations. At narrow widths, use the history toggle; cards should stack with
+no horizontal overflow. `/status` retains the foundation health controls.
 
 ## Verify
 
@@ -122,8 +134,9 @@ See [architecture decisions](./docs/decisions.md) for rationale and ERD status.
 | [AGENTS.md](./AGENTS.md) | Project references and contributor instructions |
 
 The main directories and selected files are shown below. Dependencies, build
-output, and local environment files are omitted. Ingestion, retrieval, generation,
-and features currently contain README guidance for future implementation.
+output, and local environment files are omitted. Ingestion, retrieval and generation
+currently contain README guidance for future implementation; interface behavior
+lives in `frontend/src/features/chat/`.
 
 ```text
 gospel_ai/
@@ -176,7 +189,11 @@ no empty test suite presented as coverage.
 
 ## Current scope
 
-This is the repository and application foundation. A development Supabase project
+The Balanced-mode mock interface is implemented at `/`. Replies are fixed
+examples, not answers generated for the submitted question. Source filters select
+hand-picked scripture and BYU Speeches examples for new replies only. Conversations
+live in React memory and reset on refresh; there is no authentication or persistent
+history. A development Supabase project
 has been connected and the pgvector/readiness migration applied and verified.
 Authentication, application tables, ingestion, retrieval, chat persistence, and AI
 generation are not implemented yet. Following the local setup commands does not

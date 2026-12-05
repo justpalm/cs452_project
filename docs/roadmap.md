@@ -2,8 +2,10 @@
 
 ## Current milestone
 
-Milestone 1: project foundation. Its frontend/server/database connectivity
-completion criterion has now been verified. Milestone 2 (interface) has not started.
+Milestone 2: Balanced-mode simulated interface implemented and verified on
+2026-12-04; personal review pending. Its interactive-simulation completion
+criterion is met. Milestone 1 connectivity was reverified in the originating
+chat on 2026-12-04 (user report).
 
 ## Completed work
 
@@ -68,7 +70,7 @@ require keys; database readiness does.
 
 ## Next steps
 
-1. Build the interface milestone using explicit mock data.
+1. Review the simulated Balanced interface and any additional design requirements.
 2. Before adding application persistence, revisit the ERD and resolve the
    Auth/profile relationship, application tables, and row-level security policies.
 3. Before ingestion, choose permitted source material, passage access, chunking,
@@ -119,3 +121,39 @@ are not implemented or implied by this check.
 
 This roadmap is separate from the daily class project log. Record verified work
 and explicit user reports; do not mark planned features complete.
+
+## Interface progress — 2026-12-04
+
+- **Current milestone:** Milestone 2 simulation implemented; personal review pending.
+- **Completed work:** Responsive ChatGPT-style workspace, temporary conversation
+  history, new/switch conversation behavior, input and fixed mock replies,
+  clickable reference cards, and scriptures (Standard Works)/BYU Speeches filters.
+  Balanced is the only workflow; all replies are explicitly mock.
+- **Architectural decisions:** React-memory state and a separate pure fixture
+  module; no API, database or AI calls from the chat. Filters affect new replies
+  only. Preserved foundation health controls at `/status`. No schema changes.
+- **Blockers:** No implementation blocker for this bounded simulation. Course
+  AI-use rules and any additional external design requirements were requested
+  but not supplied during implementation. Authenticated reference access was
+  unavailable (browser host unavailable; fallback browser redirected to login).
+  The local roadmap/decisions supplied the implemented requirements.
+- **Next steps:** Student review, reconcile any additional design feedback, then
+  resolve permitted content access and schema decisions before ingestion work.
+
+### Interface verification
+
+- `npm ci`: succeeded, audit reported zero vulnerabilities.
+- `npm run lint`, `npm run typecheck`, `npm run build`: passed.
+- Browser checks: example submit produces two cards; scripture-only and
+  BYU-only replies contain only the selected source; changing filters preserves
+  earlier cards; no-source and whitespace submissions blocked; Enter sends and
+  Shift+Enter inserts a newline; new/switch restores separate histories; refresh
+  resets history; input has a 2,000-character limit.
+- Independent headless Edge checks and screenshot inspection: desktop 1440px
+  and mobile 390px layouts, stacked cards, mobile history open/select/close,
+  and a 2,000-character unbroken question without horizontal overflow.
+  No browser runtime errors or console warnings/errors observed in these checks.
+- `/status` renders the preserved health control. Database readiness was not
+  reverified in this worktree (local credentials were not copied).
+- Both hand-picked reference URLs were opened and their title/metadata checked.
+  No source corpus or embeddings were downloaded or indexed.
