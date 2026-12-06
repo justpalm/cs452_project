@@ -353,3 +353,28 @@ until the work has been reviewed personally.
 - Files changed: [log.md](log.md) (merge resolution) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended).
 - Validation: Confirmed the remote December 3 entry and 2.5 hours and local December 4 entry are preserved; checked conflict markers and whitespace. No application code changed during the merge; application checks were not rerun.
 - Review: TODO
+
+## 2026-12-04: Log foundation revalidation and interface handoff
+
+- Tool: OpenAI Codex with daily-project-logger.
+- Task: Update the daily class log using verified activity from this chat only.
+- Files changed: [log.md](log.md) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Added foundation revalidation results and the new-chat interface handoff to the existing December 4 section, preserving prior bullets and hours. Did not claim interface implementation or review of unavailable project conversations.
+- Validation: Re-read the updated log and reviewed the diff and whitespace. Application checks were not rerun for this documentation-only update; the log records checks actually completed earlier in this chat.
+- Review: TODO
+
+## 2026-12-04: Configure per-burst daily logging sessions
+
+- Tool: OpenAI Codex with skill-creator.
+- Task: Update the personal daily-project-logger skill to record separate work bursts on an existing date as successive sessions, following the user's log format.
+- Files changed: C:/Users/palme/.codex/skills/daily-project-logger/SKILL.md (outside the repository) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Replaced same-date consolidation with successive session entries, separate hours placeholders, preserved historical content, and retry/correction deduplication. Read but did not edit the user's existing session headings or hours in [log.md](log.md).
+- Review: TODO
+
+## 2026-12-05: Record daily progress and prepare requested Git publication
+
+- Tool: OpenAI Codex with daily-project-logger, commit, and sync skills.
+- Task: Record verified December 5 citation preparation and planning from the adjacent interface worktree, preserving all existing log entries and hours; stage, commit, and push the authorized worktree changes.
+- Files changed: [log.md](log.md) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended). No deletions.
+- Validation: Read local Git history, working-tree diffs, and the interface worktree's progress and attribution records. Reviewed the resulting Markdown diff and whitespace. Application checks were not rerun for this documentation-only update; today's log distinguishes recorded validation from fresh execution. No unavailable ChatGPT project history was reviewed. Hours remain for the student to enter.
+- Review: TODO

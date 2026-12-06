@@ -24,3 +24,14 @@ Here is the beginning of my report log for my final project!
 - Documented integer identifiers and shared registries for parsing, chunking, and embedding configurations, leaving exact strategies and model selection pending. Updated setup documentation and installed a reusable daily project logger skill.
 - Documented the decision to use positive integer identifiers for parsing, chunking, and embedding configurations, with immutable shared definitions and rules for rejecting unknown identifiers and matching query embeddings.
 - Added separate strategy registry tables with unassigned placeholders and candidate scripture/speech grouping rules; model selection, exact extraction rules, and schema implementation remain pending.
+
+
+## Second Sesssion
+**Hours worked:** 1.0
+- Reverified the existing frontend/backend foundation: lint, type checking, and production build passed; the home page, server health, and database/pgvector readiness endpoints returned HTTP 200. Confirmed the foundation completion criterion and opened a separate chat to begin the mock interface; ERD decisions remain pending before application-table implementation.
+
+## 2026-12-05
+**Hours worked:** [Add hours]
+- Implemented reusable, network-free Book of Mormon citation URLs with book/chapter and supplied verse-bound validation, plus BYU speech text-fragment links with section/full-speech alternatives in the interface worktree. Citation construction does not yet parse sources or resolve passage text.
+- Recorded passing results for all nine citation tests, the offline example command, lint, type checking, and production build in the interface worktree's progress and attribution records; no new live browser checks were performed for this step.
+- Refined ingestion planning around three-verse scripture groups, BYU paragraph groups accumulating at least 800 cleaned characters and restarting at headings, and retrieval-time context expansion. Parsing, embeddings, application schema, and content-permission verification remain pending.
