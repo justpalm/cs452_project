@@ -32,4 +32,8 @@ Here is the beginning of my report log for my final project!
 - Saved hash-verified scripture PDF copies in ignored local storage and prepared highlighted review previews: 16 three-verse groups covering Moroni 7, including page-spanning verses, and 40 candidate groups covering 78 speech paragraphs with attached lists. No embeddings were generated or database changes made.
 
 
-3 hours on Saturday
+2026-12-05
+**Hours worked:** [3 Hours]
+- Implemented reusable, network-free Book of Mormon citation URLs with book/chapter and supplied verse-bound validation, plus BYU speech text-fragment links with section/full-speech alternatives in the interface worktree. Citation construction does not yet parse sources or resolve passage text.
+- Recorded passing results for all nine citation tests, the offline example command, lint, type checking, and production build in the interface worktree's progress and attribution records; no new live browser checks were performed for this step.
+- Refined ingestion planning around three-verse scripture groups, BYU paragraph groups accumulating at least 800 cleaned characters and restarting at headings, and retrieval-time context expansion. Parsing, embeddings, application schema, and content-permission verification remain pending.
