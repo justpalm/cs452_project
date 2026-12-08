@@ -1,5 +1,57 @@
 # Architecture decisions
 
+## Implemented: bounded sample persistence (2026-12-07)
+
+The user explicitly authorized the previously deferred storage task for the two
+retained samples only. Reviewed the saved ERD PDF visually and by text, existing
+migration/client/configuration and hosted schema before changing anything. The
+configured URL, documented development project and authenticated CLI listing agree
+on `ccvxbezixnmbphxnvhur`; it had only the foundation migration and no public tables.
+
+The [storage migration](../database/migrations/20261208030000_sample_storage.sql)
+preserves the exact 13 PUBLICATIONS and 13 CONTENT_CHUNKS fields, fixing embedding
+storage at vector(1536). No passage text, page metadata, duplicate publication
+fields, derived labels, registry tables, import RPC or vector search index. Use
+ERD source-specific metadata checks, positive inclusive ranges, SHA-256 hashes,
+independent existing registry IDs 1/2, indexed publication FK with RESTRICT, and
+active-range uniqueness. Embeddings remain nullable per ERD; imported real samples
+require finite float32-compatible nonzero vectors. pgvector rejects nonfinite
+coordinates. New registry IDs require reviewed constraint expansion, not redefinition.
+
+Storage is administrative/server-only: enable RLS with no browser policies and
+revoke PUBLIC/anon/authenticated privileges. service_role gets SELECT/INSERT only,
+not UPDATE/DELETE. Browser reads, user ownership and retrieval access are not
+decided by importing a shared corpus. Existing health access remains unchanged.
+
+The [sample validator](../frontend/src/server/ingestion/sample-storage.ts) checks
+exact records against the unchanged source-neutral offline pipeline, including
+source hashes, whole-unit boundaries, IDs, processing configurations and receipts.
+The importer additionally pins the originals and the completed real artifact by
+SHA-256. This guards this known artifact against fake substitution; it is not
+provider-signed provenance or a general-purpose import format. Text/token data
+remain transient. No new OpenAI calls or source fetching occur.
+
+Use one transaction with writer serialization and float32-normalized equality:
+insert the complete absent batch, accept only an exact complete repeat as a no-op,
+and reject partial/conflicting batches or extra chunks under these publications.
+Never overwrite, delete or retire existing IDs, metadata or vectors. Unrelated
+publications survive. Source-change/retirement and future citation-table policies
+still require separate design; no citation table is introduced here.
+
+The explicit CLI checks the configured project and uses the installed Supabase
+CLI's private login, with runtime credentials never displayed or inspected. The
+CLI SQL transport has no bind-parameter option, so JSON is encoded as escaped
+PostgreSQL text literals with standard_conforming_strings=on; it is not evaluated
+as SQL syntax or interpolated into shell commands. Temporary payloads are removed
+and raw diagnostics suppressed. No privileged browser/app client is added.
+
+Validated locally in disposable PostgreSQL 17/pgvector, then applied migration and
+its history in one transaction. Hosted constraints, privileges and RLS checks
+passed before import. Real import succeeded and independently verified 16 Moroni
+and 21 Uchtdorf active chunks, all 1536-dimensional. Original local artifacts and
+immutable registry definitions remain unchanged. Broader ingestion, retrieval,
+generation and production lifecycle are not implemented by this task.
+
 ## Accepted: scriptures and BYU Speeches only
 
 On 2026-12-03, the user limited the project's source corpus to scriptures (the
@@ -327,3 +379,67 @@ files are byte-for-byte identical to their pre-refactor outputs. Future source
 support requires a suitable parser/configuration and chunking strategy rather
 than separate record assembly. Production IDs/retirement, tokenizer/input limits,
 embedding-provider abstraction/calls and persistence are intentionally deferred.
+
+## Implemented: shared offline embedding stage (2026-12-07)
+
+The user explicitly authorized offline implementation/testing, not the deferred
+paid sample run. [Embedding utilities](../frontend/src/server/ingestion/embeddings.ts)
+use pinned `js-tiktoken` 1.0.21 with bundled `cl100k_base` ranks, matching OpenAI's
+model mapping. Count exact chunk strings including separators; special-token
+spellings are ordinary source text. Reject empty/whitespace-only input and counts
+above 8000 without truncation, splitting, added labels or normalization. This
+implements the existing immutable embedding configurations 1 and 2, not a changed
+input policy; registry definitions remain untouched.
+
+The source-neutral coordinator now enforces token limits during preparation.
+`prepareOfflineEmbeddings` adds an explicit injected-provider rehearsal; its shared
+provider contract returns indexed entries checked at runtime. Require matching
+result count, unique zero-based in-range integer indices, exactly 1536 finite
+numbers, and restore input order from indices. Any invalid response or provider
+error rejects the whole operation, with no successful partial output or retries.
+
+Remote providers are refused by the offline runner; no real adapter/default client
+or credential access exists. Fake results are explicitly labeled and separated
+from the unchanged ERD records, which retain null embeddings. The two existing
+sample commands do not inject a provider or persist fake vectors. Tokens/vectors/
+chunk-ID mapping are transient rehearsal data, not new record columns. A future
+real-provider adapter and persistence path require separately scoped work.
+
+See [primary references and contract](../frontend/src/server/ingestion/README.md#offline-embedding-rehearsal).
+
+## Implemented: opt-in real OpenAI adapter; live run blocked by authentication (2026-12-07)
+
+The user explicitly authorized using the locally configured OpenAI API key for
+real embeddings on the same 37 retained chunks. This supersedes the earlier
+offline-only scope for this bounded execution, not for database work/new sources.
+The command may load the key at runtime; no secret values are displayed or inspected.
+
+Added a server-only adapter using built-in fetch against the fixed official HTTPS
+embeddings endpoint. It sends exact passage strings with the unchanged registry
+model, 1536 dimensions and float encoding. Validate provider limits, refuse
+redirects, timeout after 60 seconds, sanitize HTTP/transport errors and never retry
+automatically. Shared token/index/vector validation is reused rather than copied;
+the real path additionally validates response model/usage and rejects fake providers.
+
+The coordinator exposes transient preflight plans so the CLI checks both rebuilt
+source samples against retained records before spending anything. Only successful
+real responses can fill the existing embedding field; no other ERD column changes.
+The separate opt-in CLI reserves an ignored output exclusively and writes a single
+complete `{ records, run }` result after both sources succeed. Original null-vector
+samples remain unchanged. Failed reservations prevent blind reruns/duplicate costs.
+
+First live execution reached OpenAI but the first request returned HTTP 401;
+no real vectors were obtained and the second request was not made. The empty
+local reservation was retained. Correct local API authentication before another
+explicit attempt; do not infer that configured credentials are valid. No credential
+inspection, new source fetching, database/schema changes, retrieval or generation.
+
+### Resolution: successful real sample execution (2026-12-07)
+
+The updated local-file API key worked after clearing an overriding inherited
+OPENAI_API_KEY only in the temporary launching process, without inspecting any
+credential or changing saved/system settings. Both sources completed: 37 real
+1536-dimensional vectors, 5859 provider-reported tokens. Complete ERD records and
+separate run metadata now exist at ignored data/embeddings/sample-openai.json;
+null-vector preparation artifacts remain unchanged. Validate the saved result
+offline rather than rerunning paid requests. Persistence/retrieval remain deferred.

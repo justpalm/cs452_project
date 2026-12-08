@@ -105,20 +105,50 @@ local PDF and groups whole verses; run `npm run sample:moroni` and
 A [bounded Uchtdorf sample](docs/uchtdorf-sample.md) also parses the retained BYU
 HTML snapshot into whole-paragraph groups. Run `npm run sample:uchtdorf` and
 `npm run sample:uchtdorf:check` from `frontend`; both operate offline. General BYU
-ingestion, context expansion, embeddings and database ingestion remain
-unimplemented. The simulated chat is unchanged.
+ingestion and context expansion remain unimplemented. The bounded storage path
+below imports only the two retained samples. The simulated chat is unchanged.
 
 Both sample commands now use the same [offline ingestion pipeline](frontend/src/server/ingestion/README.md):
 source parser -> boundary checks -> injected `ChunkingStrategy` -> chunk checks ->
 shared ERD record builder. The coordinator invokes the existing offline Python
 extraction adapters; the command files only handle entry-point selection and local
 output. The refactor preserves both sample JSON files byte-for-byte. It does not
-add token counting, embedding generation/provider scaffolding or database storage.
+change the record shapes or add database storage. The subsequent offline embedding
+stage now checks exact `cl100k_base` token counts against the existing 8000-token
+ceiling. An explicitly injected fake provider exercises indexed 1536-dimensional
+response validation in memory only; sample records still contain null embeddings.
+`npm test` includes both real offline sample parsers through this rehearsal. No
+credential access or paid calls occur in the offline test/preparation commands. See the
+[offline rehearsal contract](frontend/src/server/ingestion/README.md#offline-embedding-rehearsal).
+
+The separately opt-in `npm run sample:embed -- --run` command now connects the
+selected OpenAI embedding model for these same 37 retained chunks, loading the
+local API key only at runtime. Complete real results are saved separately under
+ignored local storage, not to a database or over the null-vector samples. The first
+live attempts received HTTP 401. A later authorized retry succeeded after clearing
+an overriding inherited key only in the temporary command process: 37 real vectors
+were saved locally, with 5859 provider-reported input tokens. Do not rerun the paid
+command unnecessarily. See [paid sample execution and retry precautions](frontend/src/server/ingestion/README.md#explicit-paid-sample-command).
+
+## Bounded sample database storage
+
+The existing real embeddings are stored in the configured development Supabase
+project: Moroni 7 (16 chunks) and Uchtdorf's speech (21 chunks), 1536 dimensions
+each. The source tables preserve exactly the saved ERD fields; no passage text is
+stored. RLS and grants deny browser-role reads/writes. No retrieval/UI changes.
+
+From `frontend`, `npm run sample:store -- --check` validates the retained real
+artifact offline; `npm run sample:store:test` tests the migration/import against a
+disposable local PostgreSQL/pgvector Docker container. `npm run sample:store -- --run`
+explicitly targets the configured development project and verifies an exact repeat
+without rewriting records. Conflicting or partial prior batches fail atomically.
+Do not regenerate embeddings. See [database setup and security](database/README.md#bounded-sample-storage)
+for prerequisites, migrations, access controls and verification SQL.
 
 ## Ingestion and indexing strategy
 
-Design decision recorded on 2026-12-04; bounded local preparation now exists,
-but application tables/database ingestion do not. Each chunk retains three
+Design decision recorded on 2026-12-04; bounded preparation and sample storage
+now exist. Each chunk retains three
 positive integer identifiers:
 
 | Chunk field | What its identifier refers to |
@@ -269,8 +299,9 @@ hand-picked scripture and BYU Speeches examples for new replies only. Conversati
 live in React memory and reset on refresh; there is no authentication or persistent
 history. A development Supabase project
 has been connected and the pgvector/readiness migration applied and verified.
-Authentication, application tables, ingestion, retrieval, chat persistence, and AI
-generation are not implemented yet. Following the local setup commands does not
+Two ERD-shaped source tables now store the 37 real sample vectors. Authentication,
+general ingestion, retrieval, chat persistence, and AI generation are not implemented
+yet. Following the local setup commands does not
 provision a new Supabase project or AI provider account.
 See the [roadmap](./docs/roadmap.md) for the next steps.
 

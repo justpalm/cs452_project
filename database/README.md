@@ -46,8 +46,8 @@ and failures return generic HTTP 503 responses without database error details.
 
 Consult the [ERD and project references](../AGENTS.md) and
 [open decisions](../docs/decisions.md) before creating application tables.
-Auth/profile relationships, row-level security, passage storage, and embedding
-configuration remain unresolved.
+Auth/profile relationships and retrieval policy remain unresolved. The bounded
+publication/chunk storage policy is described below; no passage text is stored.
 
 The SQL files here are the repository's migration source of truth. They are not
 applied automatically by application startup. If adopting the Supabase CLI,
@@ -56,4 +56,84 @@ reconcile remote migration history. Maintain one migration source of truth.
 
 References: [Supabase pgvector guide](https://supabase.com/docs/guides/database/extensions/pgvector)
 and [database functions](https://supabase.com/docs/guides/database/functions).
+
+## Bounded sample storage
+
+Applied and verified in development project `ccvxbezixnmbphxnvhur` on 2026-12-07
+(Denver): migration `20261208030000`, two publications, 16 Moroni chunks and 21
+Uchtdorf chunks. All 37 real vectors are populated, active and 1536-dimensional.
+Migration history was recorded transactionally with the exact local migration SQL.
+Hosted constraint/grant/RLS tests and the read-only post-import verification passed.
+
+[`20261208030000_sample_storage.sql`](migrations/20261208030000_sample_storage.sql)
+adds exactly the saved ERD's 13 publication and 13 chunk fields, with
+`extensions.vector(1536)`. The publication FK uses RESTRICT, not cascading deletion;
+an indexed active-range key enforces the ERD's uniqueness rule. Independent
+processing ID checks admit the existing immutable IDs 1/2 without redefining them.
+No vector search index, passage text, user tables, citation tables or import RPC
+is added. A future citation FK must also restrict deletion of referenced chunks.
+
+RLS is enabled with no browser policies. PUBLIC, anon and authenticated have no
+table privileges. The server-only service role has SELECT/INSERT, not UPDATE or
+DELETE; this task imports through an administrative CLI login instead. No browser
+or application route receives administrative credentials. Retrieval access and
+production retirement/re-ingestion remain separately scoped work.
+
+From `frontend`:
+
+```powershell
+npm run sample:store -- --check
+npm run sample:store:test
+# After reviewing/applying the migration to the documented development project:
+npm run sample:store -- --run
+```
+
+`--check` (also the default) is offline and loads no environment file. It checks
+the completed real artifact's byte fingerprint, its exact envelope/receipts,
+1536 finite nonzero float32-compatible coordinates, and exact records rebuilt
+from both retained sources through the existing token-checked pipeline. Pinned
+original preparation fingerprints must also match. This is sample-specific, not
+a general import path or cryptographic proof from OpenAI. No new embedding calls.
+
+`sample:store:test` uses Docker to run a disposable PostgreSQL 17/pgvector container
+at a pinned image digest, with no published ports or external credentials. It runs
+both migrations, both SQL test scripts and the actual saved real sample import.
+It verifies no-op repeats, conflict/partial-state preservation and complete rollback
+when the final chunk violates its FK. The test container is removed afterward.
+Retained local inputs are required; no source or vector fixture is committed.
+
+`--run` privately loads the configured URL and requires it to match development
+project `ccvxbezixnmbphxnvhur`. The installed Supabase CLI uses its existing private
+login via `db query --linked --project-ref`; no password/token is read by application
+code or passed as a command argument. Validated data is SQL-literal escaped with
+standard-conforming strings, never interpolated as SQL syntax or shell commands.
+SQL/vector payloads are placed in an OS temporary file, removed afterward, and
+not logged. Raw failures are suppressed; an uncertain outcome is not retried.
+
+The transaction serializes writers, casts expected vectors to PostgreSQL float32,
+then inserts the entire batch or verifies an exact existing batch without writes.
+Partial batches, changed metadata/hashes/vectors, and extra chunks belonging to
+the two publications abort without overwriting, retiring or deleting old IDs.
+Unrelated publications are not changed. This preserves future citation targets;
+it does not settle production source-update lifecycle.
+
+Run [`tests/sample_storage.sql`](tests/sample_storage.sql) as an administrator
+after migrations to check constraints, direct browser-role denials, and RLS
+defense in depth after temporary SELECT grants. All fixtures/grants roll back.
+Apply each migration transactionally and record its version and exact SQL in
+`supabase_migrations.schema_migrations` in that same transaction when using the
+administrative SQL transport (rather than CLI push/MCP). Do not reapply existing
+versions; preserve the repository as the single migration source of truth.
+
+The bounded migration runner is `node scripts/apply-sample-storage.mjs --run`
+from `frontend`. It validates the configured project and refuses existing tables,
+an already-applied version, missing foundation history or a misplaced extension.
+It atomically applies the repository migration and records its exact SQL/version;
+do not rerun it against this already-migrated project. It uses the same private CLI
+transport and sanitized diagnostics as the importer. The first shell-based wrapper
+was blocked before execution; this checked, file-backed runner succeeded.
+
+For read-only count/vector/configuration verification after import, run
+[`tests/verify_sample_storage.sql`](tests/verify_sample_storage.sql). Exact metadata,
+hashes and float32 vectors were also compared inside the successful import transaction.
 

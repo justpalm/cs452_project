@@ -13,3 +13,6 @@ Thumbs.db
 # Downloaded source material and generated embeddings stay local.
 data/
 
+# Supabase CLI runtime project/login metadata (not another migration directory).
+supabase/.temp/
+

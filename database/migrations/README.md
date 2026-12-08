@@ -13,3 +13,10 @@ Applied development migrations:
 
 See [database setup](../README.md) for application configuration and SQL checks.
 
+Also applied to development on 2026-12-07 (UTC version date is December 8):
+
+- [`20261208030000_sample_storage.sql`](20261208030000_sample_storage.sql): exact
+  ERD publications/chunks, vector(1536), source/range/version checks, indexed FK,
+  active-range uniqueness, RLS and no browser privileges. See the database README
+  and current roadmap for verified remote application status.
+

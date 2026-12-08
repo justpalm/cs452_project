@@ -36,6 +36,28 @@ local paragraph/chunk sample. It does not authorize a broader crawl, embeddings,
 paid calls, database writes or schema changes. Reprocessing the retained snapshot
 is offline by default.
 
+On 2026-12-07, after the offline embedding stage passed its checks, the user
+explicitly authorized connecting OpenAI and running real embeddings on these same
+37 retained sample chunks using the locally configured API key. This permits the
+embedding command to load/use the key at runtime without displaying or inspecting
+its value. It does not authorize new source ingestion, database writes/schema
+changes, retrieval or generation. Keep the null-vector preparation samples intact;
+save real outputs separately under ignored local storage. The first live attempt
+returned HTTP 401 on its first request; no successful embeddings were obtained and
+no automatic retry was made. On the later user-authorized retry on 2026-12-07,
+clearing an inherited OPENAI_API_KEY only in the temporary command process allowed
+the updated local-file key to work: all 37 real vectors were generated and saved
+separately under ignored data/embeddings/sample-openai.json. No secret was inspected
+or displayed. Do not repeat the paid run or overwrite that completed artifact.
+
+On 2026-12-07, the user explicitly authorized the bounded Milestone 3 storage
+task: review the saved ERD, create publication/chunk tables and access controls,
+validate/reuse the completed real embedding artifact, test locally, then apply
+and verify two publications and 37 chunks in the configured development Supabase
+project. This supersedes earlier database exclusions for this task only. No new
+embeddings, sources, retrieval or answer generation are authorized by this task.
+Preserve existing work and original preparation/embedding files.
+
 Adapted from Jerod W. Wilkerson's *Best Practices for Programming with AI Agents:
 Getting Started with Task Delegation* (October 2026).
 
