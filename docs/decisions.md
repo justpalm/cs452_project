@@ -8,18 +8,27 @@ context, and source filters. General Conference, Church manuals, and other
 collections in earlier discussions and the original proposal are outside the
 current scope. This scope decision does not establish content permissions.
 
-The user's current direction is to store embeddings and URLs/locators, then fetch
-passage text for generation. A citation URL and the permitted content-fetch
+The user's direction is to store embeddings and URLs/locators, then resolve
+passage text for generation. For the current local prototype, scripture text will
+come from retained user-supplied PDFs, not automated Church website fetching;
+BYU speech text will come from verified speech pages, subject to recorded access
+permissions. Production PDF availability/deployment remains unresolved.
+A citation URL and the permitted content-fetch
 location may differ. Scripture citation URLs can be constructed from structured
 references; BYU speech URLs should be discovered and verified, since title and
 speaker slugs are not reliably derivable. Exact fetch/parsing behavior remains
 unresolved; no content resolver has been implemented by this documentation task.
 
-Candidate chunk sizes are three verses for scriptures and two paragraphs for
-speeches. These are starting points for evaluation, not finalized rules. Chapter
-and speech boundaries, short final chunks, long paragraphs, overlap, and parser
-versioning still need decisions. Embeddings must represent the passage text,
-not the URL itself.
+The initial policy agreed on 2026-12-05 is three whole verses per scripture chunk
+and enough whole BYU paragraphs to reach at least 800 cleaned characters including
+spaces. Grouping restarts at scripture chapters/sections or speech section headings;
+short final chunks are retained, and lists stay with their introducing paragraph.
+No embedding overlap is planned. Exact normalization, separator counting, long-unit
+handling and parser definitions remain unresolved, so registry IDs remain unassigned.
+Embeddings must represent passage text, not its URL. At retrieval time, the proposed
+initial implementation adds one neighboring verse/paragraph on either side within
+the same chapter/section, merging overlapping ranges. Cite actual supporting units,
+not automatically the expanded range. These policies are not implemented yet.
 
 ## Accepted: integer identifiers for parsing, chunking, and embeddings
 
@@ -152,10 +161,13 @@ still need consistent NOT NULL declarations when the schema is implemented.
 - Whether user profiles reference Supabase Auth users, and the corresponding
   row-level security policies for conversations, messages, and citations.
 - Whether conversations save automatically or only at a user's request.
-- Which permitted scripture dataset and BYU speeches to ingest first, including
-  scripture edition and language.
-- How to obtain passage text at runtime when chunks store references rather
-  than text; how full-text search will obtain its searchable representation.
+- Record edition and permission evidence for the supplied English scripture PDFs
+  and selected BYU speeches. Preliminary scope is the Book of Mormon and speeches
+  dated in calendar years 2024-2026; first examples are Moroni 7 and Dieter F.
+  Uchtdorf's April 15, 2025 devotional.
+- Implement runtime resolution from retained local scripture PDFs and verified
+  BYU pages without storing passage text in the database; settle production PDF
+  access and how full-text search would obtain its searchable representation.
 - Embedding provider, model, dimensions, distance metric, and index strategy.
 - Stable chunk identifiers and re-ingestion behavior with retained citation targets.
 - Structured verse/paragraph range locators, normalized-text hashes to detect
@@ -189,3 +201,28 @@ This is a presentation boundary, not a proposed database schema or production
 retrieval/generation contract. Existing server-only ingestion, retrieval and
 generation boundaries remain untouched. Foundation diagnostics moved from the
 home page to `/status`; the health endpoints are unchanged.
+
+## Implemented: bounded citation-link utilities (2026-12-05)
+
+Server-only, network-free utilities now construct English Book of Mormon verse
+links and BYU speech citation links. The scripture builder uses canonical book
+codes, chapter counts and a caller-supplied validated verse count. It is not a
+PDF parser and does not support the other Standard Works yet.
+
+The BYU builder accepts the actual verified speech URL rather than guessing slugs.
+It generates a text-fragment link for an exact single paragraph found uniquely in
+caller-supplied visible page text; whitespace and case are normalized for matching.
+Missing/ambiguous text falls back to an existing section anchor or the full speech.
+Both alternative URLs are returned explicitly. There is no browser-success detection
+or automatic runtime fallback; text fragments remain browser-dependent. These
+functions do not verify live content or permissions and retain no passage text.
+
+The user reported that Moroni 7's scripture link and the Uchtdorf text-fragment link
+worked in their browser. Its section anchor also worked, with the heading slightly
+clipped. The integrated browser verified section scrolling but did not scroll for
+the text-fragment test. This is evidence for those examples, not universal support.
+
+Node's built-in test runner and native TypeScript support exercise the actual
+utilities without an LLM, network, database or a new test-framework dependency.
+An offline example command prints reusable function outputs. No UI integration,
+source parser, ingestion job, registry assignment or database change is included.

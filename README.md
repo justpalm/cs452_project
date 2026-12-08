@@ -50,10 +50,49 @@ Run these commands from `frontend`:
 ```powershell
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
 `npm start` serves the production build after `npm run build`.
+
+## Citation-link utilities
+
+From `frontend`, run `npm run citations:example` to print the Moroni 7:43-45
+and Uchtdorf speech example links without fetching content, credentials, AI calls,
+or database writes. `npm test` runs focused offline citation tests using Node 24's
+native TypeScript support. The `react-server` condition supports the existing
+`server-only` boundary for these server-side commands; it does not disable the
+Next.js client-import guard.
+
+Reusable functions live in [citation utilities](frontend/src/server/citations/urls.ts):
+
+- `buildScriptureUrl(reference, verseCount)` supports English Book of Mormon
+  citations using canonical book codes, chapter bounds and caller-supplied,
+  validated chapter verse counts. It rejects reversed or out-of-bounds ranges.
+  It does not parse references from prose, fetch the Church site, verify the
+  caller's verse count, or yet support the other Standard Works.
+- `buildByuCitation(input)` takes a previously verified HTTPS BYU speech URL,
+  an optional existing section ID, and optionally one exact paragraph plus
+  visible page text held temporarily in memory. A unique whitespace-normalized,
+  case-insensitive match produces a percent-encoded text-fragment URL. Missing,
+  empty or repeated text uses the section/full-speech alternative instead.
+  It returns those alternatives explicitly: browser highlight success cannot
+  be detected by this utility. Section IDs must be extracted from the page,
+  never generated from our paragraph counts. Tracking queries and old fragments
+  are discarded. Links do not establish permission to fetch or embed content.
+
+Text fragments are best-effort browser navigation, not backend passage locators.
+Callers must supply ONE actual paragraph (not a multi-paragraph chunk or an LLM
+paraphrase), and page text that includes repeated pull quotes when checking for
+ambiguity. The utility does not fetch, parse HTML, verify live anchors, persist
+text, or automatically try links in a browser. Render external links with
+`rel="noopener noreferrer"` when opening new tabs. See the
+[Church deep-link guide](https://www.churchofjesuschrist.org/learn/mobile-applications/deep-linking-in-gospel-library?lang=eng)
+and [text-fragment syntax and limitations](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments).
+
+PDF extraction, BYU parsing, chunking, context expansion, embeddings and database
+ingestion are not implemented by these utilities. The simulated chat is unchanged.
 
 ## Ingestion and indexing strategy
 
@@ -89,10 +128,17 @@ positive integer only once its complete definition is recorded.
 
 | Chunking ID | Source | Target grouping | Boundaries and final chunk | Overlap/token handling | Status |
 | --- | --- | --- | --- | --- | --- |
-| TBD | Scriptures | Up to 3 whole verses (candidate) | Stay within chapter/section; allow shorter final chunk | TBD | Not assigned |
-| TBD | BYU Speeches | Up to 2 whole paragraphs (candidate) | Stay within speech; allow shorter final chunk | TBD | Not assigned |
+| TBD | Scriptures | 3 whole verses | Stay within chapter/section; allow shorter final chunk | No embedding overlap; oversized-unit handling TBD | Initial policy agreed; not implemented or assigned |
+| TBD | BYU Speeches | Accumulate whole paragraphs to at least 800 cleaned characters, including spaces | Restart at section headings; allow shorter final chunk; lists stay with introducing paragraph | No embedding overlap; exact normalization/counting and oversized-unit handling TBD | Initial policy agreed; not implemented or assigned |
 
 Splitting within a verse or paragraph requires finer locators before use.
+
+Initial retrieval policy: resolve the matching chunk plus one verse (scriptures)
+or paragraph (BYU) before and after, staying within its chapter/section and source.
+Merge overlapping context ranges; cite only actual supporting units. This context
+does not alter stored embeddings. Context expansion remains unimplemented and
+does not assign a chunking ID. Complete parsing, separator counting and token-limit
+rules must be recorded before assigning immutable strategy IDs.
 
 ### Embedding configuration registry
 

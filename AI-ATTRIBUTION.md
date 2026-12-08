@@ -410,3 +410,19 @@ until the work has been reviewed personally.
 - Files changed: [log.md](log.md) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). No deletions.
 - Validation: Preserved previous dates, bullets and hours; added three concise bullets and a new hours placeholder. Reviewed the Markdown diff and whitespace checks. No application code changed; application checks were not rerun. Not committed or pushed, preserving the user's planning-session restriction.
 - Review: TODO
+
+## 2026-12-05: Implement reusable citation-link utilities
+
+- Tool: OpenAI Codex, Node.js built-in test runner, npm, and web documentation lookup.
+- Task: Implement the next bounded Milestone 3 step: network-free scripture and BYU citation builders, with an offline example command. Record the user's subsequent chunking, context-window and local-PDF decisions without implementing those pipelines.
+- Files created:
+  - [frontend/src/server/citations/urls.ts](frontend/src/server/citations/urls.ts).
+  - [frontend/src/server/citations/urls.test.mjs](frontend/src/server/citations/urls.test.mjs).
+  - [frontend/src/server/citations/package.json](frontend/src/server/citations/package.json) (scoped ES-module configuration for native Node TypeScript execution).
+  - [frontend/scripts/citation-examples.mjs](frontend/scripts/citation-examples.mjs).
+- Files changed: [frontend/package.json](frontend/package.json), [README.md](README.md), [docs/decisions.md](docs/decisions.md), [docs/roadmap.md](docs/roadmap.md), and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). No deletions or new dependencies.
+- Implementation: English Book of Mormon canonical book/chapter mapping, caller-supplied chapter verse-count validation, deterministic single/range URLs; validated HTTPS BYU speech URLs, cleaned tracking/navigation suffixes, exact single-paragraph text fragments, and explicit section/full-speech alternatives for missing or ambiguous text. Implementation uses server-only; tests run with the server condition. No browser-success detection is claimed.
+- References: Rechecked the Church's official deep-linking guide and Book of Mormon contents and MDN text-fragment syntax (including reserved hyphen encoding). Read the installed Next.js server/client boundary guide. Earlier authenticated project discussions and user-reported link results supplied the design context.
+- Validation: All 9 focused tests, offline example command, lint, typecheck, production build and whitespace diff checks passed. Tests include unsafe URLs/anchor directives, unknown mappings, invalid numeric bounds, Unicode whitespace, punctuation and repeated-text fallbacks. Node module-type warning observed on the first run was resolved using scoped module configuration; final tests/example completed without it. No additional live browser validation performed.
+- Limits: This implements citation construction only, not scripture PDF parsing, BYU extraction, chunking, context expansion, embeddings, database writes or UI integration. Other Standard Works mappings remain unimplemented. Live source existence, supplied metadata accuracy, permissions and exact parser rules remain separate responsibilities. No registry IDs assigned. Course AI-use rules remain unknown after earlier requests.
+- Review: TODO

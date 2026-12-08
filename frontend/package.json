@@ -10,7 +10,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "typecheck": "next typegen && tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --conditions=react-server --test src/server/citations/urls.test.mjs",
+    "citations:example": "node --conditions=react-server scripts/citation-examples.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.193",

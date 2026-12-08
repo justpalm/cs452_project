@@ -2,10 +2,10 @@
 
 ## Current milestone
 
-Milestone 2: Balanced-mode simulated interface implemented and verified on
-2026-12-04; personal review pending. Its interactive-simulation completion
-criterion is met. Milestone 1 connectivity was reverified in the originating
-chat on 2026-12-04 (user report).
+Milestone 3: ingestion preparation, beginning with reusable citation-link utilities.
+Milestone 2's simulated interface was accepted as done by the user; aesthetic
+changes are deferred. Milestone 1 connectivity was reverified on 2026-12-04
+(user report). No embeddings or application ingestion pipeline exist yet.
 
 ## Completed work
 
@@ -51,10 +51,13 @@ vector dimensions will be fixed at migration time. Updated entity rows and notes
 persisted after reloading Lucidchart. Sub-unit splitting requires finer locators.
 
 The source corpus is limited to scriptures (the Standard Works) and BYU Speeches,
-as confirmed by the user on 2026-12-03. Three-verse scripture chunks and
-two-paragraph speech chunks are candidates to evaluate. URL-based passage
-fetching is the current direction; exact locators and content-change handling
-remain unresolved. These are design decisions, not implemented ingestion.
+as confirmed by the user on 2026-12-03. The initial agreed policy is three-verse
+scripture chunks and BYU paragraph groups accumulating at least 800 cleaned
+characters, restarting at headings. Neighboring units are added only at retrieval.
+Scripture text comes from local PDFs with deterministic citation URLs; BYU uses
+verified speech URLs and runtime passage extraction. Exact parser rules, strategy
+IDs and content-change handling remain unresolved. These are design decisions,
+not implemented ingestion.
 
 Use one Next.js application for React pages, HTTP routes, and server modules.
 Use Supabase/PostgreSQL with pgvector for the planned persistence and retrieval
@@ -70,13 +73,15 @@ require keys; database readiness does.
 
 ## Next steps
 
-1. Review the simulated Balanced interface and any additional design requirements.
-2. Before adding application persistence, revisit the ERD and resolve the
-   Auth/profile relationship, application tables, and row-level security policies.
-3. Before ingestion, choose permitted source material, passage access, chunking,
-   and an embedding model/dimensions; apply the corresponding schema migrations.
-4. Prove ingestion and retrieval on a small permitted dataset.
-5. Connect generation to retrieved passage text and source citations.
+1. Verify edition/permission evidence and course AI-use rules; define repeatable
+   extraction and passage locators for Moroni 7 from the supplied PDF and the
+   Uchtdorf BYU speech. Implement parsing/chunking separately from citation links.
+2. Settle normalization, long-unit limits and immutable registry definitions;
+   choose an embedding provider, configuration/dimensions and cost ceiling.
+3. Revisit the ERD and access boundaries before persistence; reconcile integer
+   IDs, constraints and Auth/RLS requirements before any application migrations.
+4. Prove idempotent ingestion on the tiny sample, then implement independently
+   testable retrieval/context expansion and generation before corpus expansion.
 
 ## Milestones
 
@@ -157,3 +162,23 @@ and explicit user reports; do not mark planned features complete.
   reverified in this worktree (local credentials were not copied).
 - Both hand-picked reference URLs were opened and their title/metadata checked.
   No source corpus or embeddings were downloaded or indexed.
+
+## Citation preparation progress - 2026-12-05
+
+- **Current milestone:** Milestone 3, partially implemented citation-link step.
+- **Completed work:** Network-free Book of Mormon citation builder with numeric,
+  book/chapter and supplied verse-bound validation; BYU text-fragment builder with
+  section/full-speech alternatives; offline example command and focused tests.
+  Validation: all 9 citation tests, offline example, lint, typecheck and production
+  build passed on 2026-12-05. No new live browser checks were run for this utility step.
+  Previous local previews covered Moroni 7 and the selected Uchtdorf speech;
+  supplied PDF copies and preview artifacts remain ignored by Git.
+- **Architectural decisions:** No source-text database storage; use local scripture
+  PDFs and verified BYU URLs for future text resolution. Preserve paragraph
+  locators separately from browser citation targets. No live browser-success
+  detection is implied by returned fallback links.
+- **Blockers:** Course AI-use rules and permission evidence remain unrecorded.
+  Production PDF resolution, exact extraction/counting, embedding configuration,
+  schema/constraints and Auth/RLS still need decisions or implementation.
+- **Next steps:** Implement the small sample's parsing, grouping and deterministic
+  resolution; keep embedding and database work separate. Milestone 3 is not done.
