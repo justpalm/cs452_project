@@ -137,3 +137,30 @@ For read-only count/vector/configuration verification after import, run
 [`tests/verify_sample_storage.sql`](tests/verify_sample_storage.sql). Exact metadata,
 hashes and float32 vectors were also compared inside the successful import transaction.
 
+## Bounded sample search
+
+Migration [`20261208050000_sample_search.sql`](migrations/20261208050000_sample_search.sql)
+was applied to the documented development project on 2026-12-07 after disposable
+local tests. It adds `public.search_sample_chunks`, a read-only STABLE SECURITY
+INVOKER function with an empty search path and EXECUTE only for service_role.
+No publication/chunk fields, indexes, policies, table grants or rows changed.
+Search filters active, populated, compatible vectors and allowed sources before
+top-k, using exact cosine distance with stable UUID ties. Query dimensions, norm,
+configuration, sources, limit and cutoff are validated by the function.
+
+From `frontend`, `npm run sample:search:test` tests SQL behavior, role denials/RLS
+and real-vector parity in a disposable local PostgreSQL/pgvector container.
+`node scripts/verify-sample-search.mjs` checks hosted history/permissions/corpus
+read-only. The migration runner is `node scripts/apply-sample-search.mjs --run`;
+**do not rerun against the already-migrated project**. It requires existing storage
+history, exactly two publications/37 chunks and an absent search function/version,
+then atomically creates the function and records exact SQL in migration history.
+
+The [question-search CLI](../frontend/src/server/retrieval/README.md#live-question-to-passage-cli)
+uses the existing private CLI login, but executes searches under service_role in
+read-only transactions. No CLI/admin transport is exposed through an HTTP route.
+Development project, source preflight and local metadata/ranking parity are checked;
+payloads are validated and temporary SQL files removed, with raw errors suppressed.
+No ingestion, corpus update or generation occurs. A future application transport
+and unsupported-question policy are separate work.
+

@@ -2,13 +2,21 @@
 
 ## Current milestone
 
-Milestone 3: bounded sample preparation, real embeddings and Supabase storage
-completed for Moroni 7 and the retained Uchtdorf speech (37 chunks total).
+Milestone 4: a frozen 20-question draft evaluation set and bounded baseline harness
+now separate development from untouched held-out evaluation. Development reproduces
+4/5 complete-support positives and 0/5 correct negative rejections; passage integrity
+passes, not overall retrieval quality. Labels and passage usefulness await student
+review. CLI question embeddings, restricted hosted vector search, and verified
+local passage/citation resolution now work for the retained sample. Initial live
+evaluation found expected support in 4/5 positive top-three cases; cross-source
+coverage and unsupported-question abstention remain open. Milestone 3's bounded sample preparation, real
+embeddings and Supabase storage completed for Moroni 7 and the retained Uchtdorf
+speech (37 chunks total).
 Milestone 2's simulated interface was accepted as done by the user; aesthetic
 changes are deferred. Milestone 1 connectivity was reverified on 2026-12-04
 (user report). The bounded storage work is verified; general ingestion,
-retrieval and answer generation remain future work. Dated sections below retain
-historical decisions/results; the latest storage update supersedes older blockers.
+answer generation remain future work. Dated sections below retain historical
+decisions/results; the latest retrieval update supersedes older blockers.
 
 ## Completed work
 
@@ -70,15 +78,19 @@ layer. Detailed rationale and unresolved schema choices are in
 ## Blockers
 
 No blocker remains for the bounded 37-vector storage task. Production source-update
-lifecycle, runtime passage resolution and retrieval access/query policy are still
-unresolved. Auth/user-history policies remain deferred. Local application startup
+lifecycle and production passage resolution remain unresolved. Hosted search has
+a service-role-only function and development CLI transport; application transport
+and answerability policy remain separate. Local pinned-source passage resolution works.
+Auth/user-history policies remain deferred. Local application startup
 does not require keys; database readiness does.
 
 ## Next steps
 
 1. Student review of the storage migration, importer and verified sample records.
-2. Separately scope Milestone 4: compatible active-vector retrieval, its access
-   boundary and tests against known questions; then runtime passage/hash resolution.
+2. Continue Milestone 4: improve/evaluate cross-source coverage, add held-out
+   missing-answer questions and an evidence-based abstention policy. Current CLI
+   search is live and verified, with a recorded 4/5 positive top-three baseline.
+   Neighbor expansion/overlap merging and the application server transport remain.
 3. Separately implement grounded generation/citation integration for one complete
    question-to-answer workflow before corpus expansion.
 4. Settle production retirement/re-ingestion and deployment access to retained PDFs
@@ -408,3 +420,87 @@ and explicit user reports; do not mark planned features complete.
 - **Next steps:** Student review, then separately scope compatible active-vector
   retrieval and passage/hash resolution before generation/citation UI integration.
   Preserve current artifacts; no corpus expansion, commit or workspace changes.
+
+## Offline retrieval baseline - 2026-12-07
+
+- **Current milestone:** Milestone 4 started with a bounded offline slice.
+- **Completed work:** Exact cosine ranking of supplied query vectors against active
+  compatible records, source filters before top-k, stable ties, input validation and
+  safe numerical normalization. Matched passages resolve via the existing local
+  source adapters with metadata/version/range/anchor/hash verification and derived
+  scripture-range or verified BYU-section links. No vector payloads in matches.
+- **Validation:** All 51 Node tests, including six new retrieval tests, passed.
+  Offline real-artifact check self-retrieves/resolves all 37 chunks and verifies
+  both source filters and known Moroni verse ranges. Lint, direct tsc, both sample
+  integrity commands (nine Python tests plus record checks) and whitespace checks
+  passed. All three retained artifact fingerprints remain unchanged and ignored.
+  This establishes wiring/integrity, not natural-language question relevance.
+- **Architectural decisions:** Use a local exact scan as the small-dataset baseline;
+  no database/index/RLS changes. Existing embedding IDs share one compatible vector
+  space. Resolve exact chunk text only; defer neighboring-context expansion/merging.
+  BYU section links do not pretend to highlight individual paragraphs.
+- **Blockers:** No blocker for offline baseline. Hosted access/query policy and
+  bounded query-embedding execution/cost remain to be scoped before live testing.
+- **Next steps:** Student review, then question embeddings/server-only hosted search
+  and known-question/missing-answer evaluation; context expansion before generation.
+  No new sources, live API calls, hosted changes, generated answers or UI wiring.
+
+## Live CLI retrieval and initial question evaluation - 2026-12-07
+
+- **Current milestone:** Milestone 4, bounded question-to-verified-passages prototype.
+- **Completed work:** Existing adapter embeds questions; restricted hosted exact
+  cosine search filters active compatible chunks by source. Existing resolver
+  checks local text against hosted metadata/ranges/versions/hashes and returns
+  citations. Added exclusive ignored query cache, SQL migration/history runner,
+  read-only hosted audit and disposable local SQL/security/parity checks.
+- **Validation:** 54 Node tests, ESLint and direct tsc passed. Local PostgreSQL/
+  pgvector passed synthetic ranking/errors, role/RLS checks and 148 real-vector
+  comparisons across four source selections. Hosted search migration/history,
+  service-only EXECUTE, unchanged RLS/browser denials and original row fingerprints
+  verified. All original local preparation/embedding SHA-256 fingerprints unchanged.
+- **Evaluation:** One real OpenAI request embedded six questions (76 tokens).
+  Four of five positive top-three cases found expected support; the broad
+  cross-source question found the speech but missed Moroni in its top three.
+  Unrelated cooking control returns low-score candidates; automatic abstention
+  remains unimplemented. Expectations/limit were not changed to hide either gap.
+  Evaluation intentionally returns nonzero for positive misses, unlike passing
+  implementation/SQL checks. Full details in the retrieval README.
+- **Architectural decisions:** Exact scan/service-role function, no entity/table
+  changes, source import, passage-vector writes or browser access. CLI transport
+  is development-only, not an application HTTP/credential boundary. Cached query
+  vectors are separate from completed passage artifacts and avoid repeat costs.
+- **Blockers:** No infrastructure blocker for this prototype; retrieval quality
+  and unsupported-question policy need improvement before generation.
+- **Next steps:** Held-out cross-source/negative evaluation, ranking/abstention
+  refinement, neighboring context and an application server transport; then grounded
+  generation/UI. No new source ingestion, answer generation, commit or push here.
+
+## Bounded retrieval evaluation harness - 2026-12-07
+
+- **Current milestone:** Milestone 4; establish quality measurement before changing
+  ranking. No claim that retrieval or Milestone 4 is complete.
+- **Completed work:** Frozen 20-question draft set, ten development/ten held-out,
+  with all six seen cases retained only in development. Verified support and
+  inadequate-support rationales against both complete retained sources before
+  searches. Added immutable same-workload engine, baseline-only CLI, exact-string
+  cross-batch vector reuse, explicit held-out freeze gate, separate quality and
+  execution status, source/hash/citation integrity, and pending relevance grades.
+- **Validation:** 64 Node tests passed, including ten meaningful synthetic harness/
+  cache/gate tests. Nine Python parser tests, both original sample integrity checks,
+  all-37-vector resolution, ESLint and direct nonincremental tsc passed. Development
+  evaluation completed with expected quality exit 1: any known support 5/5;
+  complete support 4/5; labeled groups 5/6; gospel negative rejection 0/2; unrelated
+  negative rejection 0/3; mistaken rejection 0/5; passage integrity 30/30.
+  These are provisional automatic label checks, not manually measured precision.
+- **Architectural decisions:** Only existing exact cosine ranking, fixed filters
+  and top-three limit; local float32-compatible baseline transport honestly labeled.
+  Six saved question vectors reused; four new development questions embedded once
+  (52 tokens). Cached repeat reused all ten with the same workload hash and no new
+  paid call. All original preparation/passage-vector/six-question-cache hashes
+  unchanged. No migration, re-import or hosted write; existing work preserved.
+- **Blockers:** No execution blocker. Student label and per-passage relevance
+  review remain TODO; source-coverage and unsupported-question policy still fail.
+- **Next steps:** Review draft labels/development relevance, separately scope a
+  meaningful ranking/abstention candidate, evaluate on development, then freeze the
+  candidate before explicit held-out use. No held-out vectors, searches or rankings
+  were generated/inspected here. Generation and UI integration remain deferred.

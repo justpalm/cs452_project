@@ -58,6 +58,16 @@ project. This supersedes earlier database exclusions for this task only. No new
 embeddings, sources, retrieval or answer generation are authorized by this task.
 Preserve existing work and original preparation/embedding files.
 
+On 2026-12-07, the user authorized the proposed next bounded workflow: embed
+questions with the existing OpenAI adapter, add/test/apply a restricted server-only
+Supabase search function, and evaluate CLI question-to-passage retrieval on the
+same 37 chunks. This permits runtime use of the locally configured key without
+inspection/display and the new search-function migration, not re-embedding or
+re-importing passages. The initial live evaluation embedded six questions in one
+request; preserve/reuse its ignored query cache rather than repeating paid calls.
+No new sources, generated answers or chat UI integration are included. Record
+retrieval misses honestly; don't infer answerability from a similarity score.
+
 Adapted from Jerod W. Wilkerson's *Best Practices for Programming with AI Agents:
 Getting Started with Task Delegation* (October 2026).
 

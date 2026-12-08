@@ -1,5 +1,123 @@
 # Architecture decisions
 
+## Implemented: frozen bounded evaluation before ranking changes (2026-12-07)
+
+The user authorized a small labeled harness, not a ranking or abstention change.
+[Draft set](../frontend/src/server/retrieval/evaluation-set.mjs) version
+`bounded-v1-draft` contains 20 questions (10 answerable / 5 inadequately supported
+gospel questions / 5 unrelated), with ten development and ten held-out. All six
+previously searched cases remain development-only with original questions,
+filters and strict support expectations unchanged. Reviewed the complete retained
+48 verses and 78 paragraphs before new searches; locator/rationale labels contain
+no transcript excerpts. Draft labels and relevance review remain student TODO,
+not independent certification of answerability.
+
+Freeze the full set by hash before results. Evaluate support groups (any valid
+alternative within a group, all groups for full coverage), separately from finding
+any known useful support. Sparse support labels cannot establish precision or
+exhaustive passage recall: per-passage manual relevance grades remain null/TODO.
+Preserve strict both-source legacy coverage without calling a partial hit useless.
+Explicit abstention decisions measure negative handling and mistaken rejection;
+the unchanged baseline never abstains, so its negative cases honestly fail.
+Integrity failures stop execution rather than being hidden as low quality.
+
+The injected engine supplies approaches identical frozen question/vector/filter/K
+inputs and a workload hash; compare only identical workload hashes. Only the exact
+cosine baseline is implemented. Additional same-score candidate sorting is not an
+improvement. Local runs use pgvector float32-compatible vectors and are labeled
+local; optional hosted runs remain read-only with existing local parity checks.
+New immutable reports remain ignored and include implementation identity and
+provenance, no passage text/vectors. Exit 0: completed quality pass; 1: completed
+quality fail; 2: execution failure/not scored. All draft-label scores provisional.
+
+Query caching indexes exact strings across existing batches, not only a new batch
+fingerprint. Six old vectors reused; one request embedded four new DEVELOPMENT
+questions (52 tokens). A cached repeat reused all ten with identical workload hash
+and no provider calls. Exclusive reservations and pre-spend cache validation stop
+failed/incomplete states without automatic retry/overwrite. Original preparation,
+passage-embedding artifact and six-question cache remain byte-identical.
+
+Development baseline: 5/5 any listed support, 4/5 complete support, 5/6 required
+support groups, 0/2 gospel and 0/3 unrelated correct rejections, 0/5 false
+rejections, 30/30 exact passage/hash/citation-construction checks. Known cross-source
+miss persists. No held-out embeddings/searches/results were generated or inspected.
+Held-out requires explicit split selection and acknowledgement of a frozen
+candidate implementation hash; it must remain untouched while developing/tuning.
+Review labels/usefulness, then scope a meaningful ranking/rejection candidate;
+freeze it before held-out use. No new source, passage embedding, database/schema
+write, answer generation, UI integration, staging, commit or push.
+
+Commands, metric definitions and limits:
+[retrieval evaluation notes](../frontend/src/server/retrieval/README.md#frozen-bounded-evaluation-harness-2026-12-07).
+
+## Implemented: bounded live question retrieval (2026-12-07)
+
+The user authorized the proposed CLI question-embedding, restricted hosted search
+and evaluation workflow, asking the agent to handle details. This supersedes the
+offline baseline's exclusions for this bounded step only. Preserve the same two
+publications/37 passage embeddings; no new sources, re-import, answer generation
+or UI wiring. One live batch embedded six predetermined questions (76 tokens);
+future checks reuse its separate ignored fingerprint-keyed query cache.
+
+The [new search migration](../database/migrations/20261208050000_sample_search.sql)
+adds only a STABLE SECURITY INVOKER function with empty search_path, explicitly
+qualified names, service_role EXECUTE, and no browser privilege/policy expansion.
+Use exact cosine scan for 37 rows, typed validated vector/configuration/source/
+limit/cutoff parameters, active/non-null compatibility filters and stable ID ties.
+No vector index or table fields are needed. Registry IDs 1/2 are the explicitly
+compatible set; new model IDs require reviewed SQL changes. Applied after local
+SQL/security/parity tests; exact SQL/history recorded in the same transaction.
+
+CLI uses the existing private Supabase administrative transport but switches to
+service_role inside READ ONLY search transactions. No admin credentials are added
+to browser or HTTP code. Treat this as a development transport, not a production
+application client. Validate/serialize numeric vectors and closed enums; never
+interpolate question text or arbitrary user SQL. Temporary SQL files are removed,
+errors sanitized, no retry. Hosted ranks/metadata must match the retained corpus
+before existing local version/boundary/anchor/hash resolution returns text/links.
+
+Query vectors use existing model/dimensions but are stored separately from passage
+vectors. Exclusive cache reservations prevent blind paid repeats; fail incomplete
+cache states without overwriting. Runtime clears only a temporary CLI inherited
+OpenAI-key override before local-file loading; no secret is inspected/displayed.
+Validate options, retained artifacts, project and hosted readiness before spending.
+
+Evaluation expectations/top-three limits were fixed before live embeddings. Four
+of five positive cases found all expected support. Broad cross-source heart-change
+question found speech 72-76 first but missed Moroni 46-48 within top three; preserve
+this miss, don't weaken expectations or force both sources into every result.
+Unrelated sourdough control still returns candidates (leading cosine ~0.084): no
+automatic abstention implemented and a single negative cannot calibrate a cutoff.
+Evaluation exits nonzero for the known positive miss. Expand held-out evaluation,
+refine source coverage and add answerability safeguards before generated answers.
+Detailed results and commands: [retrieval notes](../frontend/src/server/retrieval/README.md).
+
+## Implemented: offline retrieval baseline (2026-12-07)
+
+Following completion of bounded storage, the user requested the next task. Begin
+Milestone 4 with an offline, independently testable slice, not new paid calls or
+hosted mutations. [Retrieval](../frontend/src/server/retrieval/README.md) uses exact
+cosine scan over supplied records/query vectors. Both existing embedding IDs share
+provider, model/revision, dimensions and encoding, so can be compared across sources;
+passage preprocessing differences do not imply different vector spaces. Retired and
+null-vector chunks are excluded; source filters precede ranking/limit. Reject
+unknown configurations, malformed/zero vectors and broken identities. Stable ID
+tie-breaking makes ordering deterministic. No calibrated answerability cutoff.
+
+Resolve exact matched text through injected existing registered source adapters,
+using retained PDF/HTML rather than arbitrary URL fetching. Require unchanged
+publication metadata, parser/chunker IDs, whole-unit ranges/anchors and exact content
+hash. Reuse citation strategies: scripture verse ranges and verified BYU section
+links. Do not build text fragments from body-only text when page-level uniqueness
+is unverified. No passage text or derived labels added to persistence records.
+
+This local baseline deliberately does not choose hosted retrieval access or expose
+any browser policies/routes. All 37 self-matches verify wiring/integrity, not semantic
+quality on user questions. Question embeddings, hosted vector search, known-question
+evaluation, neighbor expansion/overlap merging, production resolution, keyword/hybrid
+search and generated answers remain separate steps. Completed passage embeddings,
+original preparation files and hosted migration/import must not be rerun.
+
 ## Implemented: bounded sample persistence (2026-12-07)
 
 The user explicitly authorized the previously deferred storage task for the two

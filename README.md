@@ -145,6 +145,39 @@ without rewriting records. Conflicting or partial prior batches fail atomically.
 Do not regenerate embeddings. See [database setup and security](database/README.md#bounded-sample-storage)
 for prerequisites, migrations, access controls and verification SQL.
 
+## Offline retrieval baseline
+
+From `frontend`, run `npm run sample:retrieve:check` to verify exact cosine ranking
+and passage/hash/citation resolution against the 37 retained vectors without API
+calls or database access. [Retrieval modules and checks](frontend/src/server/retrieval/README.md)
+accept a supplied compatible query vector, filter active sources, and resolve
+matched text from the existing local source adapters. This checks wiring using
+saved passage vectors, **not natural-language search quality**. This baseline alone
+does not add question embeddings, hosted routes, generation or chat integration.
+
+The subsequent [live CLI workflow](frontend/src/server/retrieval/README.md#live-question-to-passage-cli)
+now embeds questions, searches the existing hosted corpus through a restricted
+function, and returns verified passages/citations. From `frontend`:
+
+```powershell
+npm run sample:search -- --run --question "What is charity?" --source scripture
+```
+
+New questions incur an embedding request; completed query vectors are cached
+separately under ignored local storage. No passage embeddings are regenerated.
+Initial fixed evaluation found expected support for 4/5 positive cases; cross-source
+coverage and unsupported-question abstention need refinement before generation.
+This is a development CLI, not a chat route or answer generator.
+
+The [bounded evaluation harness](frontend/src/server/retrieval/README.md#frozen-bounded-evaluation-harness-2026-12-07)
+now freezes 20 draft questions, ten development/ten held-out. All six previously
+seen questions stay in development. From `frontend`, repeat the cached local
+development baseline with `npm run sample:evaluate -- --run`; no new paid call is
+allowed without `--embed-new`. Expected quality failures exit 1; execution failures
+exit 2. Current provisional baseline: complete support 4/5 positives and correct
+rejection 0/5 negatives. Held-out rankings remain untouched pending a frozen
+candidate; student label/relevance review remains TODO. Ranking is unchanged.
+
 ## Ingestion and indexing strategy
 
 Design decision recorded on 2026-12-04; bounded preparation and sample storage

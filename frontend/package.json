@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --conditions=react-server --test src/server/citations/urls.test.mjs src/server/ingestion/scripture-chunks.test.mjs src/server/ingestion/byu-chunks.test.mjs src/server/ingestion/pipeline.test.mjs src/server/ingestion/embeddings.test.mjs src/server/ingestion/openai-embeddings.test.mjs src/server/ingestion/sample-storage.test.mjs",
+    "test": "node --conditions=react-server --test src/server/citations/urls.test.mjs src/server/ingestion/scripture-chunks.test.mjs src/server/ingestion/byu-chunks.test.mjs src/server/ingestion/pipeline.test.mjs src/server/ingestion/embeddings.test.mjs src/server/ingestion/openai-embeddings.test.mjs src/server/ingestion/sample-storage.test.mjs src/server/retrieval/retrieval.test.mjs src/server/retrieval/question-search.test.mjs src/server/retrieval/evaluation.test.mjs",
     "sample:uchtdorf": "node --conditions=react-server scripts/prepare-uchtdorf-sample.mjs",
     "sample:uchtdorf:check": "python -B -m unittest discover -s scripts -p uchtdorf_parser_test.py && node --conditions=react-server scripts/check-uchtdorf-sample.mjs",
     "sample:moroni": "node --conditions=react-server scripts/prepare-moroni-sample.mjs",
@@ -19,7 +19,11 @@
     "citations:example": "node --conditions=react-server scripts/citation-examples.mjs",
     "sample:embed": "node --env-file-if-exists=.env.local --conditions=react-server scripts/embed-samples.mjs",
     "sample:store": "node --conditions=react-server scripts/import-samples.mjs",
-    "sample:store:test": "node --conditions=react-server scripts/check-sample-storage.mjs"
+    "sample:store:test": "node --conditions=react-server scripts/check-sample-storage.mjs",
+    "sample:retrieve:check": "node --conditions=react-server scripts/check-sample-retrieval.mjs",
+    "sample:search": "node --conditions=react-server scripts/search-samples.mjs",
+    "sample:search:test": "node --conditions=react-server scripts/check-sample-search.mjs",
+    "sample:evaluate": "node --conditions=react-server scripts/evaluate-retrieval.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.193",

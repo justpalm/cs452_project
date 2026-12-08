@@ -691,3 +691,159 @@ until the work has been reviewed personally.
 - Scope: No credentials inspected, paid embedding calls, hosted database changes,
   source ingestion, remote push, force deletion or worktree removal.
 - Review: TODO
+
+## 2026-12-07: Begin Milestone 4 with an offline retrieval baseline
+
+- Tool: OpenAI Codex, PowerShell, Node test runner, existing Python sample adapters,
+  ESLint and TypeScript. No delegated agents.
+- Task: Following the user's request to start the next task, implement a bounded
+  offline ranking/passage-resolution slice while preserving completed storage.
+- Files created: [vector search](frontend/src/server/retrieval/vector-search.ts),
+  [passage resolver](frontend/src/server/retrieval/resolve-passage.ts),
+  [retrieval tests](frontend/src/server/retrieval/retrieval.test.mjs),
+  [module scope](frontend/src/server/retrieval/package.json), and
+  [offline sample check](frontend/scripts/check-sample-retrieval.mjs).
+- Files changed: [package scripts](frontend/package.json),
+  [retrieval README](frontend/src/server/retrieval/README.md), [README.md](README.md),
+  [roadmap](docs/roadmap.md), [decisions](docs/decisions.md), and
+  [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). No files deleted; no dependency changes.
+- Implementation: Supplied query vectors only; exact cosine scan, compatible
+  model/revision/dimensions/encoding, active/non-null and pre-limit source filters,
+  bounded top-k, deterministic ties, finite/nonzero vector checks with numerically
+  stable normalization. Copy metadata without vectors. Resolve exact whole-unit
+  matches using injected registered source adapters, metadata/version/range/anchor
+  and SHA-256 checks. Reuse canonical scripture and verified BYU section citations.
+- Validation: All 51 Node tests passed, including six new tests with analytical
+  cosine ordering, filters, errors, extremes, immutable input and passage-integrity
+  failures. Offline pinned-artifact check verified all 37 self-matches, resolved
+  texts/citations and both source filters. ESLint (no warnings) and direct tsc
+  passed. Both sample-integrity commands (nine Python tests plus record checks)
+  and git diff --check passed. All three retained SHA-256 fingerprints match the
+  handoff and remain ignored. Initial sample check exposed an incorrect test assumption locating
+  'pure love of Christ' in verses 43-45; corrected it to 46-48 and independently
+  checked 'charity suffereth long' in 43-45, retaining both range checks.
+- Limits: This is structural self-retrieval, not known-question semantic-quality
+  evidence. No natural-language query embedding, hosted search transport, browser
+  access policy, neighbor expansion/overlap merging, keyword/hybrid ranking,
+  generation, UI integration or production source resolver implemented. Existing
+  local parsers refresh only ignored temporary unit JSON, not preparation records.
+  No credentials/environment contents inspected, network ingestion, paid calls,
+  hosted schema/data changes, embedding writes, staging or commit. Next.js build/
+  typegen not run for server-only offline modules. All completed artifacts retained.
+- Review: TODO
+
+## 2026-12-07: Connect questions to restricted hosted passage search
+
+- Tool: OpenAI Codex, Supabase/Postgres best-practices and PDF skills, PowerShell,
+  Python/PyMuPDF, existing Supabase CLI, Docker pgvector, OpenAI embedding adapter,
+  Node tests, ESLint and TypeScript. No delegated agents.
+- Task: User authorized the proposed CLI question -> query vector -> secure hosted
+  search -> verified source passages workflow and known-question evaluation.
+  Preserved all existing uncommitted offline retrieval work on main.
+- Files created:
+  [search migration](database/migrations/20261208050000_sample_search.sql),
+  [search SQL tests](database/tests/sample_search.sql),
+  [question utilities](frontend/src/server/retrieval/question-search.ts),
+  [question tests](frontend/src/server/retrieval/question-search.test.mjs),
+  [predeclared evaluation cases](frontend/src/server/retrieval/evaluation-cases.mjs),
+  [development CLI transport](frontend/scripts/sample-database.mjs),
+  [search CLI](frontend/scripts/search-samples.mjs),
+  [migration runner](frontend/scripts/apply-sample-search.mjs),
+  [local SQL/parity runner](frontend/scripts/check-sample-search.mjs), and
+  [hosted read-only audit](frontend/scripts/verify-sample-search.mjs).
+- Files changed: [AGENTS.md](AGENTS.md), [README.md](README.md),
+  [database README](database/README.md), [migration notes](database/migrations/README.md),
+  [package scripts](frontend/package.json),
+  [retrieval README](frontend/src/server/retrieval/README.md),
+  [decisions](docs/decisions.md), [roadmap](docs/roadmap.md), and
+  [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). No source files deleted or dependencies added.
+- Implementation: Validated 1-2000-character question input and bounded batches;
+  existing 1536-dimensional OpenAI adapter, exact question text, no retry. Separate
+  ignored fingerprint-keyed query cache with exclusive reservation; do not replace
+  failed/unknown reservations automatically. STABLE SECURITY INVOKER SQL function,
+  empty search path, explicit schemas, typed vectors/configuration/source/limit/
+  cutoff, exact cosine ordering and active/compatible filters, service-only EXECUTE.
+  Existing RLS/table denials unchanged. Development CLI switches to service_role
+  inside READ ONLY search transactions; hosted metadata/ranks/scores must agree
+  with retained local records before hash-verified passage/citation resolution.
+- Validation: All 54 Node tests, lint without warnings and direct tsc passed.
+  Disposable PostgreSQL 17/pgvector passed synthetic expected ordering/scores/ties,
+  invalid/null/dimension/configuration/filter/limit inputs, actual browser execution
+  denials, service-role execution, RLS invariants and 148 real-vector/source-filter
+  parity checks with unchanged local rows. Existing 37-vector offline retrieval
+  check passed. Reviewed ERD PDF visually/by text and official pgvector/Supabase
+  function documentation. No Next.js build/typegen wrappers run.
+- Hosted execution: Confirmed development project and two publications/37 chunks
+  before adding only search migration 20261208050000; recorded exact SQL/history
+  atomically. Read-only audit confirmed exact history, stable invoker/service
+  execution, browser table/function denials, RLS and 37 active 1536-dimensional
+  vectors. Pre/post publication MD5 ed44907afbb2c369067a44ba47395c3a and chunk MD5
+  399cebb3cf5dbd7977810ff9ae1b98ec match. No row or old migration changes.
+- Live evaluation: Six questions and expected source units fixed before live
+  embeddings/rankings. One OpenAI request, 76 provider-reported tokens, completed
+  separate ignored query cache. Four of five positive cases found expected units
+  in top three; cross-source heart-change question retrieved speech 72-76 first
+  but not Moroni 46-48 in top three. Unrelated sourdough control still returned
+  candidates (top cosine about 0.084). No automatic abstention or answer generation.
+  Retain original expectations and report the gap; evaluation exits nonzero on
+  missed positive support rather than presenting it as a passing quality gate.
+  Verified cached repeat made no new embedding request and exited 1 for that
+  same known miss. Both sample-integrity commands (nine Python tests plus record
+  checks), final lint/direct tsc, artifact fingerprints and git diff --check passed.
+- Scope: No credential values inspected/displayed, environment-content dump,
+  source fetching, passage embedding regeneration, hosted re-import, existing
+  artifact overwrite, new browser/app endpoint, schema entity/column/index changes,
+  student review completion, staging, commit or push. Only the temporary CLI
+  process inherited OpenAI key override is removed before loading the local-file
+  key; saved/system settings remain untouched. Ignored temporary SQL files and
+  disposable test containers cleaned up; query cache remains ignored and separate.
+- Review: TODO
+
+## 2026-12-07: Bounded retrieval evaluation harness, unchanged ranking
+
+- Date: 2026-12-07
+- Tool: Codex
+- Task: Build the authorized bounded retrieval evaluation harness without changing
+  ranking; preserve all prior uncommitted work and original six development cases.
+- Affected files (no deletions):
+  - `frontend/src/server/retrieval/evaluation-set.mjs` (new draft 20-case labels,
+    source-review rationales, alternatives and development/held-out split).
+  - `frontend/src/server/retrieval/evaluation-set.lock.json` (new pre-results set hash).
+  - `frontend/src/server/retrieval/evaluation.mjs` (new server-only immutable
+    same-workload engine, grouped support/handling/integrity metrics and pending
+    per-passage relevance grades).
+  - `frontend/src/server/retrieval/evaluation.test.mjs` (new synthetic metric,
+    alternative/partial/empty support, negative/false rejection, cache and gate tests).
+  - `frontend/scripts/evaluation-query-cache.mjs` (new exact-string cross-batch
+    vector reuse; bounded validation/exclusive reservation/no automatic retries).
+  - `frontend/scripts/evaluate-retrieval.mjs` (new baseline-only CLI, explicit
+    held-out freeze gate, local/read-only hosted transports, ignored reports,
+    separate completed-quality-failure and execution-failure status).
+  - `frontend/package.json` (test and evaluation commands).
+  - `frontend/src/server/retrieval/README.md`, `README.md`, `docs/roadmap.md`,
+    `docs/decisions.md`, `AI-ATTRIBUTION.md` (commands, provenance, results, scope,
+    limitations and this attribution).
+- Verification: 64 Node tests passed (ten new harness tests), nine Python parser
+  tests passed, both source sample integrity commands passed, existing 37-vector
+  offline passage/hash/citation resolution passed, ESLint and direct nonincremental
+  tsc passed. No Next.js build/typegen wrapper needed for the CLI-only additions.
+  One synthetic filter-change test initially supplied labels outside its filter;
+  corrected the test input to a valid reordered filter, not the metric validation.
+- Provisional development evaluation: reused six existing query vectors and
+  generated only four new development vectors in one authorized OpenAI request
+  (52 provider-reported tokens). Local exact float32 baseline completed: useful
+  labeled support 5/5, strict complete support 4/5, support groups 5/6, correct
+  negative rejection 0/5 (gospel 0/2, unrelated 0/3), false rejection 0/5, exact
+  passage/hash/citation construction 30/30. Expected quality exit 1 preserves the
+  original cross-source miss and honestly fails negatives; manual relevance
+  precision unavailable. Cached repeat reused all ten with zero paid calls and
+  identical workload hash. Reports/query artifacts remain under ignored `data/`.
+- Preservation/scope: Original preparation and real passage-embedding SHA-256s
+  unchanged; original six-question cache SHA-256 remains
+  05c8f014c7bdabfffb72f38565bf2b4d14cc17373eac26621b6e2b8a5ff8cce7.
+  No held-out embeddings/searches/ranking results generated or inspected; no
+  ranking/threshold/rejection-policy change, source fetching, passage re-embedding,
+  re-import, migration/database write, answer generation, UI integration, delegated
+  agents, credential inspection/display, staging, commit or push. Student label and
+  per-passage relevance review remain TODO; no student review filled in.
+- Review: TODO

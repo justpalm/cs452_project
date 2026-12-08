@@ -20,3 +20,9 @@ Also applied to development on 2026-12-07 (UTC version date is December 8):
   active-range uniqueness, RLS and no browser privileges. See the database README
   and current roadmap for verified remote application status.
 
+- [`20261208050000_sample_search.sql`](20261208050000_sample_search.sql): applied
+  after local validation on 2026-12-07, with exact SQL recorded transactionally in
+  history. Adds only a STABLE SECURITY INVOKER search function with service-role
+  execution, fixed dimensions/configurations, active/source filters and bounded
+  cosine ranking. No table changes or row writes; browser access remains denied.
+
