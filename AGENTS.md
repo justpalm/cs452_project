@@ -13,9 +13,28 @@ The project's source corpus is limited to scriptures (the Standard Works) and
 BYU Speeches, as confirmed by the user on 2026-12-03. Use this scope for ingestion,
 retrieval, generation context, and source filters. General Conference, Church
 manuals, and other collections mentioned in earlier discussions are outside the
-current scope. Source permissions still need verification before ingestion.
+current scope. See the user's confirmed authorization below for current source
+processing; do not infer authorization for new sources from a citation URL.
 
 ## AI collaboration
+
+### Confirmed authorization (2026-12-05)
+
+The user confirmed that course AI use and source-processing permissions are
+granted for this project. Do not repeatedly ask for the course AI-use policy or
+reconfirm these permissions for the authorized work. This is the user's
+attestation, not an independently reviewed license or permission inferred from
+possession of a PDF or a citation URL. Preserve attribution and student review.
+The current Moroni 7 sample task authorizes local PDF extraction and chunking;
+embedding generation, paid API calls, database writes/schema changes and network
+source ingestion remain outside that task. Do not read secrets to verify setup.
+
+The user subsequently requested the same bounded sample for Dieter F. Uchtdorf's
+2025-04-15 BYU speech, *Joyfully Receive the Unexpected Messiah*. That request
+authorizes fetching that one public speech without credentials and preparing its
+local paragraph/chunk sample. It does not authorize a broader crawl, embeddings,
+paid calls, database writes or schema changes. Reprocessing the retained snapshot
+is offline by default.
 
 Adapted from Jerod W. Wilkerson's *Best Practices for Programming with AI Agents:
 Getting Started with Task Delegation* (October 2026).
@@ -106,6 +125,14 @@ and Milestone 1 active; that is historical context, not a verified current statu
 - Source content permissions before ingestion or expansion.
 
 ## Evolving database design (ERD)
+
+**Read the repository's [ERD PDF snapshot](./docs/erd/gospel-library-ai.pdf) first.**
+The user supplied this export on 2026-12-05. Its entity field names and relationships
+are the local design reference, including for examples and sample records. Do not
+add PDF-page metadata, passage-text columns, duplicated publication fields or
+derived display labels to chunk records. See [snapshot notes](./docs/erd/README.md)
+for its provenance and later policy decisions that supersede older diagram notes.
+Use this export when browser access is unavailable; no repeated login is needed.
 
 [ERD Diagram Gospel Library AI on Lucidchart](https://lucid.app/lucidchart/766fadc5-84b4-46b8-a967-a885f66e4807/edit?viewport_loc=-39%2C-135%2C1593%2C732%2C0_0&invitationId=inv_e2412795-89ea-41aa-b2fc-de21144eba3e)
 

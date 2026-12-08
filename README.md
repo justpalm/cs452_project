@@ -50,15 +50,76 @@ Run these commands from `frontend`:
 ```powershell
 npm run lint
 npm run typecheck
+npm test
 npm run build
 ```
 
 `npm start` serves the production build after `npm run build`.
 
+## Citation-link utilities
+
+From `frontend`, run `npm run citations:example` to print the Moroni 7:43-45
+and Uchtdorf speech example links without fetching content, credentials, AI calls,
+or database writes. `npm test` runs focused offline citation tests using Node 24's
+native TypeScript support. The `react-server` condition supports the existing
+`server-only` boundary for these server-side commands; it does not disable the
+Next.js client-import guard.
+
+Reusable functions live in [citation utilities](frontend/src/server/citations/urls.ts):
+
+The functions remain a compatibility facade over source-specific strategies.
+[Citation service](frontend/src/server/citations/service.ts) registers scripture
+and BYU strategies; [createCitationService](frontend/src/server/citations/citation-strategy.ts)
+accepts additional injected strategies without changing its dispatcher. Each
+strategy owns its validation and URL rules. The offline example uses that service.
+Extensibility does not itself expand the project's current ingestion corpus.
+
+- `buildScriptureUrl(reference, verseCount)` supports English Book of Mormon
+  citations using canonical book codes, chapter bounds and caller-supplied,
+  validated chapter verse counts. It rejects reversed or out-of-bounds ranges.
+  It does not parse references from prose, fetch the Church site, verify the
+  caller's verse count, or yet support the other Standard Works.
+- `buildByuCitation(input)` takes a previously verified HTTPS BYU speech URL,
+  an optional existing section ID, and optionally one exact paragraph plus
+  visible page text held temporarily in memory. A unique whitespace-normalized,
+  case-insensitive match produces a percent-encoded text-fragment URL. Missing,
+  empty or repeated text uses the section/full-speech alternative instead.
+  It returns those alternatives explicitly: browser highlight success cannot
+  be detected by this utility. Section IDs must be extracted from the page,
+  never generated from our paragraph counts. Tracking queries and old fragments
+  are discarded. Links do not establish permission to fetch or embed content.
+
+Text fragments are best-effort browser navigation, not backend passage locators.
+Callers must supply ONE actual paragraph (not a multi-paragraph chunk or an LLM
+paraphrase), and page text that includes repeated pull quotes when checking for
+ambiguity. The utility does not fetch, parse HTML, verify live anchors, persist
+text, or automatically try links in a browser. Render external links with
+`rel="noopener noreferrer"` when opening new tabs. See the
+[Church deep-link guide](https://www.churchofjesuschrist.org/learn/mobile-applications/deep-linking-in-gospel-library?lang=eng)
+and [text-fragment syntax and limitations](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment/Text_fragments).
+
+These citation utilities do not implement parsing or ingestion. A separate
+[bounded offline Moroni 7 sample](docs/moroni-7-sample.md) now extracts the supplied
+local PDF and groups whole verses; run `npm run sample:moroni` and
+`npm run sample:check` from `frontend`. Outputs stay under ignored local `data/`.
+A [bounded Uchtdorf sample](docs/uchtdorf-sample.md) also parses the retained BYU
+HTML snapshot into whole-paragraph groups. Run `npm run sample:uchtdorf` and
+`npm run sample:uchtdorf:check` from `frontend`; both operate offline. General BYU
+ingestion, context expansion, embeddings and database ingestion remain
+unimplemented. The simulated chat is unchanged.
+
+Both sample commands now use the same [offline ingestion pipeline](frontend/src/server/ingestion/README.md):
+source parser -> boundary checks -> injected `ChunkingStrategy` -> chunk checks ->
+shared ERD record builder. The coordinator invokes the existing offline Python
+extraction adapters; the command files only handle entry-point selection and local
+output. The refactor preserves both sample JSON files byte-for-byte. It does not
+add token counting, embedding generation/provider scaffolding or database storage.
+
 ## Ingestion and indexing strategy
 
-Design decision recorded on 2026-12-04; ingestion and application tables are not
-implemented yet. Each chunk will retain three positive integer identifiers:
+Design decision recorded on 2026-12-04; bounded local preparation now exists,
+but application tables/database ingestion do not. Each chunk retains three
+positive integer identifiers:
 
 | Chunk field | What its identifier refers to |
 | --- | --- |
@@ -69,36 +130,48 @@ implemented yet. Each chunk will retain three positive integer identifiers:
 These are application-defined identifiers, not provider model names or database
 search indexes. Define each strategy once in a shared registry rather than
 repeating its description on every chunk. This section is the documentation
-home for that registry until ingestion configuration exists in code; keep it
-aligned with that configuration when implemented. Database lookup tables can
+home for that registry alongside the executable
+[configuration](frontend/src/server/ingestion/registry.ts). Database lookup tables can
 enforce these references later if needed; none have been created or selected
 as an implementation requirement.
 
-The registry spaces below are ready to fill in. `TBD` rows are planning
-placeholders, not assigned IDs or finalized strategy definitions. Assign a
-positive integer only once its complete definition is recorded.
+IDs 1 and 2 are assigned independently in each registry for the bounded Moroni
+and Uchtdorf samples below. Assigned definitions are immutable; changes require a
+new ID. These IDs do not imply generated embeddings or general source support.
 
 ### Parsing strategy registry
 
 | Parser ID | Source | Extraction and unit numbering | Headings/footnotes | Text normalization | Status |
 | --- | --- | --- | --- | --- | --- |
-| TBD | Scriptures | Extract numbered verses; exact rules TBD | TBD | TBD | Not assigned |
-| TBD | BYU Speeches | Extract speech-body paragraphs; counting rules TBD | TBD | TBD | Not assigned |
+| 1 | Moroni 7, pinned 2013 English PDF | Unnumbered opening verse plus consecutive 2-48; column-aware, stop at Chapter 8 | Exclude summary/header/footnotes and small cross-reference letters | NFC, whitespace collapse, reviewed lower-case line-wrap dehyphenation; full rules in registry and sample notes | Assigned, sample-specific |
+| 2 | Uchtdorf 2025-04-15 retained HTML snapshot | Globally number direct speech-body paragraphs; attach lists to introducing units; exact pinned snapshot | Actual h2 anchors mark sections; omit heading text, recognized footnote markers and terminal copyright footer | NFC and whitespace collapse per paragraph/list item; two LF before attached list and LF between items | Assigned, sample-specific |
 
 ### Chunking strategy registry
 
 | Chunking ID | Source | Target grouping | Boundaries and final chunk | Overlap/token handling | Status |
 | --- | --- | --- | --- | --- | --- |
-| TBD | Scriptures | Up to 3 whole verses (candidate) | Stay within chapter/section; allow shorter final chunk | TBD | Not assigned |
-| TBD | BYU Speeches | Up to 2 whole paragraphs (candidate) | Stay within speech; allow shorter final chunk | TBD | Not assigned |
+| 1 | Scriptures | 3 whole verses; two LF separators | Complete chapter; shorter final group retained | No overlap, truncation or splitting; reject oversized embedding inputs before future calls | Assigned; grouping implemented |
+| 2 | BYU Speeches | Accumulate whole paragraph units to at least 800 Unicode code points including spaces and two-LF separators | Restart at section headings; shorter section-final chunks retained; lists stay with introducing paragraph | No overlap/splitting/truncation; reject oversized embedding inputs before future calls | Assigned; bounded grouping implemented |
 
 Splitting within a verse or paragraph requires finer locators before use.
+
+Initial retrieval policy: resolve the matching chunk plus one verse (scriptures)
+or paragraph (BYU) before and after, staying within its chapter/section and source.
+Merge overlapping context ranges; cite only actual supporting units. This context
+does not alter stored embeddings. Context expansion remains unimplemented and
+does not assign a chunking ID. Embedding configuration 1 has an application ceiling
+of 8,000 input tokens and rejects over-limit input rather than truncating it;
+token counting/enforcement is required before future API calls and is not yet implemented.
 
 ### Embedding configuration registry
 
 | Embedding ID | Provider | Model/revision | Dimensions | Input preprocessing/settings | Status |
 | --- | --- | --- | --- | --- | --- |
-| TBD | TBD | TBD | TBD | TBD | Not assigned |
+| 1 | OpenAI | text-embedding-3-small; no pinned provider revision | 1536 | Exact chunk text, no labels/URLs or further normalization; float encoding; 8,000-token application ceiling; reject empty/oversized input, never truncate | Selected configuration; no API caller or token counter implemented |
+| 2 | OpenAI | text-embedding-3-small; no pinned provider revision | 1536 | Same provider settings; exact chunker 2 passage input (including attached lists), without headings/URLs; float encoding; 8,000-token ceiling; reject empty/oversized input | Selected BYU configuration; no API caller or token counter implemented |
+
+Selected on 2026-12-05: OpenAI `text-embedding-3-small`, 1536 dimensions.
+No embeddings generated; see the [bounded sample](docs/moroni-7-sample.md).
 
 Search configuration: similarity metric and vector-index strategy are TBD.
 Fix dimensions in the vector-column definition before migration. Record any
@@ -131,6 +204,7 @@ See [architecture decisions](./docs/decisions.md) for rationale and ERD status.
 | [database/](./database/) | Versioned migrations and development seed guidance |
 | [docs/roadmap.md](./docs/roadmap.md) | Current milestone, progress, blockers, and next steps |
 | [docs/decisions.md](./docs/decisions.md) | Architecture decisions and unresolved choices |
+| [docs/erd/gospel-library-ai.pdf](./docs/erd/gospel-library-ai.pdf) | User-supplied ERD snapshot; use for field names and relationships |
 | [AGENTS.md](./AGENTS.md) | Project references and contributor instructions |
 
 The main directories and selected files are shown below. Dependencies, build

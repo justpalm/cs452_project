@@ -2,10 +2,12 @@
 
 ## Current milestone
 
-Milestone 2: Balanced-mode simulated interface implemented and verified on
-2026-12-04; personal review pending. Its interactive-simulation completion
-criterion is met. Milestone 1 connectivity was reverified in the originating
-chat on 2026-12-04 (user report).
+Milestone 3: ingestion preparation, with citation utilities and a bounded local
+Moroni 7 extraction/chunking sample.
+Milestone 2's simulated interface was accepted as done by the user; aesthetic
+changes are deferred. Milestone 1 connectivity was reverified on 2026-12-04
+(user report). An offline preparation pipeline exists; embeddings and database
+ingestion remain unimplemented.
 
 ## Completed work
 
@@ -51,10 +53,13 @@ vector dimensions will be fixed at migration time. Updated entity rows and notes
 persisted after reloading Lucidchart. Sub-unit splitting requires finer locators.
 
 The source corpus is limited to scriptures (the Standard Works) and BYU Speeches,
-as confirmed by the user on 2026-12-03. Three-verse scripture chunks and
-two-paragraph speech chunks are candidates to evaluate. URL-based passage
-fetching is the current direction; exact locators and content-change handling
-remain unresolved. These are design decisions, not implemented ingestion.
+as confirmed by the user on 2026-12-03. The initial agreed policy is three-verse
+scripture chunks and BYU paragraph groups accumulating at least 800 cleaned
+characters, restarting at headings. Neighboring units are added only at retrieval.
+Scripture text comes from local PDFs with deterministic citation URLs; BYU uses
+verified speech URLs and runtime passage extraction. Exact parser rules, strategy
+IDs and content-change handling remain unresolved. These are design decisions,
+not implemented ingestion.
 
 Use one Next.js application for React pages, HTTP routes, and server modules.
 Use Supabase/PostgreSQL with pgvector for the planned persistence and retrieval
@@ -70,13 +75,15 @@ require keys; database readiness does.
 
 ## Next steps
 
-1. Review the simulated Balanced interface and any additional design requirements.
-2. Before adding application persistence, revisit the ERD and resolve the
-   Auth/profile relationship, application tables, and row-level security policies.
-3. Before ingestion, choose permitted source material, passage access, chunking,
-   and an embedding model/dimensions; apply the corresponding schema migrations.
-4. Prove ingestion and retrieval on a small permitted dataset.
-5. Connect generation to retrieved passage text and source citations.
+1. Verify edition/permission evidence and course AI-use rules; define repeatable
+   extraction and passage locators for Moroni 7 from the supplied PDF and the
+   Uchtdorf BYU speech. Implement parsing/chunking separately from citation links.
+2. Settle normalization, long-unit limits and immutable registry definitions;
+   choose an embedding provider, configuration/dimensions and cost ceiling.
+3. Revisit the ERD and access boundaries before persistence; reconcile integer
+   IDs, constraints and Auth/RLS requirements before any application migrations.
+4. Prove idempotent ingestion on the tiny sample, then implement independently
+   testable retrieval/context expansion and generation before corpus expansion.
 
 ## Milestones
 
@@ -157,3 +164,116 @@ and explicit user reports; do not mark planned features complete.
   reverified in this worktree (local credentials were not copied).
 - Both hand-picked reference URLs were opened and their title/metadata checked.
   No source corpus or embeddings were downloaded or indexed.
+
+## Citation preparation progress - 2026-12-05
+
+- **Current milestone:** Milestone 3, partially implemented citation-link step.
+- **Completed work:** Network-free Book of Mormon citation builder with numeric,
+  book/chapter and supplied verse-bound validation; BYU text-fragment builder with
+  section/full-speech alternatives; offline example command and focused tests.
+  Validation: all 9 citation tests, offline example, lint, typecheck and production
+  build passed on 2026-12-05. No new live browser checks were run for this utility step.
+  Previous local previews covered Moroni 7 and the selected Uchtdorf speech;
+  supplied PDF copies and preview artifacts remain ignored by Git.
+- **Architectural decisions:** No source-text database storage; use local scripture
+  PDFs and verified BYU URLs for future text resolution. Preserve paragraph
+  locators separately from browser citation targets. No live browser-success
+  detection is implied by returned fallback links.
+- **Blockers:** Course AI-use rules and permission evidence remain unrecorded.
+  Production PDF resolution, exact extraction/counting, embedding configuration,
+  schema/constraints and Auth/RLS still need decisions or implementation.
+- **Next steps:** Implement the small sample's parsing, grouping and deterministic
+  resolution; keep embedding and database work separate. Milestone 3 is not done.
+
+## Moroni 7 sample preparation - 2026-12-05
+
+- **Current milestone:** Milestone 3, local sample preparation only; not complete.
+- **Completed work:** Extracted all 48 Moroni 7 verses from the supplied 2013
+  Triple Combination PDF; validated numbering, page provenance, final-verse
+  continuation and Chapter 8 exclusion. Prepared 16 disjoint three-verse chunks
+  with exact references, citation URLs and text/source hashes. Rendered and
+  inspected all five source pages and reviewed 25 line-wrap repairs. Four parser
+  tests, 13 citation/chunking tests, sample integrity checks, lint and direct
+  TypeScript checking passed. Next.js build/type-generation deliberately skipped
+  because these may load local environment files excluded by this task.
+- **Architectural decisions:** PDF-specific offline Python tool feeds a reusable
+  server-only TypeScript whole-verse chunker. Generated passage text stays under
+  ignored `data/samples/moroni-7/`. Future model selected by user:
+  OpenAI `text-embedding-3-small`, 1536 dimensions; no vectors generated.
+- **Blockers:** Previous permission/course-policy questions are superseded by the
+  user's explicit confirmation, recorded in AGENTS.md; do not ask again for the
+  authorized scope. No blocker remains for this bounded sample. Production
+  registry IDs, tokenizer/input-limit policy, general source adapters, deployed
+  text access and persistence remain unimplemented, outside this step.
+- **Next steps:** Student review of the [sample and rules](moroni-7-sample.md),
+  then separately authorize embedding/API work if desired. Finalize immutable
+  configurations/token handling before assigning registry IDs; revisit ERD and
+  persistence access controls before any database work. No secrets inspected,
+  credentials verified, paid calls, network ingestion, database writes or commits.
+
+## ERD alignment and citation strategy refactor - 2026-12-05
+
+- **Current milestone:** Milestone 3 preparation; retrieval work remains on hold.
+- **Completed work:** Saved and inspected the user-supplied ERD PDF under
+  [docs/erd/](erd/README.md). Corrected the sample to one publication and 16 linked
+  content chunks with exact ERD fields. Removed sample page previews, page/line
+  metadata, derived labels and duplicated fields. Scripture/BYU URL strategies
+  preserve the existing API and behavior; offline tests also demonstrate adding
+  a third strategy without modifying the dispatcher.
+- **Architectural decisions:** Derive citation URLs from publication metadata and
+  verse boundaries; no redundant chunk URL/display field. Separate minimal
+  temporary verse text from ERD-shaped records. Assigned parser/chunker/embedding
+  ID 1 in independent immutable registries; null embeddings are not fake vectors.
+  The local PDF's file URL is a sample-only fetch locator. Stable fixture UUIDs
+  and creation times are preserved on identical re-runs.
+- **Blockers:** No blocker for this correction. Token counting, embedding calls,
+  production ID/lifecycle handling, application tables and real retrieval remain
+  unimplemented. No secrets or database/API connections were used.
+- **Next steps:** Personal review, then separately scoped embedding/retrieval
+  implementation. Do not treat the mock chat or null-vector sample as proof of
+  working semantic retrieval. Follow the saved ERD for future records/examples.
+
+## Uchtdorf sample preparation - 2026-12-05
+
+- **Current milestone:** Milestone 3 source preparation; no live retrieval yet.
+- **Completed work:** Prepared the selected 2025-04-15 Uchtdorf speech as one
+  ERD-shaped publication and 21 linked chunks covering 78 paragraphs in seven
+  sections. Preserved both attached lists; excluded footnotes and copyright
+  footer. Verified title/date/author, real heading anchors, exact fields,
+  source/text hashes, range coverage and 800-character grouping.
+- **Architectural decisions:** Retain one public unauthenticated HTML snapshot;
+  reprocessing is offline. Parser/chunker/embedding configuration IDs 2 preserve
+  existing ID 1 definitions. Unicode code-point counts include separators;
+  paragraph/list units stay whole, with short section-final chunks retained.
+- **Blockers:** None for this bounded preparation. Embedding/token-limit
+  enforcement, database ingestion, retrieval and generation remain unimplemented.
+- **Next steps:** Review [the sample and reproducible commands](uchtdorf-sample.md),
+  then continue with separately scoped embeddings/retrieval. No paid API calls,
+  credentials, schema/database changes or source-filter expansion occurred.
+
+## Shared ingestion preparation pipeline - 2026-12-05
+
+- **Current milestone:** Milestone 3, offline ingestion preparation only. Step 5
+  (embedding implementation) explicitly excluded by the user.
+- **Completed work:** Introduced shared SourceParser/ChunkingStrategy contracts,
+  source-unit/draft types, one async coordinator, ordinary boundary-check functions
+  and one exact-ERD record builder. Both existing sample commands now invoke the
+  actual offline Python parsers inside the coordinator and select their chunking
+  strategies through configuration. Preserved legacy chunker APIs and citation
+  strategies. Both sample files match their pre-refactor SHA-256 byte-for-byte:
+  16 Moroni and 21 Uchtdorf chunks, unchanged IDs/timestamps/content hashes.
+- **Architectural decisions:** Compose parser and chunking strategies, not a
+  central source switch or inheritance hierarchy. Freeze temporary units before
+  strategy execution and reject dropped/overlapping/rewritten/cross-boundary output.
+  Temporary text stays out of ERD records. Existing immutable processing IDs did
+  not change because extraction/grouping behavior did not change.
+- **Validation:** 27 Node tests and nine Python parser tests passed; both sample
+  integrity checks passed. Lint and direct TypeScript checking passed. Baseline
+  tests exposed one stale import after the citation interface was renamed; updated
+  that test and documentation to preserve the existing rename. Full Next.js build
+  and type-generation wrappers remain excluded to avoid environment-file reads.
+- **Blockers:** None for this refactor. General source parsers, token counting,
+  embedding calls, database storage and production lifecycle remain unimplemented.
+- **Next steps:** Student review of the [pipeline structure](../frontend/src/server/ingestion/README.md),
+  then choose the next separately scoped step. No network, secrets, embeddings,
+  provider scaffolding, database/schema changes, retrieval work or commits.

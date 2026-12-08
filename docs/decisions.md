@@ -8,18 +8,27 @@ context, and source filters. General Conference, Church manuals, and other
 collections in earlier discussions and the original proposal are outside the
 current scope. This scope decision does not establish content permissions.
 
-The user's current direction is to store embeddings and URLs/locators, then fetch
-passage text for generation. A citation URL and the permitted content-fetch
+The user's direction is to store embeddings and URLs/locators, then resolve
+passage text for generation. For the current local prototype, scripture text will
+come from retained user-supplied PDFs, not automated Church website fetching;
+BYU speech text will come from verified speech pages, subject to recorded access
+permissions. Production PDF availability/deployment remains unresolved.
+A citation URL and the permitted content-fetch
 location may differ. Scripture citation URLs can be constructed from structured
 references; BYU speech URLs should be discovered and verified, since title and
 speaker slugs are not reliably derivable. Exact fetch/parsing behavior remains
 unresolved; no content resolver has been implemented by this documentation task.
 
-Candidate chunk sizes are three verses for scriptures and two paragraphs for
-speeches. These are starting points for evaluation, not finalized rules. Chapter
-and speech boundaries, short final chunks, long paragraphs, overlap, and parser
-versioning still need decisions. Embeddings must represent the passage text,
-not the URL itself.
+The initial policy agreed on 2026-12-05 is three whole verses per scripture chunk
+and enough whole BYU paragraphs to reach at least 800 cleaned characters including
+spaces. Grouping restarts at scripture chapters/sections or speech section headings;
+short final chunks are retained, and lists stay with their introducing paragraph.
+No embedding overlap is planned. Exact normalization, separator counting, long-unit
+handling and parser definitions remain unresolved, so registry IDs remain unassigned.
+Embeddings must represent passage text, not its URL. At retrieval time, the proposed
+initial implementation adds one neighboring verse/paragraph on either side within
+the same chapter/section, merging overlapping ranges. Cite actual supporting units,
+not automatically the expanded range. These policies are not implemented yet.
 
 ## Accepted: integer identifiers for parsing, chunking, and embeddings
 
@@ -98,6 +107,13 @@ design. No application entities were added or ERD relationships changed.
 
 ## ERD review
 
+**Current local reference:** the user supplied a readable
+[ERD PDF snapshot](erd/gospel-library-ai.pdf) on 2026-12-05. It is saved unchanged
+in the repository with [provenance notes](erd/README.md). Use its field names and
+relationships for implementation and examples. This export already has integer
+processing references; earlier statements below about text types describe the
+older 2026-12-03 review, not the newly supplied export.
+
 All 12 canvas items, including the six entities and accompanying design notes,
 were read on 2026-12-03. The ERD describes:
 
@@ -152,11 +168,18 @@ still need consistent NOT NULL declarations when the schema is implemented.
 - Whether user profiles reference Supabase Auth users, and the corresponding
   row-level security policies for conversations, messages, and citations.
 - Whether conversations save automatically or only at a user's request.
-- Which permitted scripture dataset and BYU speeches to ingest first, including
-  scripture edition and language.
-- How to obtain passage text at runtime when chunks store references rather
-  than text; how full-text search will obtain its searchable representation.
-- Embedding provider, model, dimensions, distance metric, and index strategy.
+- Record edition and permission evidence for the supplied English scripture PDFs
+  and selected BYU speeches. The user's 2026-12-05 permission attestation is now
+  recorded in AGENTS.md; do not repeatedly request it. The bounded sample records
+  the supplied Triple Combination's 2013 edition. Preliminary scope is the Book of Mormon and speeches
+  dated in calendar years 2024-2026; first examples are Moroni 7 and Dieter F.
+  Uchtdorf's April 15, 2025 devotional.
+- Implement runtime resolution from retained local scripture PDFs and verified
+  BYU pages without storing passage text in the database; settle production PDF
+  access and how full-text search would obtain its searchable representation.
+- Embedding preprocessing/token policy, registry ID, distance metric and index
+  strategy. Provider/model/dimensions selected on 2026-12-05: OpenAI
+  `text-embedding-3-small`, 1536 dimensions; no embedding calls authorized here.
 - Stable chunk identifiers and re-ingestion behavior with retained citation targets.
 - Structured verse/paragraph range locators, normalized-text hashes to detect
   source changes, and parser/chunking versions for repeatable content resolution.
@@ -189,3 +212,118 @@ This is a presentation boundary, not a proposed database schema or production
 retrieval/generation contract. Existing server-only ingestion, retrieval and
 generation boundaries remain untouched. Foundation diagnostics moved from the
 home page to `/status`; the health endpoints are unchanged.
+
+## Implemented: bounded citation-link utilities (2026-12-05)
+
+Server-only, network-free utilities now construct English Book of Mormon verse
+links and BYU speech citation links. The scripture builder uses canonical book
+codes, chapter counts and a caller-supplied validated verse count. It is not a
+PDF parser and does not support the other Standard Works yet.
+
+The BYU builder accepts the actual verified speech URL rather than guessing slugs.
+It generates a text-fragment link for an exact single paragraph found uniquely in
+caller-supplied visible page text; whitespace and case are normalized for matching.
+Missing/ambiguous text falls back to an existing section anchor or the full speech.
+Both alternative URLs are returned explicitly. There is no browser-success detection
+or automatic runtime fallback; text fragments remain browser-dependent. These
+functions do not verify live content or permissions and retain no passage text.
+
+The user reported that Moroni 7's scripture link and the Uchtdorf text-fragment link
+worked in their browser. Its section anchor also worked, with the heading slightly
+clipped. The integrated browser verified section scrolling but did not scroll for
+the text-fragment test. This is evidence for those examples, not universal support.
+
+Node's built-in test runner and native TypeScript support exercise the actual
+utilities without an LLM, network, database or a new test-framework dependency.
+An offline example command prints reusable function outputs. No UI integration,
+source parser, ingestion job, registry assignment or database change is included.
+
+## Implemented: local Moroni 7 preparation (2026-12-05)
+
+The user confirmed course AI use and source-processing authorization; recorded in
+[AGENTS.md](../AGENTS.md) without claiming independent license verification.
+The [bounded sample](moroni-7-sample.md) pins the supplied 2013 PDF by hash, extracts
+verses with page/bounding-box provenance and prepares 16 nonoverlapping three-verse
+chunks using the existing citation utility. A Python PDF-tool adapter feeds a
+server-only TypeScript chunker; this is not a second application service.
+
+Source text and generated samples stay in ignored local storage, not database
+columns. Strategy identifiers remain unassigned candidate values, not production
+registry IDs. Selected future model: OpenAI `text-embedding-3-small`, 1536
+dimensions. No network ingestion, API calls, embeddings, database/schema changes
+or secret inspection were performed. Full tokenizer/input-limit policy, immutable
+registry definitions, general parsers and production resolution remain future work.
+
+## Corrected: ERD-shaped samples and citation strategies (2026-12-05)
+
+The initial preparation manifest was not shaped like ERD records. At the user's
+direction it has been replaced with one PUBLICATIONS row and 16 CONTENT_CHUNKS
+rows using exactly the exported fields. Removed PDF pages/bounding boxes, source
+descriptions, derived labels/URLs, duplicated publication metadata and stored
+chunk text. Only minimal temporary numbered-verse text remains as separate parser
+input for hashing and future embeddings; it is not a persistence entity. The local
+PDF location uses `fetch_url`; citation destination uses `source_url`.
+
+Parser 1, chunker 1 and embedding configuration 1 are now independently defined
+in the [immutable registry](../frontend/src/server/ingestion/registry.ts). This
+supersedes the earlier sample's unassigned IDs. Embeddings remain null because no
+API calls occurred. Configuration 1 specifies the selected model/dimensions,
+float encoding, exact passage input and an 8,000-token application ceiling;
+token counting/enforcement must be implemented before any future provider call.
+Fixture IDs are stable but do not implement production re-ingestion/lifecycle.
+
+Citation construction now uses a typed Strategy contract, separate scripture/BYU
+implementations and an injected strategy registry/dispatcher. Existing named
+functions remain compatible wrappers, including existing validation, URL cleanup,
+text-fragment encoding and explicit alternatives. Future sources can add a
+strategy without extending a central conditional function. This is extensibility,
+not authorization to expand the current ingestion corpus. No schema, SQL,
+retrieval, generation or application source-filter changes were made.
+
+## Implemented: bounded Uchtdorf paragraph sample (2026-12-05)
+
+At the user's request, fetched only the named public 2025-04-15 Uchtdorf speech
+without credentials and retained its HTML under ignored local source storage.
+The [sample](uchtdorf-sample.md) parses 78 body paragraphs across seven real
+heading anchors, attaches two lists to their introductions, excludes recognized
+footnote markers and terminal copyright text, and produces 21 whole-paragraph
+chunks. Count at least 800 Unicode code points in joined input including spaces
+and two-LF separators; reset at headings and retain shorter section-final groups.
+This replaces the older paragraph-pair preview as the implemented sample policy.
+
+New immutable parser/chunker/embedding configuration IDs are 2 in independent
+registries; existing ID 1 definitions remain unchanged. Embedding configuration 2
+uses the same selected OpenAI model/dimensions and input cap as 1 but explicitly
+describes chunker 2 input. No embeddings were generated. The ERD-shaped output has
+one publication with verified speech metadata and 21 linked chunks, no extra
+columns. Paragraph numbers are local locators, not fabricated URL anchors.
+Public citation destination and content URL are identical, so `fetch_url` is null;
+runtime source resolution remains future work. Normal preparation is offline,
+and a changed source snapshot fails before replacing retained HTML.
+
+## Accepted and implemented: one offline ingestion coordinator (2026-12-05)
+
+The user approved steps 1-4 of the refactor and explicitly excluded embedding
+implementation (step 5). The [pipeline](../frontend/src/server/ingestion/README.md)
+composes a SourceParser and a ChunkingStrategy through shared interfaces. Scripture
+and speech chunking algorithms implement the same contract; their legacy function
+signatures remain compatible. Source-specific parser adapters invoke the existing
+Python tools without shell commands or fetching; neither parser was generalized.
+Citation strategies remain separate and are used by adapters to produce canonical
+publication metadata. No validator class or shared inheritance hierarchy is needed.
+
+The coordinator validates registered processing IDs and source metadata, checks
+complete numbered units, passes readonly frozen copies to the selected chunker,
+and checks exact coverage, text, anchors and boundary preservation before invoking
+one ERD record builder. That builder strips temporary passage text, hashes the
+exact chunk input and emits only existing publication/chunk columns with null
+embeddings. The sample I/O helper writes final records only after success and
+retains the existing creation time and fixture IDs.
+
+The source-neutral boundary key is transient parser output, not a new ERD field.
+There are no source-specific conditional dispatch branches in the coordinator.
+Existing immutable registry definitions/IDs remain unchanged: both sample JSON
+files are byte-for-byte identical to their pre-refactor outputs. Future source
+support requires a suitable parser/configuration and chunking strategy rather
+than separate record assembly. Production IDs/retirement, tokenizer/input limits,
+embedding-provider abstraction/calls and persistence are intentionally deferred.
