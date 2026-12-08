@@ -3,6 +3,11 @@ import "server-only";
 
 // Independent immutable ID spaces. Never redefine an assigned ID.
 export const parsers = Object.freeze({
+  3: Object.freeze({
+    source: "Book of Mormon official Church study chapter pages",
+    sourceSha256: "aabf2ea9f0cff2852aea50aeaf5e8cb6d13d151700613b32b68a11070769e548",
+    rules: "Fetch 239 bounded English official chapter pages; preserve p1-pN verse paragraphs; remove footnote links and verse-number prefixes; NFC; whitespace-collapse; verify ordered verse numbers and final Moroni 10:34",
+  }),
   2: Object.freeze({
     source: "BYU Uchtdorf 2025-04-15 retained HTML snapshot only",
     sourceSha256: "8af2edbe9a8d64ed84ddb5551d27839aad01625e950021b2eba9132136ea99ce",

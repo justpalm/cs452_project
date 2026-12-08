@@ -2,7 +2,8 @@
 import "server-only";
 import { isDeepStrictEqual } from "node:util";
 import { embedRemote, checkEmbeddingInputs, type EmbeddingProvider } from "../ingestion/embeddings.ts";
-import { searchVectors, type SearchRecords, type VectorMatch } from "./vector-search.ts";
+import { checkPublication } from "../ingestion/records.ts";
+import { searchVectors, type Publication, type SearchRecords, type VectorMatch } from "./vector-search.ts";
 
 export const questionConfiguration = 1;
 export type QueryOptions = {
@@ -78,4 +79,85 @@ export function checkHostedMatches(rows: unknown, records: SearchRecords,
         Math.abs(row.similarity - match.similarity) > 0.000002) throw new Error("Hosted search differs from retained sample");
   }
   return expected.map((match, i) => ({ ...match, similarity: rows[i].similarity }));
+}
+
+const publicationFields = [
+  "id", "title", "publication_type", "author", "source_url", "fetch_url", "language",
+  "edition", "scripture_type", "scripture_book", "scripture_chapter_or_section",
+  "speech_date", "created_at",
+];
+const chunkFields = [
+  "id", "publication_id", "start_unit", "end_unit", "start_anchor", "end_anchor",
+  "content_hash", "parser_version", "chunking_version", "embedding_model", "created_at", "retired_at",
+];
+const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type SourceType = "scripture" | "byu_speech";
+
+function exactFields(value: unknown, fields: readonly string[]): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value) &&
+    isDeepStrictEqual(Object.keys(value).sort(), [...fields].sort());
+}
+
+function validTimestamp(value: unknown): value is string {
+  return typeof value === "string" && Number.isFinite(Date.parse(value));
+}
+
+/** Validate full-corpus RPC rows before source/hash resolution; no local vector copy is required. */
+export function validateHostedMatches(rows: unknown, options: QueryOptions = {}): VectorMatch[] {
+  const sources = options.sources ?? ["scripture", "byu_speech"];
+  const limit = options.limit ?? 5;
+  const minimum = options.minSimilarity ?? -1;
+  if (!Array.isArray(sources) || !sources.length ||
+      sources.some((source) => source !== "scripture" && source !== "byu_speech") ||
+      new Set(sources).size !== sources.length ||
+      !Number.isSafeInteger(limit) || limit < 1 || limit > 20 ||
+      !Number.isFinite(minimum) || minimum < -1 || minimum > 1) {
+    throw new RangeError("Invalid hosted search filters");
+  }
+  if (!Array.isArray(rows) || rows.length > limit) throw new Error("Hosted search returned an invalid result count");
+  const ids = new Set<string>();
+  const matches: VectorMatch[] = [];
+  let previous: VectorMatch | null = null;
+  for (const row of rows) {
+    if (!exactFields(row, ["publication", "chunk", "similarity"]) ||
+        !exactFields(row.publication, publicationFields) ||
+        !exactFields(row.chunk, chunkFields)) throw new Error("Hosted search returned an invalid record shape");
+    const publication = row.publication;
+    const chunk = row.chunk;
+    if (typeof publication.id !== "string" || !uuid.test(publication.id) ||
+        !validTimestamp(publication.created_at) ||
+        typeof chunk.id !== "string" || !uuid.test(chunk.id) ||
+        typeof chunk.publication_id !== "string" || chunk.publication_id !== publication.id ||
+        !Number.isSafeInteger(chunk.start_unit) || (chunk.start_unit as number) < 1 ||
+        !Number.isSafeInteger(chunk.end_unit) || (chunk.end_unit as number) < (chunk.start_unit as number) ||
+        (chunk.start_anchor !== null && typeof chunk.start_anchor !== "string") ||
+        (chunk.end_anchor !== null && typeof chunk.end_anchor !== "string") ||
+        typeof chunk.content_hash !== "string" || !/^[0-9a-f]{64}$/.test(chunk.content_hash) ||
+        ![1, 2, 3].includes(chunk.parser_version as number) ||
+        ![1, 2].includes(chunk.chunking_version as number) ||
+        ![1, 2].includes(chunk.embedding_model as number) ||
+        !validTimestamp(chunk.created_at) || chunk.retired_at !== null ||
+        typeof row.similarity !== "number" || !Number.isFinite(row.similarity) ||
+        row.similarity < minimum || row.similarity < -1 || row.similarity > 1) {
+      throw new Error("Hosted search returned invalid publication or chunk metadata");
+    }
+    if (typeof publication.publication_type !== "string" || !sources.includes(publication.publication_type as SourceType)) {
+      throw new Error("Hosted search returned an out-of-scope publication");
+    }
+    checkPublication(publication as Publication);
+    if (ids.has(chunk.id)) throw new Error("Hosted search returned a duplicate chunk");
+    ids.add(chunk.id);
+    const match = {
+      publication: publication as Publication,
+      chunk: chunk as VectorMatch["chunk"],
+      similarity: row.similarity,
+    };
+    if (previous && (match.similarity > previous.similarity ||
+        (match.similarity === previous.similarity && match.chunk.id < previous.chunk.id))) {
+      throw new Error("Hosted search results are not correctly ordered");
+    }
+    matches.push(match);
+    previous = match;
+  }
+  return matches;
 }

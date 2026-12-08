@@ -6,12 +6,12 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -p 3001",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --conditions=react-server --test src/server/citations/urls.test.mjs src/server/ingestion/scripture-chunks.test.mjs src/server/ingestion/byu-chunks.test.mjs src/server/ingestion/pipeline.test.mjs src/server/ingestion/embeddings.test.mjs src/server/ingestion/openai-embeddings.test.mjs src/server/ingestion/sample-storage.test.mjs src/server/retrieval/retrieval.test.mjs src/server/retrieval/question-search.test.mjs src/server/retrieval/evaluation.test.mjs",
+    "test": "node --conditions=react-server --test src/features/chat/read-chat-response.test.mjs src/server/citations/urls.test.mjs src/server/ingestion/scripture-chunks.test.mjs src/server/ingestion/byu-chunks.test.mjs src/server/ingestion/pipeline.test.mjs src/server/ingestion/embeddings.test.mjs src/server/ingestion/openai-embeddings.test.mjs src/server/ingestion/sample-storage.test.mjs src/server/retrieval/retrieval.test.mjs src/server/retrieval/question-search.test.mjs src/server/retrieval/evaluation.test.mjs src/server/generation/grounded-generation.test.mjs",
     "sample:uchtdorf": "node --conditions=react-server scripts/prepare-uchtdorf-sample.mjs",
     "sample:uchtdorf:check": "python -B -m unittest discover -s scripts -p uchtdorf_parser_test.py && node --conditions=react-server scripts/check-uchtdorf-sample.mjs",
     "sample:moroni": "node --conditions=react-server scripts/prepare-moroni-sample.mjs",
@@ -23,7 +23,13 @@
     "sample:retrieve:check": "node --conditions=react-server scripts/check-sample-retrieval.mjs",
     "sample:search": "node --conditions=react-server scripts/search-samples.mjs",
     "sample:search:test": "node --conditions=react-server scripts/check-sample-search.mjs",
-    "sample:evaluate": "node --conditions=react-server scripts/evaluate-retrieval.mjs"
+    "sample:evaluate": "node --conditions=react-server scripts/evaluate-retrieval.mjs",
+    "bom:prepare": "node --conditions=react-server scripts/prepare-book-of-mormon.mjs",
+    "bom:records": "node --conditions=react-server scripts/prepare-bom-records.mjs",
+    "bom:embed:check": "node --conditions=react-server scripts/embed-bom.mjs --check",
+    "bom:embed": "node --env-file-if-exists=.env.local --conditions=react-server scripts/embed-bom.mjs",
+    "bom:store:check": "node --conditions=react-server scripts/import-bom.mjs --check",
+    "bom:store": "node --conditions=react-server scripts/import-bom.mjs"
   },
   "dependencies": {
     "@ai-sdk/react": "^4.0.193",

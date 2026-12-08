@@ -24,11 +24,13 @@ units and its registered parser/chunker. It requires matching publication metada
 versions, exact chunk boundaries/anchors and SHA-256 of the exact original joined
 text before returning a passage. It does not fetch arbitrary stored URLs. The
 bounded check uses the existing local adapters: pinned scripture PDF and retained
-BYU HTML, offline only. Missing/changed inputs fail; there is no live-fetch fallback.
-Parser adapters refresh temporary ignored numbered-unit JSON, not preparation
-records or real embeddings. Text and derived labels/links remain transient; no
-database columns are added. Source hashes come from those adapters, not merely
-from trusting a URL supplied in a record.
+BYU HTML for the original two records, plus the hash-pinned official Book of
+Mormon chapter snapshot for the additional 238 chapter records. Missing/changed
+inputs fail; there is no live-fetch fallback. The server maps publication IDs to
+these fixed local source units, rebuilds the chapter's chunk boundaries and
+verifies each returned content hash. Text and derived labels/links remain
+transient; no database columns are added. Source hashes come from the retained
+adapters/artifact, not merely from trusting a URL supplied in a record.
 
 Scripture links cite the exact matched verse range. BYU uses a verified heading
 anchor, falling back to the whole speech if absent. It does not claim paragraph
@@ -91,8 +93,27 @@ The [search function](../../../../database/migrations/20261208050000_sample_sear
 is STABLE SECURITY INVOKER with an empty search path and explicit schemas. It
 checks dimensions/nonzero norm, configuration IDs 1/2, source enum, limit and
 similarity bounds. Exact cosine scan, active/non-null/configuration/source filters,
-ascending chunk-ID tie-breaking; no extra index for 37 rows. No vector returned.
-Only service_role gets EXECUTE; existing RLS and browser table denials remain.
+ascending chunk-ID tie-breaking; it now searches the complete current corpus of
+2,299 chunks. No vector is returned. Only service_role gets EXECUTE; existing RLS
+and browser table denials remain.
+
+## Full-corpus application retrieval
+
+The Next.js chat route calls the restricted hosted function; it does not load all
+database rows or expose a database client to the browser. Hosted results are
+validated for exact row shape, allowed source type, metadata, uniqueness and
+ordering, then resolved only against the pinned source map. The original Moroni 7
+PDF parser remains authoritative for that existing record; the other 238 chapter
+IDs map to the official Book of Mormon source artifact whose SHA-256 is fixed in
+the parser registry. A mismatch fails retrieval rather than yielding an
+unverified citation.
+
+`SUPABASE_SERVICE_ROLE_KEY` must be set in ignored `frontend/.env.local`; keep it
+server-only and never use a `NEXT_PUBLIC_` prefix. The key is currently absent in
+this checkout, so direct SQL/CLI search is verified but app-route retrieval cannot
+be smoke-tested until local configuration. Exact cached question vectors avoid a
+new embedding call; genuinely new questions, answer generation and citation
+screening can incur provider charges.
 No table/entity changes, new policies, definer bypass, source import or row writes.
 
 The CLI uses the existing authenticated Supabase administrative SQL transport,

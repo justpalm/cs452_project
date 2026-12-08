@@ -1,7 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 import test from "node:test";
 import assert from "node:assert/strict";
-import { embedQuestions, sampleSearchSql, checkHostedMatches } from "./question-search.ts";
+import { embedQuestions, sampleSearchSql, checkHostedMatches, validateHostedMatches } from "./question-search.ts";
 import { searchVectors } from "./vector-search.ts";
 
 const vector = [1, ...Array(1535).fill(0)];
@@ -56,5 +56,40 @@ test("bounded hosted results must match local ranks/metadata with database times
     (r) => { r[0].publication.title = "Changed source"; }, (r) => { r[0].chunk.embedding = vector; }]) {
     const bad = structuredClone(rows); mutate(bad);
     assert.throws(() => checkHostedMatches(bad, records, vector));
+  }
+});
+
+test("full-corpus hosted rows need no local embedding copy but must be scoped, well-formed and ordered", () => {
+  const rows = [
+    { publication: {
+      id: "c8ef050a-0cfb-6e9a-a901-55e1082a2464", title: "Alma 32",
+      publication_type: "scripture", author: null,
+      source_url: "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/32?lang=eng",
+      fetch_url: "https://www.churchofjesuschrist.org/study/scriptures/bofm/alma/32?lang=eng",
+      language: "eng", edition: "Official Church study scriptures", scripture_type: "bofm",
+      scripture_book: "alma", scripture_chapter_or_section: 32, speech_date: null,
+      created_at: "2026-12-08T00:00:00.000Z",
+    }, chunk: {
+      id: "d3f0b3d6-7dc5-1aaf-01f7-bec8915c1f00", publication_id: "c8ef050a-0cfb-6e9a-a901-55e1082a2464",
+      start_unit: 1, end_unit: 3, start_anchor: null, end_anchor: null,
+      content_hash: "a".repeat(64), parser_version: 3, chunking_version: 1, embedding_model: 1,
+      created_at: "2026-12-08T00:00:00.000Z", retired_at: null,
+    }, similarity: 0.8 },
+  ];
+  const matches = validateHostedMatches(rows, { sources: ["scripture"], limit: 3 });
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].publication.title, "Alma 32");
+  assert.equal(Object.hasOwn(matches[0].chunk, "embedding"), false);
+  assert.throws(() => validateHostedMatches(rows, { sources: ["byu_speech"] }), /out-of-scope/);
+  for (const mutate of [
+    (result) => { result[0].chunk.content_hash = "invalid"; },
+    (result) => { result[0].chunk.embedding = vector; },
+    (result) => { result[0].similarity = 1.1; },
+    (result) => { result[0].chunk.id = "invalid"; },
+    (result) => { result[0].publication.title = ""; },
+  ]) {
+    const invalid = structuredClone(rows);
+    mutate(invalid);
+    assert.throws(() => validateHostedMatches(invalid));
   }
 });

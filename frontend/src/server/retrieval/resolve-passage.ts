@@ -59,5 +59,9 @@ export function resolvePassage(match: VectorMatch, source: {
   }
   return { chunkId: chunk.id, publicationId: publication.id, title: publication.title,
     source: publication.publication_type, similarity: match.similarity,
-    startUnit: chunk.start_unit, endUnit: chunk.end_unit, text: draft.text, citation };
+    startUnit: chunk.start_unit, endUnit: chunk.end_unit, text: draft.text, citation,
+    scriptureCollection: publication.scripture_type,
+    scriptureBook: publication.scripture_book,
+    scriptureChapter: publication.scripture_chapter_or_section,
+    sourceUrl: publication.source_url };
 }
