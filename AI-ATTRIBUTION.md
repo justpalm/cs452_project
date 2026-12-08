@@ -22,7 +22,6 @@ until the work has been reviewed personally.
   checks were not rerun for this documentation-only task.
 - Review: TODO
 
-
 ## 2026-12-03: Project foundation (retrospective entry)
 
 - Tool: OpenAI Codex, with Next.js and shadcn/ui scaffolding tools.
@@ -846,4 +845,144 @@ until the work has been reviewed personally.
   re-import, migration/database write, answer generation, UI integration, delegated
   agents, credential inspection/display, staging, commit or push. Student label and
   per-passage relevance review remain TODO; no student review filled in.
+- Review: TODO
+
+## 2026-12-07: Implement grounded chat, retrieval application transport and live smoke tests
+
+- Tool: GitHub Copilot using Copilot SDK in VS Code.
+- Task: Complete the bounded local grounded chat workflow for the same two retained
+  publications and 37 chunks.
+- Files changed: [frontend/src/app/api/chat/route.ts](frontend/src/app/api/chat/route.ts),
+  [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx),
+  [frontend/src/server/db/service-client.ts](frontend/src/server/db/service-client.ts),
+  [frontend/src/server/retrieval/application-retrieval.ts](frontend/src/server/retrieval/application-retrieval.ts),
+  [frontend/src/server/generation/grounded-generation.ts](frontend/src/server/generation/grounded-generation.ts),
+  [frontend/src/server/generation/grounded-generation.test.mjs](frontend/src/server/generation/grounded-generation.test.mjs),
+  [frontend/package.json](frontend/package.json),
+  [frontend/.env.example](frontend/.env.example),
+  [README.md](README.md), [docs/roadmap.md](docs/roadmap.md),
+  [docs/decisions.md](docs/decisions.md),
+  [frontend/src/server/generation/README.md](frontend/src/server/generation/README.md),
+  and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Added server-only hosted/local retrieval, source filters, lexical
+  fusion and source-coverage selection, neighboring passage context, hash/citation
+  resolution, insufficient-evidence handling, bounded server-side generation,
+  exact citation-ID validation, streaming metadata, browser localStorage history,
+  cancellation, retry and error states.
+- Validation: 67 Node tests passed, ESLint passed, Next.js typecheck and production
+  build passed. One live supported answer used the cached charity embedding and one
+  bounded `gpt-4.1-mini` generation call. One live unsupported sourdough request
+  declined. One cached cross-source check returned Moroni 46-48 and Uchtdorf 72-76.
+  The hosted service-role key was absent locally, so the runtime exact-search
+  fallback was used. No held-out ranking or broad manual answer/citation review.
+- Cost and scope: No new passage embeddings or database writes. One small live
+  generation smoke call stayed within the authorized cap; exact provider usage/cost
+  was not separately exposed and is not claimed. New interactive questions may incur
+  embedding and/or generation charges; cached exact questions avoid repeats.
+- Review: TODO
+
+## 2026-12-07: Render readable linked citations in streamed answers
+
+- Tool: GitHub Copilot using Copilot SDK in VS Code.
+- Task: Replace exposed internal chunk-ID markers in chat answer text with
+  linked human-readable scripture locators or BYU speech titles.
+- Files changed:
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx).
+  - [frontend/src/server/generation/grounded-generation.ts](frontend/src/server/generation/grounded-generation.ts).
+  - [frontend/src/server/generation/grounded-generation.test.mjs](frontend/src/server/generation/grounded-generation.test.mjs).
+  - [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Preserved internal exact citation markers during streaming,
+  but converted them in the React response renderer into clickable titles or
+  locators backed by server-validated citation metadata. Updated the model prompt
+  to avoid combined semicolon citation markers and keep chunk IDs hidden.
+- Validation: 67 Node tests passed, ESLint passed and Next.js typecheck passed.
+  No paid API call or passage re-embedding was made for this UI-only change.
+- Review: TODO
+
+## 2026-12-07: Finish Book of Mormon import and connect whole-corpus chat search
+
+- Tool: GitHub Copilot using Copilot SDK in VS Code.
+- Task: Resume the existing Book of Mormon import in two-chapter transactions
+  and configure the server-side chat retrieval path for the full database.
+- Files changed:
+  - [frontend/scripts/import-bom.mjs](frontend/scripts/import-bom.mjs).
+  - [frontend/src/server/retrieval/application-retrieval.ts](frontend/src/server/retrieval/application-retrieval.ts).
+  - [frontend/src/server/retrieval/question-search.ts](frontend/src/server/retrieval/question-search.ts).
+  - [frontend/src/server/retrieval/question-search.test.mjs](frontend/src/server/retrieval/question-search.test.mjs).
+  - [frontend/src/server/generation/grounded-generation.ts](frontend/src/server/generation/grounded-generation.ts).
+  - [frontend/src/server/generation/grounded-generation.test.mjs](frontend/src/server/generation/grounded-generation.test.mjs).
+  - [frontend/src/app/api/chat/route.ts](frontend/src/app/api/chat/route.ts).
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx).
+  - [frontend/.env.example](frontend/.env.example), [README.md](README.md),
+    [docs/decisions.md](docs/decisions.md), [docs/roadmap.md](docs/roadmap.md),
+    [frontend/src/server/retrieval/README.md](frontend/src/server/retrieval/README.md),
+    [database/README.md](database/README.md),
+    and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Resumed at the last confirmed publication, imported the
+  remaining 71 publications/627 chunks in 36 two-chapter transactions, and
+  verified totals of 240 publications/2,299 chunks. The hosted database search
+  returned the target Book of Mormon chunk among 20 results. Updated the app to
+  validate whole-database RPC rows and resolve all chapter IDs against the
+  hash-pinned source text; removed the misleading 37-vector local fallback and
+  the Moroni-specific locator. Updated source labels and setup documentation.
+- Validation: 71 Node tests passed; typecheck and production build passed.
+  ESLint had no errors and four warnings in the existing preparation/embedding
+  scripts. Full-corpus SQL RPC search was verified without a new model call.
+  App-route smoke testing remains blocked by the missing local
+  `SUPABASE_SERVICE_ROLE_KEY`; its value was not read or displayed.
+- Review: TODO
+
+## 2026-12-07: Preserve citation metadata across split response reads
+
+- Tool: GitHub Copilot using Copilot SDK in VS Code.
+- Task: Investigate missing citations and make the chat client parse response
+  metadata correctly regardless of network chunk boundaries.
+- Files changed:
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx).
+  - [frontend/src/features/chat/read-chat-response.ts](frontend/src/features/chat/read-chat-response.ts).
+  - [frontend/src/features/chat/read-chat-response.test.mjs](frontend/src/features/chat/read-chat-response.test.mjs).
+  - [frontend/package.json](frontend/package.json).
+  - [frontend/src/server/generation/README.md](frontend/src/server/generation/README.md).
+  - [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: The old client cleared its receive buffer after each network
+  read, even when the leading `<meta>` citation block was incomplete. A split
+  block was therefore shown as answer text and its citation metadata was lost.
+  Added a buffered parser that waits for the full metadata block, validates
+  citation fields, then streams answer text; malformed or missing metadata now
+  surfaces as an error.
+- Validation: 73 Node tests passed, including a response split at every byte
+  boundary; typecheck and production build passed. ESLint had no errors and four
+  warnings in preparation/embedding scripts. No paid API calls were made.
+- Review: TODO
+
+## 2026-12-07: Recover citations when generation omits markers
+
+- Tool: GitHub Copilot using Copilot SDK in VS Code.
+- Task: Fix the server-side citation path after the client buffering fix did not
+  restore citations.
+- Files changed:
+  - [frontend/src/server/generation/citation-screening.ts](frontend/src/server/generation/citation-screening.ts).
+  - [frontend/src/server/generation/grounded-generation.test.mjs](frontend/src/server/generation/grounded-generation.test.mjs).
+  - [frontend/src/server/generation/README.md](frontend/src/server/generation/README.md).
+  - [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Work performed: Citation screening previously returned immediately whenever
+  the generated answer had no citation markers. It now screens the answer and
+  retrieved evidence regardless of generated markers, inserts markers for
+  verifier-approved evidence ranges, and still removes citations without
+  supporting evidence.
+- Validation: 75 Node tests passed, including mocked cases with no generated
+  markers and unsupported claims; typecheck and production build passed. ESLint
+  had no errors and four warnings in preparation/embedding scripts. No paid API
+  calls were made.
+- Review: TODO
+
+## 2026-12-08: Summarize the December 7 work session in the daily log
+
+- Tool: OpenAI Codex using the daily-project-logger skill.
+- Task: Consolidate verified embedding, storage, retrieval, evaluation, grounded
+  chat, corpus expansion, and citation-debugging work from available project chats
+  and repository records; distinguish reported checks from pending live review.
+- Files changed: [log.md](log.md), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Validation: Re-read the appended log and inspected its diff; documentation-only
+  update, with no application tests, paid calls, database changes, or source ingestion.
 - Review: TODO

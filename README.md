@@ -31,17 +31,27 @@ described in [database setup](database/README.md).
 `/api/health` checks server liveness only; `/api/health/database` checks database
 readiness and returns HTTP 503 when configuration, connectivity, or vector checks fail.
 
-## Interface smoke check
+## Grounded chat smoke check
 
-At `/`, select **Try the example**, then send. Expect a clearly labeled mock
-summary and two clickable reference cards. Disable either source and send again;
-the new reply should use only the selected source, without changing earlier
-replies. Disable both: sending must be unavailable. Blank/whitespace questions
-must not send. Enter sends; Shift+Enter inserts a newline (2,000-character limit).
-Create a conversation, switch between histories, and refresh: only the initial
-empty conversation and labeled demo should remain. Drafts clear when switching
-conversations. At narrow widths, use the history toggle; cards should stack with
-no horizontal overflow. `/status` retains the foundation health controls.
+At `/`, select a source filter or keep both selected, then try one of:
+
+- "How does Moroni define charity as the pure love of Christ?"
+- "Can I experience joy while I am still experiencing sorrow?"
+- "How can following Jesus Christ change my heart?"
+
+For an unsupported control, try "What temperature should I use to bake sourdough bread?"
+The app should return a clear insufficient-evidence response rather than an answer
+invented from general knowledge. Supported answers include screened, clickable
+citations to the matched passages. New conversations and history persist in this
+browser across refreshes; they are not sent to an account or synced across devices.
+Filters affect new requests only. Cancellations, retries and provider/configuration
+errors should remain visible in the composer. `/status` retains the foundation health controls.
+
+Set `OPENAI_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` in ignored
+`frontend/.env.local`. Both are used server-side only; never put the service-role
+key in browser code or a `NEXT_PUBLIC_*` variable. Full-corpus chat search requires
+the service-role key and fails clearly if it is absent; there is no silent fallback
+to the old 37-chunk sample. Runtime use never prints credential values.
 
 ## Verify
 
@@ -104,9 +114,10 @@ local PDF and groups whole verses; run `npm run sample:moroni` and
 `npm run sample:check` from `frontend`. Outputs stay under ignored local `data/`.
 A [bounded Uchtdorf sample](docs/uchtdorf-sample.md) also parses the retained BYU
 HTML snapshot into whole-paragraph groups. Run `npm run sample:uchtdorf` and
-`npm run sample:uchtdorf:check` from `frontend`; both operate offline. General BYU
-ingestion and context expansion remain unimplemented. The bounded storage path
-below imports only the two retained samples. The simulated chat is unchanged.
+`npm run sample:uchtdorf:check` from `frontend`; both operate offline. The initial
+storage milestone used only these two retained samples. The Book of Mormon has
+since been prepared and added as 238 additional chapter publications, preserving
+the original Moroni 7 record and the retained BYU speech.
 
 Both sample commands now use the same [offline ingestion pipeline](frontend/src/server/ingestion/README.md):
 source parser -> boundary checks -> injected `ChunkingStrategy` -> chunk checks ->
@@ -130,12 +141,12 @@ an overriding inherited key only in the temporary command process: 37 real vecto
 were saved locally, with 5859 provider-reported input tokens. Do not rerun the paid
 command unnecessarily. See [paid sample execution and retry precautions](frontend/src/server/ingestion/README.md#explicit-paid-sample-command).
 
-## Bounded sample database storage
+## Original bounded sample database storage
 
-The existing real embeddings are stored in the configured development Supabase
+The original real sample embeddings remain in the configured development Supabase
 project: Moroni 7 (16 chunks) and Uchtdorf's speech (21 chunks), 1536 dimensions
 each. The source tables preserve exactly the saved ERD fields; no passage text is
-stored. RLS and grants deny browser-role reads/writes. No retrieval/UI changes.
+stored. RLS and grants deny browser-role reads/writes.
 
 From `frontend`, `npm run sample:store -- --check` validates the retained real
 artifact offline; `npm run sample:store:test` tests the migration/import against a
@@ -144,6 +155,35 @@ explicitly targets the configured development project and verifies an exact repe
 without rewriting records. Conflicting or partial prior batches fail atomically.
 Do not regenerate embeddings. See [database setup and security](database/README.md#bounded-sample-storage)
 for prerequisites, migrations, access controls and verification SQL.
+
+## Full Book of Mormon chat
+
+The development database now contains 239 Book of Mormon chapter publications
+and 2,278 scripture chunks (including the original Moroni 7), plus the retained
+Uchtdorf speech: 240 publications and 2,299 chunks total. The 2,262 new chunks use
+the already-generated vectors; the final import resumed in two-chapter
+transactions and the database totals and full-corpus search were verified. No
+embeddings were regenerated, and passage text remains outside the database.
+
+The chat API performs vector search server-side through the restricted
+`search_sample_chunks` function, which searches all active compatible chunks in
+the database and filters by selected source type. The browser does not download
+the corpus or receive database credentials. The server resolves returned IDs
+against the locally retained, hash-pinned Book of Mormon text and speech snapshot,
+then verifies chunk hashes and builds citations. The available corpus is the
+Book of Mormon and one BYU speech—not the other Standard Works or all BYU Speeches.
+
+Set `SUPABASE_SERVICE_ROLE_KEY` in the ignored `frontend/.env.local` for the
+server-only search transport. This key is required; do not share it or expose it
+with a `NEXT_PUBLIC_` name. In this environment it is not configured, so the chat
+API returns a configuration error until you add it locally. Then run the app from
+`frontend` with `npm run dev` and open <http://localhost:3001>.
+
+The initial hosted vector search was verified directly against the development
+database using a retained Book of Mormon vector (the exact target chunk ranked in
+the top 20). Application runtime retrieval still needs a smoke test after the
+server key is configured; new interactive questions may also incur OpenAI
+embedding and generation charges.
 
 ## Offline retrieval baseline
 
@@ -326,17 +366,14 @@ no empty test suite presented as coverage.
 
 ## Current scope
 
-The Balanced-mode mock interface is implemented at `/`. Replies are fixed
-examples, not answers generated for the submitted question. Source filters select
-hand-picked scripture and BYU Speeches examples for new replies only. Conversations
-live in React memory and reset on refresh; there is no authentication or persistent
-history. A development Supabase project
-has been connected and the pgvector/readiness migration applied and verified.
-Two ERD-shaped source tables now store the 37 real sample vectors. Authentication,
-general ingestion, retrieval, chat persistence, and AI generation are not implemented
-yet. Following the local setup commands does not
-provision a new Supabase project or AI provider account.
-See the [roadmap](./docs/roadmap.md) for the next steps.
+The `/` interface connects to server-side retrieval and grounded answer generation.
+Its source filters search the complete Book of Mormon and one retained BYU speech.
+The development Supabase database contains 240 publications and 2,299 chunks; the
+rest of the Standard Works and the broader BYU Speeches collection are not included.
+Source text is resolved from hash-pinned local artifacts and is not stored in the
+database. Conversation history is browser-local; authentication and cross-device
+history are not implemented. See the [roadmap](./docs/roadmap.md) for current
+validation and remaining blockers.
 
 Never commit `.env.local`, database secrets, downloaded content, or generated
 embeddings. A Supabase publishable key may be exposed to the browser; database

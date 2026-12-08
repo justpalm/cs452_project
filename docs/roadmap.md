@@ -2,21 +2,48 @@
 
 ## Current milestone
 
-Milestone 4: a frozen 20-question draft evaluation set and bounded baseline harness
-now separate development from untouched held-out evaluation. Development reproduces
-4/5 complete-support positives and 0/5 correct negative rejections; passage integrity
-passes, not overall retrieval quality. Labels and passage usefulness await student
-review. CLI question embeddings, restricted hosted vector search, and verified
-local passage/citation resolution now work for the retained sample. Initial live
-evaluation found expected support in 4/5 positive top-three cases; cross-source
-coverage and unsupported-question abstention remain open. Milestone 3's bounded sample preparation, real
-embeddings and Supabase storage completed for Moroni 7 and the retained Uchtdorf
-speech (37 chunks total).
-Milestone 2's simulated interface was accepted as done by the user; aesthetic
-changes are deferred. Milestone 1 connectivity was reverified on 2026-12-04
-(user report). The bounded storage work is verified; general ingestion,
-answer generation remain future work. Dated sections below retain historical
-decisions/results; the latest retrieval update supersedes older blockers.
+Milestones 4-5: the full Book of Mormon and one retained BYU speech are stored in
+the development database (240 publications, 2,299 chunks). The hosted search
+function was verified against a retained Book of Mormon vector and returned the
+target chunk. Chat now queries hosted results, validates them, resolves source
+text from pinned local snapshots, and generates screened citations. Validation:
+71 Node tests, TypeScript, and production build pass; ESLint reports no errors and
+four existing warnings in preparation/embedding scripts.
+
+**Blocker:** `SUPABASE_SERVICE_ROLE_KEY` is not configured in this worktree, so
+the API intentionally refuses to fall back to the old 37-vector sample. The UI
+can run on port 3001, but chat requires the key in ignored `frontend/.env.local`;
+do not share it. The application-level hosted retrieval and answer path still
+needs a runtime smoke test after configuration. No new paid model calls were made.
+
+Retrieval quality remains preliminary: the frozen 20-question draft produced
+4/5 complete-support positives and 0/5 correct negative rejections; held-out
+questions and student relevance/citation review remain untouched/TODO.
+The available data is the Book of Mormon and one BYU speech—not the other
+Standard Works or the BYU Speeches collection. Dated sections below preserve
+historical decisions/results.
+
+## Full Book of Mormon import and retrieval integration — 2026-12-07
+
+- **Current milestone:** Milestones 3-5; complete the bounded Book of Mormon
+  ingestion and connect hosted retrieval to the grounded chat path.
+- **Completed work:** Imported 238 new chapter publications and 2,262 real
+  vectors in two-chapter transactions, preserving the existing Moroni 7 and
+  Uchtdorf records. Verified 240 publications/2,299 chunks total and confirmed
+  the restricted database search returns a known Book of Mormon chunk.
+  Expanded server-side publication resolution and made scripture citations use
+  each chapter's actual title and locator. Validation: 71 tests, typecheck,
+  production build; lint has four warnings and no errors.
+- **Architectural decisions:** Keep retrieval behind the server-only Supabase
+  function and require its server-only service key. Do not fetch the full corpus
+  into the browser or silently fall back to the original 37 local vectors.
+  Verify database chunks against pinned local source text and hashes.
+- **Blockers:** The service-role key is absent locally, so the chat API runtime
+  cannot yet query Supabase from Next.js. The direct database function is verified;
+  app route/runtime integration remains untested. No new model calls were made.
+- **Next steps:** Add the key locally without sharing it; run a cached-query chat
+  smoke test, then assess whole-book retrieval/citation quality. Keep held-out
+  evaluation and student review untouched.
 
 ## Completed work
 
@@ -504,3 +531,36 @@ and explicit user reports; do not mark planned features complete.
   meaningful ranking/abstention candidate, evaluate on development, then freeze the
   candidate before explicit held-out use. No held-out vectors, searches or rankings
   were generated/inspected here. Generation and UI integration remain deferred.
+
+## Grounded chat implementation — 2026-12-07
+
+- **Current milestone:** Milestones 4 and 5 implemented as a local reviewable prototype;
+  held-out evidence and broad retrieval confidence remain unreviewed.
+- **Completed work:** Replaced the fixed mock response with a server retrieval route,
+  verified passage resolution, a hybrid cosine/lexical ranking step, source filters,
+  neighboring context, insufficient-evidence abstention, server-side OpenAI generation,
+  exact citation-ID validation, streaming, browser conversation persistence, loading,
+  cancellation, retry and error states.
+- **Architectural decisions:** Privileged Supabase access remains server-only.
+  The first bounded implementation had a 37-chunk local fallback; the later
+  full-corpus integration removed it so the app cannot imply it searched the whole
+  database when the server key is missing. Answer prompts contain only verified
+  passage text and bounded conversation history. `gpt-4.1-mini` was selected as a
+  low-cost bounded model. `text-embedding-3-small` remains unchanged for retrieval.
+- **Known development improvement:** The cross-source heart question now returns
+  Moroni 46-48 and Uchtdorf 72-76 in a cached local smoke check; this is not a
+  claim of broader quality. The sourdough control was declined in a live route check.
+- **Live usage:** One supported live generation smoke call was completed. It reused
+  the completed passage/question artifacts and did not repeat embeddings. Provider
+  usage was under the documented small-answer bound; no usage/cost dashboard was
+  enabled. The exact live answer cost was not separately exposed by the provider
+  response and is not claimed here.
+- **Verification:** 67 Node tests, ESLint, Next.js typecheck and production build
+  passed. Live route checks passed for one supported answer and one unsupported
+  decline. Held-out rankings remain untouched and student label/relevance review
+  remains TODO.
+- **Remaining gaps:** No held-out candidate evaluation, broad live browser screenshot
+  pass, app-route smoke test with the missing local service-role key, or independent
+  manual answer/citation review. Some new questions require paid embedding,
+  generation and screening calls; exact cached question vectors avoid repeat
+  embedding work.

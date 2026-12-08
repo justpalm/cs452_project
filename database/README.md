@@ -161,6 +161,13 @@ uses the existing private CLI login, but executes searches under service_role in
 read-only transactions. No CLI/admin transport is exposed through an HTTP route.
 Development project, source preflight and local metadata/ranking parity are checked;
 payloads are validated and temporary SQL files removed, with raw errors suppressed.
-No ingestion, corpus update or generation occurs. A future application transport
-and unsupported-question policy are separate work.
+The Next.js chat API now calls the same restricted function server-side and
+resolves matching rows against local hash-pinned source text; the browser never
+receives a service-role key or direct table access. The function searches the
+complete current development corpus (240 publications, 2,299 chunks), not just
+the initial 37-row sample. The app transport requires
+`SUPABASE_SERVICE_ROLE_KEY` in ignored `frontend/.env.local`; the key is not
+configured in this worktree, so app-route retrieval still needs a runtime smoke
+test after local setup. The search function itself was directly verified against
+a retained Book of Mormon vector.
 

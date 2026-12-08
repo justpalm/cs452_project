@@ -37,3 +37,12 @@ Here is the beginning of my report log for my final project!
 - Implemented reusable, network-free Book of Mormon citation URLs with book/chapter and supplied verse-bound validation, plus BYU speech text-fragment links with section/full-speech alternatives in the interface worktree. Citation construction does not yet parse sources or resolve passage text.
 - Recorded passing results for all nine citation tests, the offline example command, lint, type checking, and production build in the interface worktree's progress and attribution records; no new live browser checks were performed for this step.
 - Refined ingestion planning around three-verse scripture groups, BYU paragraph groups accumulating at least 800 cleaned characters and restarting at headings, and retrieval-time context expansion. Parsing, embeddings, application schema, and content-permission verification remain pending.
+
+## 2026-12-08
+**Hours worked:** [Add hours]
+
+Summary of the December 7 work session, recorded after midnight on December 8 from available project chats and repository records.
+
+- Completed the offline embedding pipeline, resolved an inherited API-key configuration issue, and generated the original 37 sample embeddings. Imported two publications into Supabase with ERD-aligned tables, restricted access, and repeat-import safeguards; storage validation passed 45 Node tests, nine parser tests, and local/hosted database checks.
+- Built cosine passage retrieval, source filters, hash-verified text resolution, and restricted hosted question search. Added a 20-question evaluation harness with ten held-out questions kept untouched; the development baseline found complete support for 4/5 answerable questions but rejected none of five unsupported questions. Implemented a grounded chat prototype with hybrid ranking, neighboring context, insufficient-evidence handling, browser-local history, and linked citations; broader retrieval quality remains unverified.
+- Expanded ingestion and application retrieval to the full Book of Mormon plus the retained Uchtdorf speech, verifying 240 publications and 2,299 chunks after resumable imports. Added exact-range citation screening and fixes for split response metadata and missing citation markers. Latest reported checks passed 75 Node tests, type checking, and production build; lint had no errors and four warnings. The latest citation fixes still need live confirmation, and held-out evaluation and student review remain pending.

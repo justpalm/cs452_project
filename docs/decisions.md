@@ -1,5 +1,49 @@
 # Architecture decisions
 
+## Implemented: local grounded chat workflow (2026-12-07)
+
+Use one Next.js route as the thin application transport for retrieval and
+generation. The server queries the complete current development corpus (the full
+Book of Mormon and one retained BYU speech) through the restricted Supabase
+function. It validates returned rows, resolves publication IDs only against
+hash-pinned local source text, recomputes exact chunk hashes, adds at most one
+neighboring whole unit for context, and ranks candidates using cosine and lexical
+evidence plus source coverage for a two-source query. It does not claim cosine
+scores are probabilities or broad answer accuracy. Exact cached question vectors
+are reused; genuinely new questions use the existing `text-embedding-3-small`
+adapter.
+
+Generation uses server-only OpenAI `gpt-4.1-mini`, bounded history, bounded output,
+and verified passage text. Prompts separate evidence from instructions and accept
+only exact chunk IDs present in retrieved passages. Browser history is
+`localStorage` state; it is validated server-side and never becomes authoritative
+source evidence. Unsupported low-evidence requests are declined without generation.
+
+The hosted Supabase search RPC is required for full-corpus chat and uses the
+server-only `SUPABASE_SERVICE_ROLE_KEY`, never a `NEXT_PUBLIC_*` variable. There is
+no silent 37-row fallback; when the key is missing the API returns a configuration
+error instead of implying it searched the full database. Browser code receives
+only screened citation metadata and never connects directly to the corpus tables.
+
+## Implemented: full Book of Mormon storage and retrieval integration (2026-12-07)
+
+The configured development database now has 239 Book of Mormon chapter
+publications and 2,278 scripture chunks (including the preserved original Moroni 7),
+plus the retained 21-chunk Uchtdorf speech: 240 publications and 2,299 chunks
+total. The 2,262 new chunks use the previously generated vectors. Import resumed
+at the last confirmed publication in two-chapter transactions; the final totals
+and a full-corpus RPC search returning the target Book of Mormon chunk were
+verified.
+
+The RPC had already searched every active compatible row; the original app
+restricted results by validating against only 37 local vectors and only knew how
+to resolve two retained publications. The application now validates the hosted
+row shape and selected source types, maps all 239 chapter IDs to the pinned
+official scripture snapshot, and keeps Moroni 7 on its original PDF parser.
+End-to-end chat smoke testing remains blocked until the server-only service key is
+configured locally. No new embeddings, model calls, database schema changes, or
+browser-role database access were performed here.
+
 ## Implemented: frozen bounded evaluation before ranking changes (2026-12-07)
 
 The user authorized a small labeled harness, not a ranking or abstention change.
