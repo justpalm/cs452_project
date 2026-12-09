@@ -13,8 +13,8 @@ type Citation = ChatCitation;
 type Exchange = { id: string; question: string; answer: string; citations: Citation[]; kind: "answer" | "insufficient"; sources: SourceType[] };
 type Conversation = { id: string; title: string; exchanges: Exchange[] };
 
-const sourceOptions: { id: SourceType; label: string; detail: string }[] = [
-  { id: "scripture", label: "Book of Mormon", detail: "239 chapters" },
+const sourceOptions: { id: SourceType; label: string; detail?: string }[] = [
+  { id: "scripture", label: "Book of Mormon"},
   { id: "byu_speech", label: "BYU Speech", detail: "Uchtdorf 2025" },
 ];
 const exampleQuestion = "How can following Jesus Christ change my heart?";
@@ -185,7 +185,6 @@ export function ChatWorkspace() {
       </aside>
       <main id="study-main" className="min-w-0" tabIndex={-1}>
         <header className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-[#e4e9e3] px-5 py-4 sm:px-9">
-          <div><p className="text-sm font-semibold">Your study space</p><p className="mt-1 text-xs text-[#64746b]">The Book of Mormon and one BYU speech.</p></div>
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d5dfd2] bg-[#f0f4e9] px-3 py-1.5 text-xs font-medium"><Scale className="size-3.5" aria-hidden="true" /> Grounded · {selected.length === 2 ? "Balanced" : selected[0] === "scripture" ? "Book of Mormon" : "BYU Speech"}</span>
         </header>
         <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-4xl flex-col px-5 sm:px-9">
@@ -195,7 +194,7 @@ export function ChatWorkspace() {
               <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-[#d7e2d7] bg-[#eef3eb]"><Sprout className="size-6 text-[#527354]" aria-hidden="true" /></div>
               <p className="mb-3 text-[11px] font-semibold tracking-[0.2em] text-[#74816a] uppercase">Welcome to your study space</p>
               <h1 id="welcome-title" className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">Seek learning.<br /><span className="text-[#6d8068]">By study, and also by faith</span></h1>
-              <p className="mt-5 max-w-lg text-sm leading-7 text-[#65746b]">Ask about charity, prayer, joy, sorrow, or Christ&apos;s transforming influence. Answers use only verified passages from the selected retained sources.</p>
+              <p className="mt-5 max-w-lg text-sm leading-7 text-[#65746b]">Ask about charity, prayer, joy, sorrow, or Christ's transforming influence. Answers use only verified passages from the selected retained sources.</p>
               <button onClick={() => { setDraft(exampleQuestion); inputRef.current?.focus(); }} className="mt-8 flex max-w-lg items-center justify-between gap-4 rounded-xl border border-[#dce4d8] bg-white p-5 text-left text-sm leading-6 shadow-sm transition-colors hover:bg-[#f1f5ee]">
                 <span><span className="mb-1 block text-[10px] font-semibold tracking-widest text-[#77836c] uppercase">Try the example</span>{exampleQuestion}</span><ArrowRight className="size-4 shrink-0" aria-hidden="true" />
               </button>
@@ -229,11 +228,13 @@ export function ChatWorkspace() {
           )}
           <div className="pb-6 pt-4">
             {error && <div role="alert" className="mb-3 flex items-center justify-between rounded-lg border border-[#d9cda7] bg-[#fbf7e9] px-3 py-2 text-xs text-[#6d6143]"><span>{error}</span>{retryQuestion && <button type="button" onClick={() => void send(retryQuestion)} className="inline-flex items-center gap-1 font-semibold"><RotateCcw className="size-3" /> Retry</button>}</div>}
-            <fieldset className="mb-4"><legend className="mb-2 text-xs font-semibold">Sources for this question</legend>
+            <fieldset className="mb-4"><legend className="mb-2 text-xs font-semibold">Selected sources: </legend>
+            <p id="source-help" role="status" className="mt-2 text-xs text-[#9a5f5f]">{selected.length === 0 ? "Select at least one source to send a question." : ""}</p>
+            <div className="h-2" aria-hidden="true" />
               <div className="flex flex-wrap gap-2">{sourceOptions.map((source) => (
                 <label key={source.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs ${selected.includes(source.id) ? "border-[#b8cbb6] bg-[#eef3e9]" : "border-[#dce4d8] bg-white text-[#647167]"}`}>
                   <input type="checkbox" checked={selected.includes(source.id)} onChange={() => setSelected((current) => current.includes(source.id) ? current.filter((id) => id !== source.id) : [...current, source.id])} className="size-4 accent-[#315b43]" />
-                  <span>{source.label}<span className="ml-1 text-[10px] text-[#647167]">· {source.detail}</span></span>
+                  <span>{source.label}<span className="ml-1 text-[10px] text-[#647167]"> {source.detail}</span></span>
                 </label>
               ))}</div>
             </fieldset>
@@ -248,7 +249,6 @@ export function ChatWorkspace() {
                   <Button type="submit" disabled={!canSend} aria-label="Send question" className="size-10 rounded-xl bg-[#315b43] text-white hover:bg-[#264a35]"><ArrowUp className="size-5" aria-hidden="true" /></Button>}
               </div>
             </form>
-            <p id="source-help" role="status" className="mt-2 text-xs text-[#6d6143]">{selected.length === 0 ? "Select at least one source to send a question." : "Filters affect new replies only; earlier references stay unchanged."}</p>
             <p id="composer-help" className="mt-2 text-[10px] leading-5 text-[#788172]">Enter to send · Shift+Enter for a new line · Up to 2,000 characters · Saved in this browser</p>
           </div>
         </div>

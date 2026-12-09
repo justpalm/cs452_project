@@ -1,5 +1,39 @@
 # Development roadmap
 
+## Remaining Standard Works: collection and offline preparation — 2026-12-08
+
+- **Current milestone:** Milestone 3, bounded D&C / Pearl of Great Price / KJV
+  expansion alongside the existing Milestones 4–5 application work.
+- **Completed work:** Collected all 1,348 expected English source pages with cached
+  HTML and SHA-256 receipts; replayed extraction offline against the frozen TOC
+  inventory. The current v2 plan has 12,275 chunks / 1,173,051 input tokens,
+  maximum 634 per chunk; 28 signature/closing-note/label paragraphs are excluded
+  from search per the user's decision, without changing retained source copies.
+  Verified 31,102 Bible verses, 3,654 D&C verses and 635 PGP verses; retain source
+  prose separately rather than inventing extra verse numbers. Fourteen Python
+  tests previously passed for the unchanged collector; current 83 Node tests,
+  TypeScript and production build pass. Full-repository lint remains blocked below.
+- **Architectural decisions:** Shared collector base and source-specific subclass;
+  three-whole-verse chunks; separately anchored three-paragraph groups for special
+  cases. Keep substantive declarations, facsimile explanations and Cowdery's
+  account searchable; do not join chunks across excluded signature spans. Preserve
+  the original plan and use the versioned v2 artifact. No new database records
+  or processing IDs yet. Study aids/JST appendix
+  deferred; facsimiles contain only their written explanations. Capture the
+  workflow in the installed `import-source-material` skill for all new imports,
+  as the user requested. See [full notes](scripture-expansion.md).
+- **Blockers:** The user confirmed the current project ERD is correct; reconcile
+  implementation to it before database record preparation rather than reopening
+  the design choice. Full-repo lint has a pre-existing
+  error in the user's chat-workspace edit and four existing script warnings; no
+  unrelated files were corrected. Student source/citation review remains TODO.
+- **Next steps:** Review the approximately $0.02347 standard embedding estimate;
+  align record mapping with the confirmed ERD and assign immutable parser/paragraph
+  configuration IDs; extend
+  citation validation and retained-text resolution; then execute authorized,
+  checkpointed embeddings and conflict-safe import, followed by retrieval checks.
+  The newly collected material is not yet in the database or available to chat.
+
 ## Current milestone
 
 Milestones 4-5: the full Book of Mormon and one retained BYU speech are stored in

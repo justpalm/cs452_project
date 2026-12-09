@@ -3,6 +3,16 @@ import "server-only";
 
 // Independent immutable ID spaces. Never redefine an assigned ID.
 export const parsers = Object.freeze({
+  4: Object.freeze({
+    source: "Retained English D&C, PGP, OT and NT verse pages",
+    sourceSha256: "7fba2e71abb4ec71c86c3ba28dc792b5a1838f0c19cf34642e6d0e88de2d762f",
+    rules: "Pinned 1348-page collection; numbered whole verses only; UTF-8 NFC and collapsed layout whitespace; retain linked words, omit superscript markers and visible verse numbers; preserve actual pN anchors; chapter boundaries",
+  }),
+  5: Object.freeze({
+    source: "Retained declarations, facsimile explanations and Cowdery account; filtered v2 policy",
+    sourceSha256: "7fba2e71abb4ec71c86c3ba28dc792b5a1838f0c19cf34642e6d0e88de2d762f",
+    rules: "V2 plan SHA256 953c879935c253eb307c013c6a91df8c4dbce28c91176cd419d89d43290cd45e; remove reviewed signature/sign-off/closing-note/label anchors; preserve substantive paragraphs and actual HTML anchors; searchable paragraph ordinals restart per stream; boundaries at sections and excluded spans; facsimiles use abr-fac book locator",
+  }),
   3: Object.freeze({
     source: "Book of Mormon official Church study chapter pages",
     sourceSha256: "aabf2ea9f0cff2852aea50aeaf5e8cb6d13d151700613b32b68a11070769e548",
@@ -21,6 +31,10 @@ export const parsers = Object.freeze({
 });
 
 export const chunkers = Object.freeze({
+  3: Object.freeze({
+    source: "scripture", paragraphsPerChunk: 3, separator: "\n\n",
+    rules: "Three whole searchable paragraphs; short final groups; restart at section/exclusion/page boundaries; no overlap, splitting or truncation; paragraph ordinals are not verse/figure numbers",
+  }),
   2: Object.freeze({
     source: "byu_speech", targetCharacters: 800, separator: "\n\n",
     rules: "Accumulate whole paragraph units to >=800 Unicode code points in joined text, including spaces and LF separators; attached lists are part of introducing unit; restart at headings; retain short section-final groups; no overlap, truncation or splitting; reject oversized inputs before future embedding calls",
@@ -32,6 +46,12 @@ export const chunkers = Object.freeze({
 });
 
 export const embeddingConfigurations = Object.freeze({
+  3: Object.freeze({
+    provider: "OpenAI", model: "text-embedding-3-small", dimensions: 1536,
+    encoding_format: "float", maxInputTokens: 8000,
+    preprocessing: "Exact registered chunker 3 paragraph text, two LF separators, no reference labels/URLs or other normalization; reject empty/oversized inputs",
+    revision: null,
+  }),
   2: Object.freeze({
     provider: "OpenAI", model: "text-embedding-3-small", dimensions: 1536,
     encoding_format: "float", maxInputTokens: 8000,

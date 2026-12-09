@@ -1,5 +1,40 @@
 # Architecture decisions
 
+## Accepted: bounded remaining-scripture preparation (2026-12-08)
+
+The user authorized collecting D&C (including Official Declarations), the Pearl
+of Great Price and the complete English KJV Bible. Keep only published written
+facsimile explanations, not images or generated interpretations. Study aids and
+the JST appendix are deferred future work; Joseph Smith—Matthew remains included.
+
+The [expansion workflow](scripture-expansion.md) implements a shared abstract
+collector with a bounded Church scripture subclass, a frozen 1,348-page inventory,
+hash-checked retained HTML and offline chunk/token preparation. Preserve linked
+scripture words while removing superscript markers. Normal verses reuse the
+existing three-whole-verse chunker. Declarations, facsimile explanations and
+supplemental source prose retain actual HTML anchors in separate paragraph
+streams, grouped in threes without crossing sections or merging into verse groups.
+After reviewing examples, the user accepted excluding signatures, historical
+closing notes and publication labels from embeddings/search while retaining the
+original sources. The v2 offline plan implements anchor-specific exclusions,
+preserves substantive declarations/facsimile explanations/Cowdery prose and does
+not join across excluded spans. The original plan remains historical provenance,
+not the current embedding input. Use the same filtered ordinal/anchor mapping
+when implementing passage resolution.
+Paragraph production registry IDs and persistable record mapping remain pending.
+
+The current artifact is deliberately an offline plan, not new database entities.
+The newer user-supplied ERD export moves book/chapter fields compared with the
+implemented schema. The user confirmed that the ERD currently in the project is
+correct; the design choice is settled. Align implementation with that design in
+the database stage without asking the user to choose an ERD again.
+No schema changes, paid calls, live retrieval changes or database imports occurred.
+The user requested the reusable skill now for all new material imports.
+`import-source-material` is installed in their Codex skills directory and required
+by repository instructions. It covers the complete workflow while distinguishing
+verified collection/preparation from still-unexecuted persistence/retrieval for
+this expansion. Keep improving it as imports exercise more source types.
+
 ## Implemented: local grounded chat workflow (2026-12-07)
 
 Use one Next.js route as the thin application transport for retrieval and

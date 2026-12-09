@@ -18,6 +18,16 @@ processing; do not infer authorization for new sources from a citation URL.
 
 ## AI collaboration
 
+### All new material imports
+
+Use the `import-source-material` skill for **every new material import**, not only
+scriptures. It is installed in the user's Codex skills directory. Reuse its
+collection -> validation -> preparation -> embedding -> persistence -> retrieval
+workflow, adapting source-specific parsing and grouping rather than imposing
+scripture rules on other materials. Maintain it as imports establish new lessons.
+Follow existing authorization boundaries; the skill does not expand source scope
+or make an unimplemented adapter a working importer.
+
 ### Confirmed authorization (2026-12-05)
 
 The user confirmed that course AI use and source-processing permissions are
@@ -158,9 +168,12 @@ and Milestone 1 active; that is historical context, not a verified current statu
 
 ## Evolving database design (ERD)
 
-**Read the repository's [ERD PDF snapshot](./docs/erd/gospel-library-ai.pdf) first.**
-The user supplied this export on 2026-12-05. Its entity field names and relationships
-are the local design reference, including for examples and sample records. Do not
+**Read the repository's [current ERD PDF snapshot](./docs/erd/ERD%20Diagram%20Gospel%20Library%20AI%20%282%29.pdf) first.**
+The user confirmed on 2026-12-08 that the ERD currently in this project is correct;
+do not ask them to select between old and new ERDs again. Its entity field names
+and relationships are the local design reference, including for examples and
+sample records. Reconcile implementation differences in the appropriate bounded
+implementation task; do not assume a migration has already occurred. Do not
 add PDF-page metadata, passage-text columns, duplicated publication fields or
 derived display labels to chunk records. See [snapshot notes](./docs/erd/README.md)
 for its provenance and later policy decisions that supersede older diagram notes.

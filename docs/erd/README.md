@@ -1,18 +1,39 @@
 # ERD reference
 
-[Gospel Library AI ERD](gospel-library-ai.pdf) is the user-supplied Lucidchart PDF
+## Current authoritative design
+
+The user confirmed on 2026-12-08: "Whatever ERD that is in the program right now
+is the correct one." The current repository export is
+[ERD Diagram Gospel Library AI (2).pdf](./ERD%20Diagram%20Gospel%20Library%20AI%20%282%29.pdf).
+Its SHA-256 is
+`a3879171884e769ba9f31ab41f69b30e57580c2e406f153a6bcdd4c557443eab`.
+The export was text-extracted and visually inspected during remaining-scripture
+preparation. It supersedes the older PDF described below. Do not ask the user to
+choose an ERD again, restore the deleted old snapshot, or replace this export.
+
+The current export puts `book` and `chapter` on CONTENT_CHUNKS; the implemented
+storage migration still keeps scripture metadata on PUBLICATIONS. That is an
+implementation reconciliation task, not an unresolved choice of design. No schema
+change or live database verification was performed for this documentation update.
+Continue to follow later explicit source/chunking/model decisions and preserve
+existing records while implementing the confirmed design in an authorized task.
+
+## Earlier export and sample history
+
+The older `gospel-library-ai.pdf` was the user-supplied Lucidchart PDF
 export, saved unchanged from `Downloads/ERD Diagram Gospel Library AI.pdf` on
-2026-12-05. The original file is preserved. SHA-256:
+2026-12-05. It has since been superseded and removed in the user's working tree.
+Historical SHA-256:
 `46f6025fed1904466fa417762ead9ec80d44f8d66c54168b81ce82efc4c51335`.
 Its single page was text-extracted and visually inspected.
 
-Use this repository copy for entity fields and relationships, including local
-examples. It contains USERS, CONVERSATIONS, MESSAGES, PUBLICATIONS, CONTENT_CHUNKS
-and CITATIONS. One publication is one scripture chapter/section or BYU speech;
-chunks link through `publication_id`. The current sample uses precisely the 13
+That earlier export contained USERS, CONVERSATIONS, MESSAGES, PUBLICATIONS, CONTENT_CHUNKS
+and CITATIONS. One publication was one scripture chapter/section or BYU speech;
+chunks linked through `publication_id`. The original preparation sample used precisely the 13
 PUBLICATIONS fields and 13 CONTENT_CHUNKS fields shown, not additional columns.
 `embedding` is not marked NOT NULL in the export; it remains null in the
-unembedded local sample. No application tables or migrations were created.
+unembedded local sample. No application tables or migrations had been created at
+that historical stage; later storage work is recorded in the project roadmap.
 
 Later explicit decisions in [decisions.md](../decisions.md) supersede older
 planning notes in the export: scripture chunks are three whole verses, BYU

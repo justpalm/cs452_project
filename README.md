@@ -220,6 +220,12 @@ candidate; student label/relevance review remains TODO. Ranking is unchanged.
 
 ## Ingestion and indexing strategy
 
+The next bounded corpus expansion is [D&C, Pearl of Great Price and the KJV
+Bible](docs/scripture-expansion.md). `npm run scriptures:collect -- --fetch`
+collects only those sources; `npm run scriptures:prepare` replays validation and
+builds an offline chunk/token plan. Neither command embeds text or writes to the
+database. The new material is not yet available to chat retrieval.
+
 Design decision recorded on 2026-12-04; bounded preparation and sample storage
 now exist. Each chunk retains three
 positive integer identifiers:
@@ -307,7 +313,7 @@ See [architecture decisions](./docs/decisions.md) for rationale and ERD status.
 | [database/](./database/) | Versioned migrations and development seed guidance |
 | [docs/roadmap.md](./docs/roadmap.md) | Current milestone, progress, blockers, and next steps |
 | [docs/decisions.md](./docs/decisions.md) | Architecture decisions and unresolved choices |
-| [docs/erd/gospel-library-ai.pdf](./docs/erd/gospel-library-ai.pdf) | User-supplied ERD snapshot; use for field names and relationships |
+| [Current ERD export](./docs/erd/ERD%20Diagram%20Gospel%20Library%20AI%20%282%29.pdf) | User-confirmed design; see snapshot notes for implementation differences |
 | [AGENTS.md](./AGENTS.md) | Project references and contributor instructions |
 
 The main directories and selected files are shown below. Dependencies, build

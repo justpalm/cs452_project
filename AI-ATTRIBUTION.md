@@ -986,3 +986,122 @@ until the work has been reviewed personally.
 - Validation: Re-read the appended log and inspected its diff; documentation-only
   update, with no application tests, paid calls, database changes, or source ingestion.
 - Review: TODO
+
+## 2026-12-08: Export website collection design conversation
+
+- Tool: OpenAI Codex.
+- Task: Export the visible user/assistant discussion as a plain-text transcript for another AI, including the shared collector base-class preference and a clearly labeled scope note.
+- Files changed: [docs/website-collection-conversation.txt](docs/website-collection-conversation.txt), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Validation: Verified six user messages and five assistant answers in order; no application code changes, source fetching, embeddings, or database operations. No deletions.
+- Review: TODO
+
+## 2026-12-08: Collect and prepare D&C, Pearl of Great Price and KJV
+
+- Tool: OpenAI Codex; consulted skill-creator guidance for capturing a future
+  reusable import skill and PDF guidance when reviewing the newer ERD export.
+- Task: Implement bounded, resumable collection of the newly authorized English
+  scriptures and an independently testable offline whole-unit chunk/token plan.
+- Files created:
+  - [frontend/scripts/scripture_collection.py](frontend/scripts/scripture_collection.py).
+  - [frontend/scripts/collect-scriptures.py](frontend/scripts/collect-scriptures.py).
+  - [frontend/scripts/scripture_collection_test.py](frontend/scripts/scripture_collection_test.py).
+  - [frontend/scripts/prepare-scripture-expansion.mjs](frontend/scripts/prepare-scripture-expansion.mjs).
+  - [frontend/src/server/ingestion/scripture-expansion.ts](frontend/src/server/ingestion/scripture-expansion.ts).
+  - [frontend/src/server/ingestion/scripture-expansion.test.mjs](frontend/src/server/ingestion/scripture-expansion.test.mjs).
+  - [docs/scripture-expansion.md](docs/scripture-expansion.md).
+- Files updated: [frontend/package.json](frontend/package.json),
+  [README.md](README.md), [docs/decisions.md](docs/decisions.md),
+  [docs/roadmap.md](docs/roadmap.md), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Ignored local outputs: raw HTML, per-page receipts, frozen manifest and collected
+  source units under `data/sources/standard-works-expansion/`; offline input plan
+  under `data/preparations/standard-works-expansion.json`. No source content or
+  vectors added to Git. No deletions; existing user changes, ERD replacement,
+  retained Book of Mormon/BYU sources, preparations and real vectors left untouched.
+- Work performed: Collected 1,348 bounded pages; retained linked scripture words
+  while removing markers; separated declaration/facsimile/supplemental paragraph
+  locators from verses; excluded study aids/JST appendix and facsimile images.
+  Validated the inventory, cache hashes, canonical URLs, numbering and KJV totals;
+  replayed all extraction offline. Prepared 12,297 chunks / 1,173,420 input tokens,
+  maximum 634 tokens. Estimated standard embedding cost $0.0234684 at the official
+  model page's $0.02/million input-token rate. Recorded schema mismatch and future
+  skill lessons without changing the database or installing an unfinished skill.
+- Validation: 14 offline Python tests and 80 Node tests passed. TypeScript and
+  production build passed; targeted lint passed. Full-repository lint is blocked
+  by a pre-existing unescaped apostrophe in the user's edited chat workspace plus
+  four existing script warnings; left unrelated edits unchanged. Source-text
+  accuracy beyond structural checks and student review remain pending. No paid
+  API requests, secret inspection, new production configuration IDs, schema
+  changes, database writes or live retrieval integration. A second complete offline
+  preparation succeeded with identical artifacts; recorded both SHA-256 fingerprints.
+- Review: TODO
+
+## 2026-12-08: Record the source-import skill and current ERD decision
+
+- Tool: OpenAI Codex using the skill-creator skill.
+- Task: Record a reusable skill for all new material imports, prepare a plain
+  walkthrough of the actual work and policy choices, and preserve the user's
+  confirmation that the ERD currently in the project is correct.
+- Skill files created outside this repository:
+  `C:/Users/palme/.codex/skills/import-source-material/SKILL.md`,
+  `agents/openai.yaml` and `references/gospel-library-ai.md` within that skill.
+  General instructions apply across source types; the project reference routes
+  to live repository rules rather than freezing scripture-specific settings as
+  universal defaults. Automatic selection remains enabled by default.
+- Repository files updated: [AGENTS.md](AGENTS.md), [README.md](README.md),
+  [docs/erd/README.md](docs/erd/README.md), [docs/decisions.md](docs/decisions.md),
+  [docs/roadmap.md](docs/roadmap.md),
+  [docs/scripture-expansion.md](docs/scripture-expansion.md),
+  [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). No deletions.
+- Validation: The bundled skill validator could not start because this Python
+  environment lacks PyYAML. Used the existing js-yaml dependency to independently
+  validate YAML frontmatter, name/description bounds, reference existence,
+  unfinished-scaffold removal and UI/default invocation metadata; all passed.
+  Reviewed the instructions for generalized source-specific grouping, existing
+  authorization, paid-run resume behavior and distinction between preparation
+  and a verified database import. Git whitespace check passed. No application
+  code changed and no application test rerun was needed for this documentation
+  and skill-only task. No embeddings, source refetches, schema changes, database
+  writes or secret inspection. Existing import artifacts remain untouched.
+- Review: TODO
+
+## 2026-12-08: Exclude signatures and closing notes from searchable inputs
+
+- Tool: OpenAI Codex using the import-source-material skill.
+- Task: Apply the user's accepted exclusion policy to the remaining-scripture
+  offline input plan while preserving retained source copies and substantive prose.
+- Files changed:
+  [frontend/src/server/ingestion/scripture-expansion.ts](frontend/src/server/ingestion/scripture-expansion.ts),
+  [frontend/src/server/ingestion/scripture-expansion.test.mjs](frontend/src/server/ingestion/scripture-expansion.test.mjs),
+  [frontend/scripts/prepare-scripture-expansion.mjs](frontend/scripts/prepare-scripture-expansion.mjs),
+  [docs/scripture-expansion.md](docs/scripture-expansion.md),
+  [docs/decisions.md](docs/decisions.md), [docs/roadmap.md](docs/roadmap.md),
+  [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md), and the installed skill's
+  `C:/Users/palme/.codex/skills/import-source-material/references/gospel-library-ai.md`.
+- Ignored output created: `data/preparations/standard-works-expansion-v2.json`.
+  No deletions or overwrites of original preparation/source artifacts. Their
+  recorded SHA-256 hashes still match exactly.
+- Work performed: Excluded 28 reviewed signature/sign-off/office/closing-note/
+  publication-label paragraphs by actual source anchors, including declaration
+  signature blocks. Preserve 35,391 numbered verses, substantive declarations,
+  all 32 facsimile explanation paragraphs and seven Cowdery-account paragraphs.
+  Renumber filtered searchable paragraph streams without changing source anchors
+  or allowing chunks to cross excluded spans. Record exclusions for audit.
+  Current plan: 12,275 chunks / 1,173,051 tokens; maximum 634 tokens per input.
+- Validation: All 83 Node tests, typecheck and production build passed. Full-repo
+  lint still reports the pre-existing chat-workspace apostrophe error and four
+  existing script warnings; unrelated files left untouched. Replayed all source
+  extraction offline; verified old source/plan fingerprints, exclusion count and
+  preservation of Cowdery/facsimile paragraphs. No new Python changes or test rerun
+  was needed. No source downloads, paid calls, schema changes, database writes
+  or secret inspection. Git whitespace check passed.
+- Review: TODO
+
+## 2026-12-08: Log the ongoing Standard Works expansion
+
+- Tool: OpenAI Codex using the daily-project-logger skill.
+- Task: Append a second daily-log session recording the user-reported Standard
+  Works upload effort, verified preparation results, and pending downstream stages.
+- Files changed: [log.md](log.md), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Validation: Re-read appended entries and checked their diff for whitespace errors;
+  documentation only. No imports, paid calls, database writes, or application tests.
+- Review: TODO
