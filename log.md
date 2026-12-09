@@ -39,7 +39,7 @@ Here is the beginning of my report log for my final project!
 - Refined ingestion planning around three-verse scripture groups, BYU paragraph groups accumulating at least 800 cleaned characters and restarting at headings, and retrieval-time context expansion. Parsing, embeddings, application schema, and content-permission verification remain pending.
 
 ## 2026-12-08
-**Hours worked:** [Add hours]
+**Hours worked:** [5.0 hours]
 
 Summary of the December 7 work session, recorded after midnight on December 8 from available project chats and repository records.
 
@@ -48,7 +48,7 @@ Summary of the December 7 work session, recorded after midnight on December 8 fr
 - Expanded ingestion and application retrieval to the full Book of Mormon plus the retained Uchtdorf speech, verifying 240 publications and 2,299 chunks after resumable imports. Added exact-range citation screening and fixes for split response metadata and missing citation markers. Latest reported checks passed 75 Node tests, type checking, and production build; lint had no errors and four warnings. The latest citation fixes still need live confirmation, and held-out evaluation and student review remain pending.
 
 ### Second Session
-**Hours worked:** [Add hours]
+**Hours worked:** [3.5]
 
 - Continued the process of uploading the rest of the Standard Works: the Old Testament, New Testament, Doctrine and Covenants with Official Declarations, and Pearl of Great Price. Collection and offline preparation are complete; embedding generation, database upload, and retrieval verification for this expansion remain pending in the latest project records.
 - Collected and validated 1,348 source pages and refined the preparation plan to 12,275 chunks covering 35,391 numbered verses and 71 searchable prose paragraphs. Excluded 28 signature, closing, and publication-label paragraphs while preserving substantive declarations, the Cowdery account, and facsimile explanations; retained original artifacts unchanged.
