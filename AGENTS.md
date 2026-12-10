@@ -7,6 +7,11 @@ This contains background discussions, requirements, and design decisions
 for the Gospel Library App. Consult it when relevant using an authenticated
 browser. If access is unavailable, ask me for the relevant conversation.
 
+## Users Wishes
+
+Please please please focus on token saving. I want instructions, code and output to be percise and not verbose. if I need more explanation, I will say so. Be elegant in design, always think about good structure and architecture when building code. But please just use as few words and tokens as possible.
+
+
 ## Current source scope
 
 The project's source corpus is limited to scriptures (the Standard Works) and
@@ -167,6 +172,18 @@ and Milestone 1 active; that is historical context, not a verified current statu
 - Source content permissions before ingestion or expansion.
 
 ## Evolving database design (ERD)
+
+### Verified current database layout (2026-12-09)
+
+A scripture PUBLICATIONS row is a whole work/language/edition, **not a chapter**.
+Book and chapter belong on CONTENT_CHUNKS. Collection is derived from the work's
+canonical source URL; do not restore removed scripture metadata columns on
+PUBLICATIONS. Use `search_chunks`, not the retired `search_sample_chunks` RPC.
+Migration `20261209010000_publication_works.sql` was recovered from applied
+database history; never rerun it against the migrated project. Historical
+chapter-based examples/migrations describe the old design, not current storage.
+The current corpus remains scriptures and BYU Speeches despite the schema's
+additional publication-type capacity. See the current architecture notes.
 
 **Read the repository's [current ERD PDF snapshot](./docs/erd/ERD%20Diagram%20Gospel%20Library%20AI%20%282%29.pdf) first.**
 The user confirmed on 2026-12-08 that the ERD currently in this project is correct;

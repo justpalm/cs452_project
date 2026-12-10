@@ -1105,3 +1105,49 @@ until the work has been reviewed personally.
 - Validation: Re-read appended entries and checked their diff for whitespace errors;
   documentation only. No imports, paid calls, database writes, or application tests.
 - Review: TODO
+
+
+## 2026-12-09: Work-schema retrieval, scripture citations and real expansion vectors
+
+- Tool: OpenAI Codex using import-source-material and Supabase Postgres guidance.
+- Task: Update the live-schema integration and citations, complete real embeddings,
+  and prepare the requested data-layout walkthrough before any hosted chunk import.
+- Files changed: AGENTS.md; README.md; docs/erd/README.md; docs/decisions.md;
+  docs/roadmap.md; docs/scripture-expansion.md; frontend/package.json;
+  frontend/src/server/citations/scripture-strategy.ts;
+  frontend/src/server/generation/citation-screening.ts;
+  frontend/src/server/generation/grounded-generation.ts;
+  frontend/src/server/retrieval/application-retrieval.ts;
+  frontend/src/server/retrieval/question-search.ts;
+  frontend/src/server/retrieval/resolve-passage.ts; AI-ATTRIBUTION.md.
+- Files created: database/migrations/20261209020000_expansion_policies.sql;
+  frontend/src/server/retrieval/work-matches.ts;
+  frontend/scripts/embed-scripture-expansion.mjs;
+  frontend/scripts/expansion-checkpoints.test.mjs;
+  frontend/scripts/check-expansion-integration.mjs;
+  frontend/scripts/check-expansion-database.mjs;
+  frontend/scripts/apply-expansion-policies.mjs;
+  frontend/scripts/prepare-expansion-records.mjs.
+  Updated installed skill reference at
+  C:/Users/palme/.codex/skills/import-source-material/references/gospel-library-ai.md.
+  No deletions. Preserved unrelated AGENTS/log/chat-workspace edits.
+- Work: Verified already-applied work-level schema and search_chunks RPC; updated
+  app adaptation, canonical scripture URLs and paragraph citation handling.
+  Applied only additive processing-policy checks/search compatibility in the
+  configured development database, recording exact SQL in migration history.
+  Saved all 12,275 real 1536-dimensional embeddings in 124 input-hash/ID-bound
+  checkpoints under ignored data/embeddings/standard-works-v2/. Provider receipts
+  total 1,173,051 tokens. Failed/uncertain reservations stop repeat spending.
+  Saved deterministic four-publication/null-vector record plan separately at
+  data/preparations/standard-works-records-v2.json. Originals remain intact.
+- Validation: 85 Node tests, typecheck, production build and targeted lint passed.
+  Full-repo lint retains one pre-existing chat-workspace apostrophe error and four
+  existing warnings. Disposable PostgreSQL trials verified migrations, old-vector
+  preservation, configuration-3 search, no-op repeat import and browser-role denial.
+  Offline verification resolved/cited every one of the 12,275 planned chunks and
+  validated every real checkpoint. Read-only hosted smoke resolved six existing
+  matches using saved vectors; hosted totals remain two publications/2,299 chunks.
+  No hosted chunk/publication import, new source download, generated answer,
+  credential display/inspection or repeat passage embedding. Import intentionally
+  waits for the user's requested data-layout walkthrough/review.
+- Review: TODO

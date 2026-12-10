@@ -1,5 +1,58 @@
 # D&C, Pearl of Great Price and KJV import
 
+## Current status — 2026-12-09
+
+Retrieval uses the live whole-work `search_chunks` RPC. Canonical citations now
+cover the Standard Works; non-verse passages use verified paragraph anchors.
+All 12,275 real embeddings completed: 1,173,051 provider tokens, 124 retained
+checkpoints in `data/embeddings/standard-works-v2/`. No chunks have been imported;
+the user requested a data-layout review first. Earlier sections are preparation
+history, not a claim that real embeddings remain ungenerated.
+
+### Proposed storage
+
+- Four PUBLICATIONS rows: D&C (1,272 chunks), PGP (233), OT (8,035), NT (2,735).
+  Each stores only id/title/type/author/source URL/fetch URL/language/edition/
+  speech date/creation time. One row means a whole work, never a chapter.
+- Each CONTENT_CHUNKS row stores id, publication FK, book/chapter, inclusive unit
+  bounds, original anchors, vector, exact text hash, parser/chunker/embedding
+  IDs, creation time and retirement time. No passage-text column or duplicated
+  publication fields. Collection is derived from the publication URL.
+- `abr-fac` chapter 1–3 identifies facsimile descriptions separately from Abraham
+  chapters. Paragraph chunker 3 distinguishes Cowdery/declaration/facsimile prose
+  from verse chunker 1. Source anchors, not paragraph ordinals, drive prose links.
+- UUIDs are deterministic SHA-256-derived IDs from work identity or source path,
+  unit kind and anchor bounds. Old IDs, original source snapshots, preparation
+  files and completed older vectors are preserved.
+- `data/preparations/standard-works-records-v2.json` contains exact proposed ERD
+  rows with null vectors, joined to completed checkpoints by chunk UUID during
+  the later import. SHA-256:
+  `47b482271e56caf7e88079fac7a0cf0ce5faf15180bd88eb71cc094a6feb393c`.
+- Hosted baseline was rechecked: two publications / 2,299 chunks. An additive
+  import would produce six publications / 14,574 chunks; those are projections,
+  not completed database totals. Do not use the existing retirement-capable
+  importer blindly: verify whole-page batches and preserve existing rows.
+
+### Deterministic verification and commands
+
+From `frontend`, `npm run scriptures:embed -- --check` validates every completed
+checkpoint without paid calls. `--run` fills only missing unreserved batches;
+unresolved `.pending` files stop execution for investigation, not blind retry.
+Never delete completed vectors to rerun a paid job.
+
+`npm run scriptures:verify` resolves and builds screened citation links for all
+12,275 chunks against pinned text and checks all real checkpoints. It made no
+API calls or database writes. `npm run scriptures:database:test` tested migrations,
+existing-vector preservation, new-policy search, exact no-op repeat import and
+denied browser-role access in disposable local PostgreSQL. Synthetic vectors in
+that disposable test are never passed off as real embedding outputs.
+
+All 85 Node tests, typecheck and build passed. Targeted lint passed; full-repo
+lint retains the unrelated pre-existing chat-workspace apostrophe error and four
+script warnings. Six existing hosted matches resolved successfully through the
+new adapter using retained vectors, with no new model calls or data writes.
+Hosted retrieval of the new collections and browser answer checks await import.
+
 ## Authorized scope and stage
 
 On 2026-12-08 the user requested these three collections, accepted the staged

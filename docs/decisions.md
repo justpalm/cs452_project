@@ -1,5 +1,35 @@
 # Architecture decisions
 
+## Verified: whole-work database and expansion readiness (2026-12-09)
+
+The user confirmed the live database's whole-work design is authoritative.
+PUBLICATIONS has work metadata only; CONTENT_CHUNKS stores `book` and `chapter`.
+Collection comes from the canonical work URL. The prior 239 BoM chapter rows
+were already consolidated by applied migration `20261209010000`; current hosted
+baseline is two publications / 2,299 chunks, not 240 publications. The exact
+already-applied migration is recorded locally; do not repeat its data changes.
+
+Application retrieval now calls `search_chunks`. `adaptWorkMatches` validates the
+current row shape and attaches hash-pinned chapter context only in memory, keeping
+legacy sample fixtures independently testable without restoring removed database
+columns. Normal verse citations support all five scripture collections. Registered
+paragraph passages use actual anchors and paragraph labels, not invented verses.
+Facsimiles have chunk book `abr-fac`, chapter 1–3, preventing collision with Abraham
+1–3; the source URLs remain the real `pgp/abr/fac-N` pages.
+
+New immutable parser IDs 4/5, paragraph chunker 3 and embedding configuration 3
+are registered. The additional configuration uses the same model/vector space;
+the reviewed SQL migration expands accepted policy IDs and keeps search
+server-only. It was tested locally and applied without importing corpus rows.
+
+The user authorized real embeddings but requested a data-layout walkthrough
+**before chunk import**. All 12,275 vectors are now checkpointed under ignored
+`data/embeddings/standard-works-v2/` with exact input hashes, IDs and provider
+receipts (1,173,051 tokens). Repeat checks reuse completed vectors. The proposed
+four-work / 12,275-chunk record artifact is separate from sources and vectors;
+no hosted publication/chunk import has occurred. Wait for the user's layout
+review before inserting those records. See the expansion notes for verification.
+
 ## Accepted: bounded remaining-scripture preparation (2026-12-08)
 
 The user authorized collecting D&C (including Official Declarations), the Pearl

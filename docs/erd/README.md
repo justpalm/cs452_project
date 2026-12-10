@@ -11,10 +11,14 @@ The export was text-extracted and visually inspected during remaining-scripture
 preparation. It supersedes the older PDF described below. Do not ask the user to
 choose an ERD again, restore the deleted old snapshot, or replace this export.
 
-The current export puts `book` and `chapter` on CONTENT_CHUNKS; the implemented
-storage migration still keeps scripture metadata on PUBLICATIONS. That is an
-implementation reconciliation task, not an unresolved choice of design. No schema
-change or live database verification was performed for this documentation update.
+The current export puts `book` and `chapter` on CONTENT_CHUNKS. On 2026-12-09 the
+live database was verified to use whole-work PUBLICATIONS rows, with the removed
+publication scripture columns absent. Migration `20261209010000_publication_works`
+is applied and recorded locally. The user confirmed that whole-work design;
+it supersedes older diagram notes describing a chapter as a publication.
+Use `search_chunks`, not the retired sample-named function. At this check the
+hosted corpus contained two publications and 2,299 chunks. New expansion vectors
+exist locally; those chunks have not been imported.
 Continue to follow later explicit source/chunking/model decisions and preserve
 existing records while implementing the confirmed design in an authorized task.
 

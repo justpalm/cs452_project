@@ -44,7 +44,10 @@ export function resolvePassage(match: VectorMatch, source: {
     throw new RangeError("Passage boundaries, anchors or content hash changed");
   }
   let citation: { url: string; kind: string };
-  if (publication.publication_type === "scripture") {
+  if (publication.publication_type === "scripture" && chunk.chunking_version === 3) {
+    if (!draft.start_anchor) throw new RangeError("Missing paragraph anchor");
+    citation = { url: `${publication.source_url}&id=${draft.start_anchor}#${draft.start_anchor}`, kind: "scripture-paragraph" };
+  } else if (publication.publication_type === "scripture") {
     const reference = { collection: publication.scripture_type, book: publication.scripture_book,
       chapter: publication.scripture_chapter_or_section,
       startVerse: chunk.start_unit, endVerse: chunk.end_unit } as ScriptureReference;

@@ -133,9 +133,9 @@ export function validateHostedMatches(rows: unknown, options: QueryOptions = {})
         (chunk.start_anchor !== null && typeof chunk.start_anchor !== "string") ||
         (chunk.end_anchor !== null && typeof chunk.end_anchor !== "string") ||
         typeof chunk.content_hash !== "string" || !/^[0-9a-f]{64}$/.test(chunk.content_hash) ||
-        ![1, 2, 3].includes(chunk.parser_version as number) ||
-        ![1, 2].includes(chunk.chunking_version as number) ||
-        ![1, 2].includes(chunk.embedding_model as number) ||
+        ![1, 2, 3, 4, 5].includes(chunk.parser_version as number) ||
+        ![1, 2, 3].includes(chunk.chunking_version as number) ||
+        ![1, 2, 3].includes(chunk.embedding_model as number) ||
         !validTimestamp(chunk.created_at) || chunk.retired_at !== null ||
         typeof row.similarity !== "number" || !Number.isFinite(row.similarity) ||
         row.similarity < minimum || row.similarity < -1 || row.similarity > 1) {

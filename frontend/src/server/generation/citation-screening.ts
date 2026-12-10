@@ -74,7 +74,12 @@ export function buildScreenedCitations(
     if (!passage) throw new RangeError("Screened citation has no retrieved passage");
     let locator: string;
     let url = passage.citation.url;
-    if (passage.source === "scripture") {
+    if (passage.source === "scripture" && passage.citation.kind === "scripture-paragraph") {
+      locator = `${passage.title}, paragraphs ${claim.startUnit}-${claim.endUnit}`;
+      const anchor = passage.units.find(u => u.number === claim.startUnit)?.anchor;
+      if (!anchor) throw new RangeError("Missing verified paragraph anchor");
+      url = `${passage.sourceUrl}&id=${anchor}#${anchor}`;
+    } else if (passage.source === "scripture") {
       locator = `${passage.title}:${claim.startUnit}${claim.endUnit !== claim.startUnit
         ? `-${claim.endUnit}` : ""}`;
       if (!passage.scriptureCollection || !passage.scriptureBook ||
@@ -83,7 +88,7 @@ export function buildScreenedCitations(
       }
       url = citationService.build("scripture", {
         reference: {
-          collection: "bofm",
+          collection: passage.scriptureCollection,
           book: passage.scriptureBook as ScriptureReference["book"],
           chapter: passage.scriptureChapter,
           startVerse: claim.startUnit,

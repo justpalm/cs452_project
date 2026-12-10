@@ -1,5 +1,12 @@
 # Gospel Library AI
 
+**Current storage (2026-12-09):** publications represent whole works; book/chapter
+locators belong to chunks. Retrieval uses `search_chunks`. The hosted baseline is
+two publications / 2,299 chunks. D&C/PGP/KJV embeddings are complete but their
+four-work / 12,275-chunk import awaits the requested data-layout review. See
+[current expansion status](docs/scripture-expansion.md); older counts below are
+historical chapter-based milestones, not the current database layout.
+
 A source-grounded study application limited to scriptures (the Standard Works)
 and BYU Speeches. The first product goal is one question in
 Balanced mode returning an answer summary and verifiable source citations.

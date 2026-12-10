@@ -1,5 +1,22 @@
 # Development roadmap
 
+## Expansion embeddings ready; import awaits layout review — 2026-12-09
+
+- **Current milestone:** Milestones 3–5; integrate remaining Standard Works.
+- **Completed work:** Whole-work database verified (two publications/2,299 chunks).
+  App calls `search_chunks`; citations support all collections and prose anchors.
+  All 12,275 real vectors saved in 124 checked batches, 1,173,051 provider tokens.
+  Every planned passage resolved and cited locally; disposable SQL integration
+  passed. 85 tests, typecheck, build and targeted lint passed. Six existing hosted
+  matches resolved with cached vectors and no new query/model calls.
+- **Architectural decisions:** Whole-work publications; book/chapter on chunks;
+  transient chapter context at the app boundary; deterministic IDs and pinned
+  source/input hashes. Applied policy-ID migration only, no corpus row import.
+- **Blockers:** User requested a walkthrough before chunk import. Full-repo lint
+  has the existing unrelated error/warnings; source/citation student review TODO.
+- **Next steps:** User reviews four-work data layout; perform additive conflict-safe
+  import without changing existing records; verify new hosted retrieval/citations.
+
 ## Remaining Standard Works: collection and offline preparation — 2026-12-08
 
 - **Current milestone:** Milestone 3, bounded D&C / Pearl of Great Price / KJV

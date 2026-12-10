@@ -14,6 +14,8 @@ import { scriptureChunkingStrategy } from "../ingestion/scripture-chunks.ts";
 import { byuChunkingStrategy } from "../ingestion/byu-chunks.ts";
 import { checkFingerprint, savedEmbeddingSha256 } from "../ingestion/sample-storage.ts";
 import type { ChunkingStrategy, ParsedSource } from "../ingestion/types.ts";
+import { adaptWorkMatches, type RetainedSource } from "./work-matches.ts";
+import { expansionPlanSha256, expansionCollectionSha256, requireHash, expansionStreams, type ExpansionPlan, type CollectedPage } from "../ingestion/work-corpus.ts";
 import { parsers } from "../ingestion/registry.ts";
 
 export type SourceFilter = "scripture" | "byu_speech";
@@ -93,7 +95,7 @@ function stableId(value: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
-async function parsedSources() {
+export async function loadApplicationSources() {
   if (!parsedCache) {
     parsedCache = (async () => {
       const sampleBytes = await readFile(join(root, "data", "embeddings", "sample-openai.json"));
@@ -121,7 +123,7 @@ async function parsedSources() {
       if (!Array.isArray(verses) || verses.length !== 48 || !Array.isArray(paragraphs) || paragraphs.length !== 78) {
         throw new Error("Retained source units are incomplete");
       }
-      const sources = new Map([
+      const sources = new Map<string, RetainedSource>([
         [scriptures.id, {
           parsed: { publication: sourceMetadata(scriptures), expectedUnitCount: 48,
             units: verses.map((verse) => ({ number: verse.number, text: verse.text, boundary: "bofm/moro/7", anchor: null })) },
@@ -180,6 +182,31 @@ async function parsedSources() {
         });
       }
       if (sources.size !== 240) throw new Error("Expected the complete Book of Mormon and retained BYU speech");
+      for (const [id, source] of [...sources]) {
+        const m = source.parsed.publication;
+        if (m.publication_type === "scripture") sources.set(`${m.scripture_type}/${m.scripture_book}/${m.scripture_chapter_or_section}/${source.chunker.version}`, source);
+        else sources.set(id, source);
+      }
+      const planBytes = await readFile(join(root, "data/preparations/standard-works-expansion-v2.json"));
+      const collectionBytes = await readFile(join(root, "data/sources/standard-works-expansion/collection.json"));
+      requireHash(planBytes, expansionPlanSha256); requireHash(collectionBytes, expansionCollectionSha256);
+      const plan = JSON.parse(planBytes.toString("utf8")) as ExpansionPlan;
+      const collected = JSON.parse(collectionBytes.toString("utf8")) as { pages: CollectedPage[] };
+      const pages = new Map(collected.pages.map(p => [p.path, p]));
+      for (const page of plan.pages) {
+        const raw = pages.get(page.path);
+        if (!raw) throw new Error("Missing retained expansion page");
+        const [collection, book, token] = page.path.split("/");
+        for (const stream of expansionStreams(page, raw)) {
+          sources.set(`${page.path}/${stream.chunker.version}`, {
+            parserVersion: stream.parserVersion, chunker: stream.chunker,
+            parsed: { publication: { title: page.title, publication_type: "scripture", author: null,
+              source_url: page.sourceUrl, fetch_url: null, language: "eng", edition: "Official Church study scriptures (retained 2026-12-08)",
+              scripture_type: collection, scripture_book: book, scripture_chapter_or_section: Number(token.replace("fac-", "")), speech_date: null },
+              units: stream.units, expectedUnitCount: stream.units.length },
+          });
+        }
+      }
       return sources;
     })();
   }
@@ -210,7 +237,7 @@ function expandedPassage(passage: ResolvedPassage, source: { parsed: ParsedSourc
     units: context.map((unit: { number: number; text: string; anchor: string | null }) => ({
       number: unit.number, text: unit.text, anchor: unit.anchor,
     })),
-    scriptureVerseCount: passage.source === "scripture"
+    scriptureVerseCount: passage.source === "scripture" && passage.citation.kind !== "scripture-paragraph"
       ? source.parsed.expectedUnitCount : null,
   };
 }
@@ -222,10 +249,11 @@ export async function retrieveApplicationPassages(question: string, sources: rea
     throw new RangeError("Choose at least one valid source filter");
   }
   const retrievalQuestion = [...history.slice(-3), question].filter(Boolean).join("\nFollow-up question: ");
-  const embedding = await embedApplicationQuestion(retrievalQuestion);
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) throw new Error("Configure Supabase service access for full-corpus retrieval");
+  const catalog = await loadApplicationSources();
+  const embedding = await embedApplicationQuestion(retrievalQuestion);
   const client = createServiceDatabaseClient();
-  const { data, error } = await client.rpc("search_sample_chunks", {
+  const { data, error } = await client.rpc("search_chunks", {
     query_embedding: JSON.stringify(embedding.map(Math.fround)),
     query_configuration: questionConfiguration,
     source_types: [...sources],
@@ -233,10 +261,10 @@ export async function retrieveApplicationPassages(question: string, sources: rea
     minimum_similarity: -1,
   });
   if (error) throw new Error("Full-corpus vector search failed");
-  const matches = validateHostedMatches(data, { sources, limit: 20, minSimilarity: -1 });
-  const sourcesByPublication = await parsedSources();
+  const retained = adaptWorkMatches(data, catalog);
+  const matches = validateHostedMatches(retained.rows, { sources, limit: 20, minSimilarity: -1 });
   const passages = matches.map((match) => {
-    const source = sourcesByPublication.get(match.publication.id);
+    const source = retained.sources.get(match.chunk.id);
     if (!source) throw new RangeError("Passage publication is not registered");
     return expandedPassage(resolvePassage(match, source) as ResolvedPassage, { parsed: source.parsed });
   });
