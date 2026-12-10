@@ -26,13 +26,16 @@ export async function POST(request: Request) {
     return Response.json({ error: error instanceof Error ? error.message : "Invalid history" }, { status: 400 });
   }
   const sources = body.sources;
-  if (!Array.isArray(sources)) return Response.json({ error: "Invalid source filters" }, { status: 400 });
+  if (!Array.isArray(sources) || sources.length < 1 || sources.length > 3 || new Set(sources).size !== sources.length ||
+      sources.some((source) => source !== "scripture" && source !== "byu_speech" && source !== "church_publication")) {
+    return Response.json({ error: "Choose at least one valid source filter" }, { status: 400 });
+  }
   try {
     const previousUserQuestions = history.filter((turn) => turn.role === "user").map((turn) => turn.content);
-    const result = await retrieveApplicationPassages(body.question, sources as ("scripture" | "byu_speech")[], previousUserQuestions);
+    const result = await retrieveApplicationPassages(body.question, sources as ("scripture" | "byu_speech" | "church_publication")[], previousUserQuestions);
     if (result.insufficient) {
       const message = "I do not have enough verified support in the selected sources to answer that reliably. " +
-        "The available corpus is the Book of Mormon and one BYU speech; it does not include the rest of the Standard Works or the BYU Speeches collection.";
+        "Only material that has been collected and indexed is searchable; selecting a collection does not mean its entire contents are available.";
       return Response.json({ kind: "insufficient", answer: message, citations: [], passages: [] });
     }
     const key = process.env.OPENAI_API_KEY;

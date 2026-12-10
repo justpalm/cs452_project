@@ -30,11 +30,14 @@ export const moroniSampleParser: SourceParser = {
     }));
     chapter.searchParams.delete("id");
     chapter.hash = "";
+    // Retained fixture identity is provenance, not the current checkout path.
+    // Extraction above still reads the PDF in this checkout.
+    const retained = JSON.parse(await readFile(new URL("../data/samples/moroni-7/chunks.json", frontend), "utf8"));
     return {
       publication: {
         title: "Moroni 7", publication_type: "scripture", author: null,
         source_url: chapter.href,
-        fetch_url: new URL("../data/sources/scriptures/Triple_Combination.pdf", frontend).href,
+        fetch_url: retained.publications[0].fetch_url,
         language: "eng", edition: "English Triple Combination, printed 6/2013",
         scripture_type: "bofm", scripture_book: "moro", scripture_chapter_or_section: 7, speech_date: null,
       },

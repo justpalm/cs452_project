@@ -1,50 +1,39 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ArrowUp, BookOpen, ExternalLink, Menu, MessageSquare, Plus, RotateCcw, Scale, Sprout, Square } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { readChatResponse, type ChatCitation } from "./read-chat-response";
 
-type SourceType = "scripture" | "byu_speech";
+type SourceType = "scripture" | "byu_speech" | "church_publication";
 type Citation = ChatCitation;
 type Exchange = { id: string; question: string; answer: string; citations: Citation[]; kind: "answer" | "insufficient"; sources: SourceType[] };
 type Conversation = { id: string; title: string; exchanges: Exchange[] };
 
 const sourceOptions: { id: SourceType; label: string; detail: string }[] = [
-  { id: "scripture", label: "Book of Mormon", detail: "239 chapters" },
-  { id: "byu_speech", label: "BYU Speech", detail: "Uchtdorf 2025" },
+  { id: "scripture", label: "Scriptures", detail: "Indexed Standard Works" },
+  { id: "byu_speech", label: "BYU Speeches", detail: "Indexed speeches" },
+  { id: "church_publication", label: "Gospel Library", detail: "Indexed manuals & addresses" },
 ];
 const exampleQuestion = "How can following Jesus Christ change my heart?";
 const storageKey = "gospel-library-ai-conversations-v1";
+const emptyConversations: Conversation[] = [{ id: "new", title: "New conversation", exchanges: [] }];
+const subscribeToHydration = () => () => {};
 
-function AnswerText({ text, citations }: { text: string; citations: Citation[] }) {
-  const parts = text.split(/(\[citation:[^\]]+\])/g);
-  return (
-    <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#4b6155]">
-      {parts.map((part, index) => {
-        const match = /^\[citation:(.+)\]$/.exec(part);
-        if (!match) return <span key={index}>{part}</span>;
-        const citation = citations.find((item) => item.chunkId === match[1]);
-        if (!citation) return null;
-        const label = citation.locator;
-        return (
-          <a
-            key={`${match[1]}-${index}`}
-            href={citation.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-1 inline-flex align-baseline text-[#315b43] underline decoration-[#aebdaa] underline-offset-4 hover:text-[#244a35]"
-          >
-            {label}
-            <ExternalLink className="ml-1 size-3" aria-hidden="true" />
-          </a>
-        );
-      })}
-    </p>
-  );
+function AnswerText({ text }: { text: string }) {
+  // Source links belong in the reference cards, not inside the prose. Also
+  // handle bracketed scripture locators in answers already saved in this browser.
+  const prose = text
+    .replace(/\[citation:[^\]]+\]/g, "")
+    .replace(/\[(?:[1-4]\s+)?[A-Za-z][A-Za-z .?'-]*\s+\d+:\d+(?:[-?]\d+)?\]/g, "")
+    .replace(/[ \t]+([.,;!?])/g, "$1")
+    .replace(/([.!?])[ \t]+\./g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+  return <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#4b6155]">{prose}</p>;
 }
 
 function loadConversations(): Conversation[] {
@@ -57,10 +46,13 @@ function loadConversations(): Conversation[] {
 }
 
 export function ChatWorkspace() {
+  // Match the server's empty history until hydration finishes. Browser history
+  // must not change the first render or overwrite itself during hydration.
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [conversations, setConversations] = useState<Conversation[]>(loadConversations);
   const [activeId, setActiveId] = useState("new");
   const [draft, setDraft] = useState("");
-  const [selected, setSelected] = useState<SourceType[]>(["scripture", "byu_speech"]);
+  const [selected, setSelected] = useState<SourceType[]>(["scripture", "byu_speech", "church_publication"]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -68,12 +60,13 @@ export function ChatWorkspace() {
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const active = conversations.find((conversation) => conversation.id === activeId) ?? conversations[0];
+  const visibleConversations = hydrated ? conversations : emptyConversations;
+  const active = visibleConversations.find((conversation) => conversation.id === activeId) ?? visibleConversations[0];
   const canSend = draft.trim().length > 0 && selected.length > 0 && !loading;
 
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(conversations));
-  }, [conversations]);
+    if (hydrated) localStorage.setItem(storageKey, JSON.stringify(conversations));
+  }, [conversations, hydrated]);
 
   useEffect(() => {
     if (active.exchanges.length) endRef.current?.scrollIntoView({ block: "end" });
@@ -114,7 +107,7 @@ export function ChatWorkspace() {
       : conversation));
     setDraft("");
     try {
-      const history = active.exchanges.flatMap((exchange) => [
+      const history = active.exchanges.filter((exchange) => exchange.answer.trim()).flatMap((exchange) => [
         { role: "user" as const, content: exchange.question },
         { role: "assistant" as const, content: exchange.answer },
       ]).slice(-10);
@@ -171,7 +164,7 @@ export function ChatWorkspace() {
         <Button onClick={newConversation} className="h-11 w-full justify-start gap-2 bg-[#254e42] px-4 text-white hover:bg-[#1c3c32]"><Plus className="size-4" aria-hidden="true" /> New conversation</Button>
         <nav aria-label="Conversation history" className="mt-8 min-h-0 flex-1 overflow-y-auto">
           <h2 className="mb-3 px-2 text-[11px] font-semibold tracking-[0.14em] text-[#62736a] uppercase">Your conversations</h2>
-          <ul className="space-y-1">{conversations.map((conversation) => (
+          <ul className="space-y-1">{visibleConversations.map((conversation) => (
             <li key={conversation.id}><button onClick={() => openConversation(conversation.id)} aria-current={conversation.id === activeId ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-3 text-left text-sm transition-colors hover:bg-white/70 ${conversation.id === activeId ? "bg-white font-medium shadow-sm" : "text-[#586d62]"}`}>
               <MessageSquare className="size-4 shrink-0" aria-hidden="true" /><span className="truncate">{conversation.title}</span>
             </button></li>
@@ -186,7 +179,7 @@ export function ChatWorkspace() {
       <main id="study-main" className="min-w-0" tabIndex={-1}>
         <header className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-[#e4e9e3] px-5 py-4 sm:px-9">
           <div><p className="text-sm font-semibold">Your study space</p><p className="mt-1 text-xs text-[#64746b]">The Book of Mormon and one BYU speech.</p></div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d5dfd2] bg-[#f0f4e9] px-3 py-1.5 text-xs font-medium"><Scale className="size-3.5" aria-hidden="true" /> Grounded · {selected.length === 2 ? "Balanced" : selected[0] === "scripture" ? "Book of Mormon" : "BYU Speech"}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d5dfd2] bg-[#f0f4e9] px-3 py-1.5 text-xs font-medium"><Scale className="size-3.5" aria-hidden="true" /> Grounded · {selected.length > 1 ? "Balanced" : sourceOptions.find((option) => option.id === selected[0])?.label}</span>
         </header>
         <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-4xl flex-col px-5 sm:px-9">
           <p className="mt-5 rounded-lg border border-dashed border-[#d8dfd5] px-4 py-3 text-xs leading-5 text-[#647167]">Current corpus: the full Book of Mormon and Dieter F. Uchtdorf&apos;s 2025 BYU speech. The rest of the Standard Works and the BYU Speeches collection are not included.</p>
@@ -208,7 +201,7 @@ export function ChatWorkspace() {
                   <div className="ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-[#e9efea] px-5 py-4"><h2 className="mb-1 text-xs font-semibold text-[#627268]">You</h2><p className="whitespace-pre-wrap break-words text-sm leading-7 [overflow-wrap:anywhere]">{exchange.question}</p></div>
                   <div>
                     <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold"><BookOpen className="size-4" aria-hidden="true" /> Grounded study response</h2>
-                    {exchange.answer ? <AnswerText text={exchange.answer} citations={exchange.citations} /> : <p className="mt-3 text-sm text-[#6b7568]">{loading ? "Searching and preparing a response..." : "No response was produced."}</p>}
+                    {exchange.answer ? <AnswerText text={exchange.answer} /> : <p className="mt-3 text-sm text-[#6b7568]">{loading && exchange.id === active.exchanges.at(-1)?.id ? "Searching and preparing a response..." : "No response was produced."}</p>}
                     {exchange.citations.length > 0 && (
                       <>
                         <h3 className="mt-6 mb-3 text-xs font-semibold tracking-wide">Verified references · {exchange.citations.length}</h3>

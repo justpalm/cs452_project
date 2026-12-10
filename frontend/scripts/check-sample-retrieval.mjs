@@ -1,7 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 // Structural baseline only: reused passage vectors are NOT question-quality tests.
 import assert from "node:assert/strict";
-import { prepareSampleStorage } from "./import-samples.mjs";
+import { prepareSampleStorage } from "./sample-fixture.mjs";
 import { localSamples } from "../src/server/ingestion/samples.ts";
 import { searchVectors } from "../src/server/retrieval/vector-search.ts";
 import { resolvePassage } from "../src/server/retrieval/resolve-passage.ts";

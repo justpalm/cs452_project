@@ -3,7 +3,7 @@
 export type ChatCitation = {
   chunkId: string;
   title: string;
-  source: "scripture" | "byu_speech";
+  source: "scripture" | "byu_speech" | "church_publication";
   locator: string;
   url: string;
 };
@@ -24,7 +24,7 @@ function parseMetadata(json: string): ChatResponseMetadata {
         citation && typeof citation === "object" &&
         "chunkId" in citation && typeof citation.chunkId === "string" && uuid.test(citation.chunkId) &&
         "title" in citation && typeof citation.title === "string" && citation.title.trim() &&
-        "source" in citation && (citation.source === "scripture" || citation.source === "byu_speech") &&
+        "source" in citation && (citation.source === "scripture" || citation.source === "byu_speech" || citation.source === "church_publication") &&
         "locator" in citation && typeof citation.locator === "string" && citation.locator.trim() &&
         "url" in citation && typeof citation.url === "string" && citation.url.startsWith("https://"))) {
     throw new Error("The response citation metadata is invalid.");

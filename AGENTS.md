@@ -9,14 +9,37 @@ browser. If access is unavailable, ask me for the relevant conversation.
 
 ## Current source scope
 
-The project's source corpus is limited to scriptures (the Standard Works) and
-BYU Speeches, as confirmed by the user on 2026-12-03. Use this scope for ingestion,
-retrieval, generation context, and source filters. General Conference, Church
-manuals, and other collections mentioned in earlier discussions are outside the
-current scope. See the user's confirmed authorization below for current source
-processing; do not infer authorization for new sources from a citation URL.
+The user expanded the supported source scope on 2026-12-08 to scriptures (all
+Standard Works), BYU Speeches, and Church Gospel Library collections, including
+General Conference, manuals and Come, Follow Me. Supported scope is not a claim
+that every collection has already been indexed. Filters search indexed content only.
+
+The user confirmed permission to crawl the Church website for this project.
+Record this as the user's attestation, not an independently reviewed license.
+Do not repeatedly reconfirm that permission. Collection remains bounded to the
+requested source subtree; new paid embedding work requires an explicit token
+budget. No library-wide crawl or new paid embedding batch is implied.
 
 ## AI collaboration
+
+### Current workflow authorization (2026-12-08)
+
+The user authorized simplifying ingestion, applying the development database
+migration, and fixing citations. Apply the work-level publication design to ALL
+scriptures, not only the Book of Mormon. Keep book and chapter/section on chunks;
+preserve existing chunk IDs, hashes, parser provenance and paid vectors. Do not
+store passage text in Supabase. Merge overlapping and adjacent supporting ranges
+within the same source/book/chapter; never bridge gaps or distinct sources.
+
+Use KISS: readable code and one collection/ingestion workflow. Website collectors
+extend a shared abstract base class; subclasses handle structure-specific discovery
+and extraction. AI helps inspect sources and develop collectors, not improvise
+navigation during each chat request. Locally organize embedding artifacts by
+collection/publication. Retain original paid artifacts and source snapshots.
+PDF extraction is scripture-only; new non-scripture inputs are URLs.
+See [collection discussion](docs/website-collection-conversation.txt) and
+[basic workflow](basic_workflow.md). Historical restrictions below describe earlier
+bounded tasks and do not override this current authorization.
 
 ### Confirmed authorization (2026-12-05)
 
@@ -158,8 +181,8 @@ and Milestone 1 active; that is historical context, not a verified current statu
 
 ## Evolving database design (ERD)
 
-**Read the repository's [ERD PDF snapshot](./docs/erd/gospel-library-ai.pdf) first.**
-The user supplied this export on 2026-12-05. Its entity field names and relationships
+**Read the repository's [ERD PDF snapshot](<./docs/erd/ERD Diagram Gospel Library AI (2).pdf>) first.**
+The user supplied the revised export on 2026-12-08. Its entity field names and relationships
 are the local design reference, including for examples and sample records. Do not
 add PDF-page metadata, passage-text columns, duplicated publication fields or
 derived display labels to chunk records. See [snapshot notes](./docs/erd/README.md)
@@ -200,3 +223,15 @@ Use [docs/roadmap.md](./docs/roadmap.md) for current progress and
 [docs/decisions.md](./docs/decisions.md) for architecture decisions and unresolved
 questions. Follow [README.md](./README.md) for setup and validation commands.
 Never commit local environment files, secrets, downloaded corpora, or embeddings.
+
+## Learnings: local UI smoke checks
+
+For UI or application-workflow changes, the user authorizes running the app locally
+and doing a lightweight browser smoke check: open it from the current worktree,
+send one representative question, toggle sources, check citation links and refresh
+saved history. A build or direct database test does not replace this check; confirm
+the server is running the current worktree after shared-schema changes, and report
+any browser-access limitation explicitly. This is not permission for bulk paid
+embedding runs or extensive test spending. `npm run dev` prefers the local-file
+OpenAI key within its temporary process because an inherited key previously caused
+HTTP 401 failures; never display keys or change saved/system credentials.

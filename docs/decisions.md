@@ -1,5 +1,42 @@
 # Architecture decisions
 
+## Accepted and implemented: simple URL ingestion and scripture works (2026-12-08)
+
+This entry supersedes historical scope, chapter-publication and runtime-parser
+notes below. The user confirmed Church-site crawling permission and expanded
+scope to all Standard Works, BYU Speeches and Church Gospel Library collections
+(manuals, General Conference, Come Follow Me). This is user-attested permission.
+
+KISS choices: collectors share an abstract base; website-format subclasses own
+only discovery/extraction. One CLI composes bounded cached collection, whole-unit
+chunking, explicit budgeted embedding, and restricted atomic page imports. AI
+helps build collectors, not navigate during chat. Local embedding folders organize
+collections; no per-collection vector tables or database hierarchy were added.
+Manuals/collections are local inventories; each content page is a publication.
+
+All scripture works?not only BoM?use work/language/edition publications. Chunks
+carry book/chapter/verse locators. Collection comes from the canonical work URL.
+Active uniqueness includes book/chapter and treats NULL locators as equal.
+Existing IDs, vectors, hashes and processing metadata were preserved. Moroni 7's
+PDF text differs from website extraction; the original is retained, not replaced.
+The current BoM work has explicit mixed-acquisition edition metadata; new runs
+require an explicit edition. See [ERD notes](erd/README.md).
+
+Text stays outside Supabase in the local source catalog, bundled with the chat
+server or mounted explicitly. Runtime resolves metadata/hashes without loading
+embedding artifacts, running Python or fetching sources. Old live sample/BOM
+commands were removed; historical fixture tests and original artifacts remain.
+
+Citation overlap/adjacency merging is deterministic after claim validation and
+scoped by source/book/chapter. Inline markers are remapped to the merged citation.
+No bridging gaps or invalid chapter bounds. No new embeddings were purchased.
+
+Current boundaries: English HTML; unfamiliar tables/media fail for inspection;
+link-based inventory cannot prove unlinked content exists. No library-wide crawl,
+automatic AI code generation service, general PDF collector, or UI ingestion screen.
+Changed snapshots require review; ambiguous paid-call outcomes block auto-retry.
+
+
 ## Implemented: local grounded chat workflow (2026-12-07)
 
 Use one Next.js route as the thin application transport for retrieval and

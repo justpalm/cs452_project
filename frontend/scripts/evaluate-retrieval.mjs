@@ -9,9 +9,9 @@ import { resolvePassage } from "../src/server/retrieval/resolve-passage.ts";
 import { checkQuestion, embedQuestions, questionConfiguration, sampleSearchSql, checkHostedMatches } from "../src/server/retrieval/question-search.ts";
 import { localSamples } from "../src/server/ingestion/samples.ts";
 import { createOpenAIEmbeddingProvider } from "../src/server/ingestion/openai-embeddings.ts";
-import { prepareSampleStorage } from "./import-samples.mjs";
+import { prepareSampleStorage } from "./sample-fixture.mjs";
 import { queryVectors } from "./evaluation-query-cache.mjs";
-import { loadSampleConfiguration, querySampleDatabase, sampleSearchPreflight } from "./sample-database.mjs";
+import { loadDevelopmentConfiguration, queryDevelopmentDatabase, sampleSearchPreflight } from "./development-database.mjs";
 
 const approachId = "baseline-exact-v1";
 async function main() {
@@ -51,8 +51,8 @@ async function main() {
     if (!source?.parsed.units.some((u) => u.number === ref.unit)) throw new Error("Unknown expected source locator");
   }
   if (values.transport === "hosted") {
-    loadSampleConfiguration();
-    const [state] = await querySampleDatabase(sampleSearchPreflight);
+    loadDevelopmentConfiguration();
+    const [state] = await queryDevelopmentDatabase(sampleSearchPreflight);
     if (Number(state?.publications) !== 2 || Number(state?.chunks) !== 37 || Number(state?.active_vectors) !== 37 || state.search_ready !== true) throw new Error("Unexpected hosted sample state");
   }
   const cache = await queryVectors({ questions: cases.map((c) => c.question),
@@ -60,7 +60,7 @@ async function main() {
     embed: async (questions) => {
       // Called only after exclusive reservation, only for genuinely absent exact
       // questions. Runtime key use, never inspection/display; no automatic retry.
-      loadSampleConfiguration({ openai: true });
+      loadDevelopmentConfiguration({ openai: true });
       return embedQuestions(questions, createOpenAIEmbeddingProvider(process.env.OPENAI_API_KEY));
     } });
   // Local mode mirrors pgvector float32 storage and query inputs. It is a local
@@ -74,7 +74,7 @@ async function main() {
       const vector = embedding.map(Math.fround);
       const options = { sources, limit };
       const matches = values.transport === "hosted"
-        ? checkHostedMatches(await querySampleDatabase(sampleSearchSql(vector, options)), stored, vector, options)
+        ? checkHostedMatches(await queryDevelopmentDatabase(sampleSearchSql(vector, options)), stored, vector, options)
         : searchVectors(stored, { embedding: vector, configurationId: questionConfiguration, ...options });
       return { decision: "candidates", matches }; // No abstention/threshold invented.
     } }],

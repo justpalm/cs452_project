@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
-import { prepareSampleStorage } from "./import-samples.mjs";
+import { prepareSampleStorage } from "./sample-fixture.mjs";
 import { sampleImportSql } from "../src/server/ingestion/sample-storage.ts";
 import { sampleSearchSql, checkHostedMatches } from "../src/server/retrieval/question-search.ts";
 

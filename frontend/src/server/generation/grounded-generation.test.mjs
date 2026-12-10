@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildGenerationMessages, validateCitationIds, validateHistory } from "./grounded-generation.ts";
-import { validateScreeningClaims, buildScreenedCitations, screenCitationClaims } from "./citation-screening.ts";
+import { validateScreeningClaims, buildScreenedCitations, screenCitationClaims, mergeCitationClaims } from "./citation-screening.ts";
 
 const passage = {
   chunkId: "9c94a3e7-4b72-4a2e-8e49-000000000001",
@@ -30,6 +30,32 @@ const passage = {
   sourceUrl: "https://www.churchofjesuschrist.org/study/scriptures/bofm/moro/7",
   citation: { url: "https://example.test/moroni", kind: "verse-range" },
 };
+
+test("overlapping, adjacent and transitively connected citations merge across chunk IDs, not chapters",()=>{
+  const second={...passage,chunkId:"9c94a3e7-4b72-4a2e-8e49-000000000002"};
+  const nextChapter={...second,chunkId:"9c94a3e7-4b72-4a2e-8e49-000000000003",scriptureChapter:8};
+  const claims=[{chunkId:second.chunkId,startUnit:47,endUnit:48},
+    {chunkId:passage.chunkId,startUnit:45,endUnit:46},
+    {chunkId:passage.chunkId,startUnit:46,endUnit:47},
+    {chunkId:nextChapter.chunkId,startUnit:45,endUnit:48}];
+  const result=mergeCitationClaims(claims,[passage,second,nextChapter]);
+  assert.deepEqual(result.claims,[{chunkId:passage.chunkId,startUnit:45,endUnit:48},claims[3]]);
+  assert.equal(result.aliases.get(second.chunkId),passage.chunkId);
+  assert.match(buildScreenedCitations(result.claims,[passage,second,nextChapter])[0].url,/id=p45-p48/);
+  assert.equal(mergeCitationClaims([{chunkId:passage.chunkId,startUnit:45,endUnit:45},
+    {chunkId:second.chunkId,startUnit:47,endUnit:48}],[passage,second]).claims.length,2);
+});
+
+test("merged citations remap inline markers without changing stored chunk IDs",async()=>{
+  const second={...passage,chunkId:"9c94a3e7-4b72-4a2e-8e49-000000000002"};
+  const result=await screenCitationClaims("fake","question",`First [citation:${passage.chunkId}] [citation:${second.chunkId}].`,[passage,second],
+    async()=>Response.json({choices:[{message:{content:JSON.stringify({citations:[
+      {chunkId:passage.chunkId,units:[45,46]},{chunkId:second.chunkId,units:[47,48]},
+    ]})}}]}));
+  assert.equal(result.citations.length,1);
+  assert.equal(result.answer,`First [citation:${passage.chunkId}].`);
+  assert.equal(result.citations[0].locator,"Moroni 7:45-48");
+});
 
 test("history validation rejects malformed, oversized and privileged-looking turns", () => {
   assert.deepEqual(validateHistory([{ role: "user", content: "What is charity?" }]),
@@ -73,7 +99,7 @@ test("citation validation keeps only exact retrieved chunk IDs and removes unkno
 
 test("screening narrows a broad three-verse chunk to the smallest exact verse range", () => {
   const claims = validateScreeningClaims({
-    citations: [{ chunkId: passage.chunkId, startUnit: 47, endUnit: 47 }],
+    citations: [{ chunkId: passage.chunkId, units: [47] }],
   }, [passage]);
   const [citation] = buildScreenedCitations(claims, [passage]);
   assert.equal(citation.startUnit, 47);
@@ -82,10 +108,10 @@ test("screening narrows a broad three-verse chunk to the smallest exact verse ra
   assert.match(citation.url, /p47/);
 });
 
-test("screening rejects invented chunk IDs, out-of-context units and reversed ranges", () => {
+test("screening rejects invented chunk IDs, out-of-context units and range-shaped output", () => {
   for (const claims of [
-    { citations: [{ chunkId: "invented", startUnit: 47, endUnit: 47 }] },
-    { citations: [{ chunkId: passage.chunkId, startUnit: 44, endUnit: 47 }] },
+    { citations: [{ chunkId: "invented", units: [47] }] },
+    { citations: [{ chunkId: passage.chunkId, units: [44,47] }] },
     { citations: [{ chunkId: passage.chunkId, startUnit: 48, endUnit: 47 }] },
   ]) {
     assert.throws(() => validateScreeningClaims(claims, [passage]), RangeError);
@@ -103,9 +129,11 @@ test("screening can recover citations when generation omitted markers", async ()
       requests++;
       const request = JSON.parse(init.body);
       assert.equal(request.model, "gpt-4.1-mini");
+      assert.match(request.messages[0].content, /Check each unit independently/);
+      assert.match(request.messages[0].content, /NOT boundaries to copy/);
       assert.match(request.messages[1].content, /Charity is the pure love of Christ/);
       return Response.json({ choices: [{ message: { content: JSON.stringify({
-        citations: [{ chunkId: passage.chunkId, startUnit: 47, endUnit: 47 }],
+        citations: [{ chunkId: passage.chunkId, units: [47] }],
       }) } }] });
     });
   assert.equal(requests, 1);
@@ -123,4 +151,14 @@ test("screening still removes markers when no evidence supports the answer", asy
     async () => Response.json({ choices: [{ message: { content: JSON.stringify({ citations: [] }) } }] }));
   assert.equal(result.answer, "Unsupported claim.");
   assert.deepEqual(result.citations, []);
+});
+
+test("individual selections merge only adjacent support and never fill an unselected verse", () => {
+  const claims = validateScreeningClaims({citations:[{chunkId:passage.chunkId,units:[48,45,47,47]}]},[passage]);
+  const merged = mergeCitationClaims(claims,[passage]);
+  const citations = buildScreenedCitations(merged.claims,[passage]);
+  assert.deepEqual(citations.map(c=>c.locator),["Moroni 7:45","Moroni 7:47-48"]);
+  for (const units of [[],["47"],[47.5],[null],[49],[Number.MAX_SAFE_INTEGER]]) {
+    assert.throws(()=>validateScreeningClaims({citations:[{chunkId:passage.chunkId,units}]},[passage]),RangeError);
+  }
 });

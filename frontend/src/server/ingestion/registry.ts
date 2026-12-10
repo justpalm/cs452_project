@@ -3,6 +3,21 @@ import "server-only";
 
 // Independent immutable ID spaces. Never redefine an assigned ID.
 export const parsers = Object.freeze({
+  6: Object.freeze({
+    source: "English Standard Works HTML chapters",
+    sourceSha256: null, // Each acquired snapshot has its own local cache hash.
+    rules: "One article body-block; consecutive p1-pN verse paragraphs; omit superscripts, note references and verse-number spans; NFC and whitespace collapse; retain whole verses; canonical work/book/chapter coverage checks",
+  }),
+  5: Object.freeze({
+    source: "English BYU speech HTML",
+    sourceSha256: null,
+    rules: "One individual-speech__content; direct paragraph blocks; h2 IDs define boundaries; recognized lists attach to preceding paragraph; omit superscripts and terminal copyright; br becomes space; NFC and whitespace collapse; reject unexpected blocks",
+  }),
+  4: Object.freeze({
+    source: "English Gospel Library HTML content pages",
+    sourceSha256: null,
+    rules: "One article body-block; whole paragraphs and attached list items; h2-h4 boundaries; preserve actual paragraph IDs; omit navigation, figures, notes and superscripts; br becomes space; NFC and whitespace collapse; reject tables/media; page-local numbering",
+  }),
   3: Object.freeze({
     source: "Book of Mormon official Church study chapter pages",
     sourceSha256: "aabf2ea9f0cff2852aea50aeaf5e8cb6d13d151700613b32b68a11070769e548",

@@ -1,5 +1,35 @@
 # Development roadmap
 
+## Current progress ? 2026-12-08: ingestion simplification
+
+- **Current milestone:** Milestone 3 ingestion maintainability, with Milestone 4/5
+  compatibility fixes for the existing grounded question-to-answer workflow.
+- **Completed work:** Work-level scripture migration tested locally across every
+  Standard Work collection and applied to development: 2 publications / 2,299
+  active vectors, no missing scripture locators. Original IDs/vectors/provenance
+  preserved. Shared URL collectors, local catalog resolution, explicit-budget
+  embedding checkpoints, atomic page imports and citation-range merging added.
+  Validation: 83 tests, lint, type checking and production build passed; local
+  Postgres migration/import checks and hosted/service-client search verified.
+  Bounded manual discovery found 69 links and correctly blocked an incomplete
+  collection; John 3 preview prepared 12 chunks; retained BYU preview reused all
+  21 vectors (zero new tokens). No new embeddings purchased or generated answers
+  requested. Removed obsolete live sample/BOM embedding/import scripts. Original preparation
+  files and paid artifacts remain untouched.
+- **Architectural decisions:** AI-assisted collector onboarding; shared abstract
+  base; one repeatable CLI. Publication is a scripture work/language/edition or
+  one HTML content page. Collection hierarchy and embedding folders stay local.
+  No passage text in Supabase. Expanded source scope and permission recorded.
+- **Blockers/limits:** No library-wide indexing; current corpus remains BoM plus
+  one BYU speech. English-only HTML adapters reject unsupported content. Production
+  must receive the catalog on deployment; hosted storage for ingestion jobs is
+  not implemented. Historical evaluation transport needs adapting before a new
+  live quality study. New source embeddings require an explicit token budget.
+- **Next steps:** Student review; inspect the bounded source inventory/extraction;
+  choose a representative complete source and embedding budget; index it with the
+  shared workflow; then evaluate real question/answer/citation quality.
+
+
 ## Current milestone
 
 Milestones 4-5: the full Book of Mormon and one retained BYU speech are stored in

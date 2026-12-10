@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
-import { prepareSampleStorage } from "./import-samples.mjs";
+import { prepareSampleStorage } from "./sample-fixture.mjs";
 import { sampleImportSql } from "../src/server/ingestion/sample-storage.ts";
 
 const image = "pgvector/pgvector@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd";

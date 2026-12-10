@@ -1,33 +1,37 @@
 # ERD reference
 
-[Gospel Library AI ERD](gospel-library-ai.pdf) is the user-supplied Lucidchart PDF
-export, saved unchanged from `Downloads/ERD Diagram Gospel Library AI.pdf` on
-2026-12-05. The original file is preserved. SHA-256:
-`46f6025fed1904466fa417762ead9ec80d44f8d66c54168b81ce82efc4c51335`.
-Its single page was text-extracted and visually inspected.
+[Current user-supplied export](<ERD Diagram Gospel Library AI (2).pdf>), supplied
+2026-12-08, supersedes the 2026-12-05 snapshot. SHA-256:
+`a3879171884e769ba9f31ab41f69b30e57580c2e406f153a6bcdd4c557443eab`.
 
-Use this repository copy for entity fields and relationships, including local
-examples. It contains USERS, CONVERSATIONS, MESSAGES, PUBLICATIONS, CONTENT_CHUNKS
-and CITATIONS. One publication is one scripture chapter/section or BYU speech;
-chunks link through `publication_id`. The current sample uses precisely the 13
-PUBLICATIONS fields and 13 CONTENT_CHUNKS fields shown, not additional columns.
-`embedding` is not marked NOT NULL in the export; it remains null in the
-unembedded local sample. No application tables or migrations were created.
+PUBLICATIONS describes a whole scripture work per language/edition, or one speech
+or Church content page. CONTENT_CHUNKS stores `book` and `chapter` for scripture,
+and inclusive `start_unit` / `end_unit` verse or paragraph ranges. Chapter/section
+is no longer a publication field. No passage text or derived labels are stored.
 
-Later explicit decisions in [decisions.md](../decisions.md) supersede older
-planning notes in the export: scripture chunks are three whole verses, BYU
-grouping targets at least 800 cleaned characters rather than two paragraphs,
-the chosen embedding model is OpenAI `text-embedding-3-small` at 1536 dimensions,
-and permission/course AI-use authorization was confirmed by the user. The export
-already shows integer processing configuration references. The new
-[registry](../../frontend/src/server/ingestion/registry.ts) defines the sample's
-independent parser/chunker/embedding IDs as 1 for Moroni and 2 for Uchtdorf;
-no schema migration is implied. The shared ingestion record builder uses these
-same exported field names for both sources without adding columns.
+The revised entity fields are authoritative. Older explanatory notes in the PDF
+still describe chapter publications and narrower source scope; those notes are
+superseded by the user's 2026-12-08 instructions and [decisions](../decisions.md).
 
-The local PDF fetch location belongs in `PUBLICATIONS.fetch_url`, not chunk page
-coordinates. Canonical display references and verse-specific citation links are
-derived from publication metadata and chunk boundaries rather than stored again.
+Implementation reconciliations:
 
-For a later ERD revision, replace the snapshot only with the user's revised
-export, update its provenance here, and reconcile implementation discrepancies.
+- Publication types: `scripture`, `byu_speech`, `church_publication`. A Church
+  manual/collection remains a local inventory; each content page is a publication.
+  This keeps paragraph locators unambiguous without another entity or URL column.
+- Active chunk uniqueness includes publication, book, chapter, chunking version
+  and range, with NULLS NOT DISTINCT for non-scripture locators.
+- Scripture collection is derived from the canonical work URL; `book` and
+  `chapter` are chunk fields. All five Standard Works collections are recognized.
+- Embeddings remain 1536-dimensional OpenAI text-embedding-3-small vectors.
+- Existing BoM source text is mixed acquisition: Moroni 7 retains the 2013 PDF
+  extraction, while other chapters use retained Church website text. Their text
+  differs. The consolidated publication says `Retained English source snapshots`;
+  original acquisition metadata remains in the local catalog. No edition
+  equivalence or text replacement is asserted. New scripture runs require an
+  explicit edition and keep editions separate.
+- Existing chunk IDs and vectors remain unchanged. Superseded chunks retire,
+  not delete. Conversation/citation persistence is not implemented by this work.
+
+Original preparation files, paid artifacts and immutable processing registry IDs
+remain intact. Historical migrations remain unchanged; the new migration is
+[publication works](../../database/migrations/20261209010000_publication_works.sql).
