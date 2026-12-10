@@ -56,7 +56,7 @@ Summary of the December 7 work session, recorded after midnight on December 8 fr
 
 ## 2026-12-10
 
-**Hours worked:** [Add hours]
+**Hours worked:** [4.25]
 
 Summary of previously unlogged December 9-10 work, based on the separate Codex and Gemini attribution records and repository history. Validation results below are recorded results, not checks rerun for this log update.
 
