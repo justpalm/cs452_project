@@ -86,51 +86,81 @@ export function ThemeSwitcher({ className = "" }: { className?: string }) {
   return (
     <div ref={containerRef} className={`relative inline-block size-9 shrink-0 ${className}`}>
       <div
-        className={`absolute top-0 right-0 z-20 flex h-9 items-center rounded-full border border-study-border bg-study-surface shadow-xs ${
-          open ? "gap-1.5 py-[3px] pr-[3px] pl-2.5" : "p-[3px]"
+        className={`absolute top-0 right-0 z-20 flex h-9 items-center rounded-full border border-study-border bg-study-surface p-[3px] transition-shadow duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+          open ? "shadow-sm" : "shadow-xs"
         }`}
       >
-        {open && (
-          <div id={groupId} role="radiogroup" aria-label="Color theme" className="flex items-center gap-1.5 pr-1">
-            {THEMES.map((option) => {
-              const isSelected = activeTheme === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={isSelected}
-                  aria-label={`Use ${option.label} theme`}
-                  title={option.label}
-                  onClick={() => selectTheme(option.id)}
-                  style={{ backgroundColor: option.swatch }}
-                  className={`flex size-5 items-center justify-center rounded-full transition-transform hover:scale-110 ${
-                    isSelected
-                      ? "ring-2 ring-study-ink/70 ring-offset-2 ring-offset-study-surface"
-                      : "opacity-85 hover:opacity-100"
-                  }`}
-                >
-                  {isSelected && <Check className="size-3 text-white" strokeWidth={3} aria-hidden="true" />}
-                </button>
-              );
-            })}
+        <div
+          id={groupId}
+          role="radiogroup"
+          aria-label="Color theme"
+          aria-hidden={!open}
+          className={`overflow-hidden transition-[width,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            open ? "w-[164px] opacity-100" : "pointer-events-none w-0 opacity-0"
+          }`}
+        >
+          <div className="flex w-[164px] items-center gap-1.5 py-1 pr-2 pl-1.5">
+              {THEMES.map((option, index) => {
+                const isSelected = activeTheme === option.id;
+                const delayMs = open ? (THEMES.length - 1 - index) * 28 : index * 16;
+                return (
+                  <span
+                    key={option.id}
+                    style={{ transitionDelay: `${delayMs}ms` }}
+                    className={`inline-flex shrink-0 transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+                      open ? "translate-x-0 scale-100 opacity-100" : "translate-x-3 scale-50 opacity-0"
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      tabIndex={open ? 0 : -1}
+                      aria-checked={isSelected}
+                      aria-label={`Use ${option.label} theme`}
+                      title={option.label}
+                      onClick={() => selectTheme(option.id)}
+                      style={{ backgroundColor: option.swatch }}
+                      className={`flex size-5 items-center justify-center rounded-full transition-[transform,opacity] duration-150 hover:scale-110 motion-reduce:transition-none ${
+                        isSelected
+                          ? "opacity-100 ring-2 ring-study-ink/70 ring-offset-2 ring-offset-study-surface"
+                          : "opacity-85 hover:opacity-100"
+                      }`}
+                    >
+                      {isSelected && (
+                        <Check
+                          className={`size-3 text-white transition-transform duration-200 motion-reduce:transition-none ${
+                            open ? "scale-100" : "scale-0"
+                          }`}
+                          strokeWidth={3}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </button>
+                  </span>
+                );
+              })}
           </div>
-        )}
+        </div>
         <button
           ref={toggleRef}
           type="button"
           aria-expanded={open}
-          aria-controls={open ? groupId : undefined}
+          aria-controls={groupId}
           aria-label={open ? "Collapse color themes" : "Choose color theme"}
           title={open ? "Hide themes" : "Color theme"}
           onClick={() => setOpen((current) => !current)}
-          className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors ${
+          className={`flex size-7 shrink-0 items-center justify-center rounded-full transition-colors duration-200 ${
             open
               ? "bg-study-surface-tint text-study-accent"
               : "text-study-ink-muted hover:bg-study-surface-hover hover:text-study-ink"
           }`}
         >
-          <Palette className="size-4" aria-hidden="true" />
+          <Palette
+            className={`size-4 transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] motion-reduce:transition-none ${
+              open ? "-rotate-12 scale-95" : "rotate-0 scale-100"
+            }`}
+            aria-hidden="true"
+          />
         </button>
       </div>
     </div>

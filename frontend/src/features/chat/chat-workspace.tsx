@@ -492,8 +492,12 @@ export function ChatWorkspace({
         Skip to conversation
       </a>
       <div className="flex items-center justify-between border-b border-study-sidebar-border bg-study-sidebar p-4 md:hidden">
-        <span className="flex items-center gap-2 font-semibold">
-          <BookOpen aria-hidden="true" className="size-5" /> Gospel Library AI
+        <span className="flex items-center gap-2 font-serif text-base font-semibold tracking-tight text-study-ink">
+          <BookOpen aria-hidden="true" className="size-4 text-study-accent" />
+          Gospel Library
+          <span className="rounded-md border border-study-surface-tint-border bg-study-surface-tint px-1.5 py-0.5 font-sans text-[10px] font-semibold tracking-wider text-study-accent uppercase">
+            AI
+          </span>
         </span>
         <Button
           variant="ghost"
@@ -510,13 +514,13 @@ export function ChatWorkspace({
         aria-label="Study sidebar"
         className={`${historyOpen ? "flex" : "hidden"} flex-col border-r border-study-sidebar-border bg-study-sidebar p-5 md:sticky md:top-0 md:flex md:h-svh`}
       >
-        <div className="mb-9 hidden items-center gap-3 md:flex">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-study-primary text-white">
-            <BookOpen className="size-5" aria-hidden="true" />
-          </span>
-          <span className="text-sm font-semibold leading-5">
-            Gospel Library{" "}
-            <span className="block font-normal text-study-ink-muted">AI study workspace</span>
+        <div className="mb-6 hidden items-center gap-2.5 px-1 pt-1 md:flex">
+          <BookOpen className="size-5 shrink-0 text-study-accent" aria-hidden="true" />
+          <span className="flex items-center gap-2 font-serif text-[17px] leading-none font-semibold tracking-tight text-study-ink">
+            Gospel Library
+            <span className="rounded-md border border-study-surface-tint-border bg-study-surface-tint px-1.5 py-0.5 font-sans text-[10px] font-semibold tracking-wider text-study-accent uppercase">
+              AI
+            </span>
           </span>
         </div>
         <Button
@@ -719,10 +723,6 @@ export function ChatWorkspace({
           <ThemeSwitcher />
         </header>
         <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-4xl flex-col px-5 sm:px-9">
-          <p className="mt-5 rounded-lg border border-dashed border-study-border-dashed px-4 py-3 text-xs leading-5 text-study-ink-muted">
-            Current corpus: the full Book of Mormon and Dieter F. Uchtdorf&apos;s 2025 BYU speech.
-            The rest of the Standard Works and the BYU Speeches collection are not included.
-          </p>
           {isFetchingActive ? (
             <section className="flex flex-1 items-center justify-center py-12" aria-live="polite">
               <p className="text-sm text-study-ink-muted">Loading conversation...</p>

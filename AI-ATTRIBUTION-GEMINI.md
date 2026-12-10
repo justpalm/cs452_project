@@ -78,7 +78,7 @@ until the work has been reviewed personally.
 ## 2026-12-10: Color theme system (Forest default + 5 selectable themes)
 
 - Tool: Gemini (Antigravity).
-- Task: Set up `color_theme` worktree (`npm ci` in `frontend/`), replace hardcoded green UI colors with semantic CSS theme tokens in `globals.css` keeping the existing green palette (`Forest`) as default, add 5 selectable themes (`Sapphire`, `Ocean`, `Midnight`, `Parchment`, `Garnet`), add a collapsible `ThemeSwitcher` (collapsed to the palette icon by default, expanding the 6 swatches on click and collapsing on re-click, outside click, or `Escape`) with `localStorage` persistence and pre-paint init script across `/`, `/login`, and `/status`, and update focus outlines and shadcn surface/primary tokens while preserving auth and history behavior.
+- Task: Set up `color_theme` worktree (`npm ci` in `frontend/`), replace hardcoded green UI colors with semantic CSS theme tokens in `globals.css` keeping the existing green palette (`Forest`) as default, add 5 selectable themes (`Sapphire`, `Ocean`, `Midnight`, `Parchment`, `Garnet`), add a collapsible, stationary-anchor `ThemeSwitcher` with staggered spring expand/collapse animation and `localStorage` persistence + pre-paint init script across `/`, `/login`, and `/status`, refine the top-left sidebar wordmark and remove the top "Current corpus" notice banner in `ChatWorkspace`, and update focus outlines and shadcn surface/primary tokens while preserving auth and history behavior.
 - Files changed:
   - [frontend/package.json](frontend/package.json)
   - [frontend/src/lib/theme.ts](frontend/src/lib/theme.ts)
