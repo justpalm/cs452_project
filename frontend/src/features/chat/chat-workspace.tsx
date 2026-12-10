@@ -8,6 +8,7 @@ import {
   BookOpen,
   Check,
   ExternalLink,
+  HelpCircle,
   LogOut,
   Menu,
   MessageSquare,
@@ -33,8 +34,13 @@ import {
   messagesToExchanges,
 } from "./exchanges";
 import { readChatResponse } from "./read-chat-response";
-import { allSourceFilters, sourceOptions } from "@/lib/source-filters";
+import { sourceOptions } from "@/lib/source-filters";
 import { removeInlineCitations } from "@/lib/answer-text";
+import { TutorialModal } from "@/features/tutorial/tutorial-modal";
+import {
+  readLocalTutorialCompleted,
+  writeLocalTutorialCompleted,
+} from "@/features/tutorial/tutorial-storage";
 import type {
   ChatExchange,
   ConversationDetail,
@@ -43,7 +49,9 @@ import type {
 } from "./types";
 
 type ChatWorkspaceProps = {
+  userId: string;
   displayName: string;
+  initialTutorialCompleted: boolean;
   initialConversations: ConversationSummary[];
   initialActiveConversation: ConversationDetail | null;
   initialError?: string;
@@ -72,7 +80,9 @@ function syncConversationUrl(id: string | null) {
 }
 
 export function ChatWorkspace({
+  userId,
   displayName,
+  initialTutorialCompleted,
   initialConversations,
   initialActiveConversation,
   initialError = "",
@@ -102,15 +112,19 @@ export function ChatWorkspace({
   const [sidebarError, setSidebarError] = useState("");
 
   const [draft, setDraft] = useState("");
-  const [selected, setSelected] = useState<SourceType[]>(allSourceFilters);
+  const [selected, setSelected] = useState<SourceType[]>(["bofm"]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(!initialTutorialCompleted);
+  const [tutorialRunId, setTutorialRunId] = useState(0);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [error, setError] = useState(initialError);
   const [retryQuestion, setRetryQuestion] = useState("");
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
+  const helpMenuRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const selectedIdRef = useRef<string | null>(activeId);
@@ -156,6 +170,56 @@ export function ChatWorkspace({
       renameInputRef.current?.select();
     }
   }, [editingId]);
+
+  useEffect(() => {
+    if (initialTutorialCompleted) return;
+    if (!readLocalTutorialCompleted(userId)) return;
+    const timer = window.setTimeout(() => setTutorialOpen(false), 0);
+    return () => window.clearTimeout(timer);
+  }, [initialTutorialCompleted, userId]);
+
+  useEffect(() => {
+    if (!helpOpen) return;
+    function handlePointerDown(event: MouseEvent) {
+      if (
+        helpMenuRef.current &&
+        event.target instanceof Node &&
+        !helpMenuRef.current.contains(event.target)
+      ) {
+        setHelpOpen(false);
+      }
+    }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setHelpOpen(false);
+      }
+    }
+    window.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [helpOpen]);
+
+  function dismissTutorial() {
+    setTutorialOpen(false);
+    writeLocalTutorialCompleted(userId);
+    const supabase = createSupabaseBrowserClient();
+    void supabase.auth
+      .updateUser({
+        data: { tutorial_completed_at: new Date().toISOString() },
+      })
+      .catch(() => {
+        // Local per-user completion remains saved even if metadata update fails.
+      });
+  }
+
+  function replayTutorial() {
+    setHelpOpen(false);
+    setTutorialRunId((count) => count + 1);
+    setTutorialOpen(true);
+  }
 
   async function openConversation(id: string) {
     if (loading) {
@@ -715,11 +779,45 @@ export function ChatWorkspace({
         </div>
       </aside>
       <main id="study-main" className="relative min-w-0" tabIndex={-1}>
-        <div className="absolute top-3.5 right-5 z-20 sm:right-9">
+        <div className="absolute top-3.5 right-5 z-20 flex items-center gap-2 sm:right-9">
+          <div ref={helpMenuRef} className="relative">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              aria-haspopup="menu"
+              aria-expanded={helpOpen}
+              onClick={() => setHelpOpen((prev) => !prev)}
+              className="gap-1.5 border-study-border bg-study-surface text-xs text-study-ink hover:bg-study-surface-hover"
+            >
+              <HelpCircle className="size-3.5" aria-hidden="true" />
+              Help
+            </Button>
+            {helpOpen && (
+              <div
+                role="menu"
+                aria-label="Help menu"
+                className="absolute right-0 z-30 mt-2 w-60 rounded-xl border border-study-border bg-study-surface p-1.5 shadow-lg"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={replayTutorial}
+                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium text-study-ink transition-colors hover:bg-study-surface-tint"
+                >
+                  <RotateCcw className="size-3.5 text-study-accent" aria-hidden="true" />
+                  Replay tutorial
+                </button>
+                <p className="mt-1 border-t border-study-border px-3 pt-2 pb-1.5 text-[11px] leading-4 text-study-ink-muted">
+                  Tip: Start with 1–2 sources, then expand as new questions arise.
+                </p>
+              </div>
+            )}
+          </div>
           <ThemeSwitcher />
         </div>
         <header
-          className={`sticky top-0 z-10 flex min-h-16 items-center bg-study-bg/90 pr-16 pl-5 py-3 backdrop-blur-sm transition-colors sm:pr-20 sm:pl-9 ${
+          className={`sticky top-0 z-10 flex min-h-16 items-center bg-study-bg/90 pr-36 pl-5 py-3 backdrop-blur-sm transition-colors sm:pr-44 sm:pl-9 ${
             headerTitle ? "border-b border-study-border/70" : ""
           }`}
         >
@@ -968,6 +1066,14 @@ export function ChatWorkspace({
           </div>
         </div>
       </main>
+      {tutorialOpen && (
+        <TutorialModal
+          key={tutorialRunId}
+          open={tutorialOpen}
+          onComplete={dismissTutorial}
+          onSkip={dismissTutorial}
+        />
+      )}
     </div>
   );
 }

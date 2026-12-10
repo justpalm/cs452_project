@@ -33,6 +33,7 @@ export default async function Home({ searchParams }: HomeProps) {
       ? user.user_metadata.display_name.trim()
       : "";
   const displayName = profile?.display_name || metadataName || user.email || "Account";
+  const initialTutorialCompleted = Boolean(user.user_metadata?.tutorial_completed_at);
 
   const params = await searchParams;
   const requestedId = typeof params.c === "string" ? params.c : undefined;
@@ -56,7 +57,9 @@ export default async function Home({ searchParams }: HomeProps) {
 
   return (
     <ChatWorkspace
+      userId={user.id}
       displayName={displayName}
+      initialTutorialCompleted={initialTutorialCompleted}
       initialConversations={initialConversations}
       initialActiveConversation={initialActiveConversation}
       initialError={initialError}
