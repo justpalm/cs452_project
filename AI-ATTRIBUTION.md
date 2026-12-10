@@ -1265,3 +1265,15 @@ until the work has been reviewed personally.
   tests pass (same existing absolute PDF-path mismatch). Lint passes with four
   pre-existing warnings; final changed-file lint and diff checks pass.
 - Review: TODO
+
+## 2026-12-10: Daily log with separate Codex and Antigravity sections
+
+- Tool: OpenAI Codex using the daily-project-logger skill.
+- Task: Summarize previously unlogged December 9-10 work from both attribution
+  logs and repository history, keeping tool contributions separate and hours unset.
+- Files changed: [log.md](log.md), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+  No deletions; Gemini attribution and earlier daily entries preserved.
+- Validation: Re-read the additions and checked the documentation diff and
+  whitespace. Recorded prior validation results without rerunning application
+  tests. No sources, provider calls, credentials, or database changes.
+- Review: TODO
