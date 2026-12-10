@@ -166,12 +166,19 @@ transactions and the database totals and full-corpus search were verified. No
 embeddings were regenerated, and passage text remains outside the database.
 
 The chat API performs vector search server-side through the restricted
-`search_sample_chunks` function, which searches all active compatible chunks in
+`search_chunks` function, which searches all active compatible chunks in
 the database and filters by selected source type. The browser does not download
 the corpus or receive database credentials. The server resolves returned IDs
 against the locally retained, hash-pinned Book of Mormon text and speech snapshot,
 then verifies chunk hashes and builds citations. The available corpus is the
 Book of Mormon and one BYU speech—not the other Standard Works or all BYU Speeches.
+
+The deployed database now uses collection-level scripture publications with
+`book`/`chapter` on chunks. A server-only adapter validates this shape and projects
+registered sources into the existing chapter-level passage resolver, retaining real
+database IDs and all text-hash checks. Historical sample migrations/CLI commands
+still describe `search_sample_chunks`; they do not reconstruct this newer deployed
+schema. See the [retrieval diagnosis](docs/roadmap.md#retrieval-contract-diagnosis---2026-12-08).
 
 Set `SUPABASE_SERVICE_ROLE_KEY` in the ignored `frontend/.env.local` for the
 server-only search transport. This key is required; do not share it or expose it

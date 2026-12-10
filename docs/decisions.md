@@ -605,3 +605,18 @@ credential or changing saved/system settings. Both sources completed: 37 real
 separate run metadata now exist at ignored data/embeddings/sample-openai.json;
 null-vector preparation artifacts remain unchanged. Validate the saved result
 offline rather than rerunning paid requests. Persistence/retrieval remain deferred.
+## Retrieval contract compatibility - 2026-12-08
+
+Read-only inspection of the configured development database found `search_chunks`
+with the original five search parameters, collection-level scripture publications,
+and `book`/`chapter` chunk locators. The application previously used the obsolete
+`search_sample_chunks` name and chapter-publication result schema. Adapt only the
+application read boundary: strictly validate current row fields, bind locators to
+registered pinned sources, and project chapter metadata into the existing resolver
+without changing real publication/chunk IDs or stored rows. Keep original sample
+schema validation available for its offline fixtures; do not relax content hashes,
+source scope, record validation or cutoff rules. The current adapter supports only
+the existing Book of Mormon snapshots and registered BYU speech, not new collections.
+Database migration history/old CLI reconciliation remains outstanding; this fix
+does not claim the original migrations recreate the deployed schema. Live fetching
+instead of local pinned text remains a separate, unimplemented design change.

@@ -1,5 +1,40 @@
 # Development roadmap
 
+## Retrieval contract diagnosis - 2026-12-08
+
+- **Current milestone:** Milestones 4-5; repair the app/database read contract.
+- **Completed work:** Read-only inspection found deployed `search_chunks` instead
+  of `search_sample_chunks`, and collection-level scripture publications with
+  `book`/`chapter` on chunks. Corrected the app RPC name and added a strict
+  registered-source adapter into the existing passage resolver. Real database IDs,
+  source filters, version/range validation and pinned-text hash checks are retained.
+  Included both pinned Moroni 7 editions in the resolver registry. No database
+  writes, new source ingestion, passage embeddings or answer-generation calls.
+- **Verified diagnostic:** Exact question `Where does Nehpi break his bow?`, both
+  source types, empty history: 20 live vector candidates. 1 Nephi 16:16-18 ranks
+  first by cosine similarity (0.480054); the unchanged lexical reranker selects
+  Alma 44:7-9, 1 Nephi 16:19-21 and 1 Nephi 16:16-18. Neighbor context includes
+  verse 18, and `insufficient` is false. One new question embedding was cached
+  separately under ignored local storage and reused for subsequent diagnostics.
+  This verifies retrieval, not an end-to-end generated answer or the original
+  refusal's historical cause. The original preview server was not restarted.
+- **Validation:** Four adapter regression tests pass. Full suite: 78/79 pass;
+  the offline sample-adapter test cannot open ignored preparation fixtures absent
+  from the isolated worktree. Typecheck and production build pass; lint has zero
+  errors and four existing script warnings. No tests were weakened or skipped.
+- **Architectural decisions:** Use a read-side compatibility projection, not a
+  database rewrite or a broader corpus/keyword index. Consulted the user's revised
+  ERD export in the original checkout; its fields match the deployed shape, though
+  older diagram notes and committed sample migrations still describe chapter rows.
+- **Blockers:** Original sample CLI/migrations still target the older function and
+  schema; reconcile those in a separately bounded migration task. Existing pinned
+  Book of Mormon text visibly omits some inline-linked words (for example, the
+  word following "fine" in 1 Nephi 16:18); hash agreement does not prove extraction
+  completeness. No source snapshots or passage vectors were changed to mask this.
+- **Next steps:** Integrate/restart the corrected app, verify a generated answer,
+  evaluate ranking separately, and review extraction completeness before any
+  separately authorized source repair/re-indexing. Student review remains TODO.
+
 ## Current milestone
 
 Milestones 4-5: the full Book of Mormon and one retained BYU speech are stored in

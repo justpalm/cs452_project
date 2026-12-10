@@ -2,12 +2,13 @@
 import "server-only";
 import { createHash } from "node:crypto";
 import { execFile } from "node:child_process";
-import { promisify } from "node:util";
+import { isDeepStrictEqual, promisify } from "node:util";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { createServiceDatabaseClient } from "../db/service-client.ts";
 import { createOpenAIEmbeddingProvider } from "../ingestion/openai-embeddings.ts";
-import { embedQuestions, checkQuestion, validateHostedMatches, questionConfiguration } from "./question-search.ts";
+import { embedQuestions, checkQuestion, questionConfiguration } from "./question-search.ts";
+import { adaptHostedMatches } from "./hosted-match-adapter.ts";
 import { resolvePassage } from "./resolve-passage.ts";
 import type { Publication } from "./vector-search.ts";
 import { scriptureChunkingStrategy } from "../ingestion/scripture-chunks.ts";
@@ -159,7 +160,6 @@ async function parsedSources() {
             chapterVerses.some((verse: { number: number }, index: number) => verse.number !== index + 1)) {
           throw new Error(`Invalid Book of Mormon source units for ${key}`);
         }
-        if (key === "moro/7") continue;
         const publicationId = stableId(`bofm:${book}:${chapter}`);
         const metadata = {
           title: `${first.book_name} ${chapter}`, publication_type: "scripture" as const,
@@ -179,7 +179,8 @@ async function parsedSources() {
           chunker: scriptureChunkingStrategy,
         });
       }
-      if (sources.size !== 240) throw new Error("Expected the complete Book of Mormon and retained BYU speech");
+      // Include both pinned Moroni 7 editions: the original PDF and web chapter.
+      if (sources.size !== 241) throw new Error("Expected the complete Book of Mormon and retained samples");
       return sources;
     })();
   }
@@ -225,7 +226,7 @@ export async function retrieveApplicationPassages(question: string, sources: rea
   const embedding = await embedApplicationQuestion(retrievalQuestion);
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) throw new Error("Configure Supabase service access for full-corpus retrieval");
   const client = createServiceDatabaseClient();
-  const { data, error } = await client.rpc("search_sample_chunks", {
+  const { data, error } = await client.rpc("search_chunks", {
     query_embedding: JSON.stringify(embedding.map(Math.fround)),
     query_configuration: questionConfiguration,
     source_types: [...sources],
@@ -233,10 +234,13 @@ export async function retrieveApplicationPassages(question: string, sources: rea
     minimum_similarity: -1,
   });
   if (error) throw new Error("Full-corpus vector search failed");
-  const matches = validateHostedMatches(data, { sources, limit: 20, minSimilarity: -1 });
   const sourcesByPublication = await parsedSources();
+  const registeredSources = [...sourcesByPublication.values()];
+  const matches = adaptHostedMatches(data, { sources, limit: 20, minSimilarity: -1 },
+    registeredSources.map((source) => source.parsed.publication));
   const passages = matches.map((match) => {
-    const source = sourcesByPublication.get(match.publication.id);
+    const source = registeredSources.find((candidate) =>
+      isDeepStrictEqual(candidate.parsed.publication, sourceMetadata(match.publication)));
     if (!source) throw new RangeError("Passage publication is not registered");
     return expandedPassage(resolvePassage(match, source) as ResolvedPassage, { parsed: source.parsed });
   });
