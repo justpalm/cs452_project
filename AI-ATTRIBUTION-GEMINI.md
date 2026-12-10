@@ -1,0 +1,76 @@
+# AI attribution log (Gemini)
+
+This log records Gemini-assisted work separately from [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md),
+which Gemini never edits. Review fields belong to the student and remain `TODO`
+until the work has been reviewed personally.
+
+## 2026-12-09: Worktree setup and Step 1 — Database migration & RLS
+
+- Tool: Gemini (Antigravity).
+- Task: Set up the `login_setup` worktree (`frontend/.env.local` copied without reading/displaying secrets; `npm ci` installed in `frontend/`), document Gemini's separate attribution log in `README.md`, and implement Step 1 (ERD tables `users`, `conversations`, `messages`, `citations`, `auth.users` sync trigger, cascade/restrict foreign keys, indexes, grants, and owner-only RLS).
+- Files changed:
+  - [README.md](README.md)
+  - [AI-ATTRIBUTION-GEMINI.md](AI-ATTRIBUTION-GEMINI.md)
+  - [database/migrations/20261210010000_auth_and_history.sql](database/migrations/20261210010000_auth_and_history.sql)
+  - [database/tests/auth_and_history.sql](database/tests/auth_and_history.sql)
+  - [frontend/scripts/check-auth-history-db.mjs](frontend/scripts/check-auth-history-db.mjs)
+  - [frontend/scripts/apply-auth-history-migration.mjs](frontend/scripts/apply-auth-history-migration.mjs)
+- Validation:
+  - `npm ci` in `frontend/` exited 0 (573 packages installed).
+  - `node scripts/check-auth-history-db.mjs` passed against a disposable `pgvector/pgvector` Docker container, verifying `auth.users` sync trigger, check/unique constraints, `ON DELETE CASCADE` (`conversations` -> `messages` -> `citations`), `ON DELETE RESTRICT` (`citations.chunk_id` -> `content_chunks`), `anon` denial, and cross-user owner-only RLS isolation.
+  - `node scripts/apply-auth-history-migration.mjs --run` returned `auth_and_history_applied` on Supabase project `ccvxbezixnmbphxnvhur`; read-only queries confirmed all 6 migrations recorded and RLS enabled on `users`, `conversations`, `messages`, `citations` (plus existing `publications`, `content_chunks`).
+- Review: TODO
+
+## 2026-12-09: Step 2 — Supabase Auth SSR, /login, /auth/confirm, and route protection
+
+- Tool: Gemini (Antigravity).
+- Task: Install `@supabase/ssr`, add browser/server/proxy Supabase clients, implement email/password sign-in and sign-up with `display_name` (`Username`), implement `/auth/confirm` email verification handler, redirect unauthenticated `/` to `/login` while keeping `/status` and `/api/health*` public, return HTTP 401 on unauthenticated `/api/chat` requests, and add sign-out and current user display in the sidebar.
+- Files changed:
+  - [frontend/package.json](frontend/package.json)
+  - [frontend/package-lock.json](frontend/package-lock.json)
+  - [frontend/src/lib/supabase/client.ts](frontend/src/lib/supabase/client.ts)
+  - [frontend/src/lib/auth-paths.ts](frontend/src/lib/auth-paths.ts)
+  - [frontend/src/lib/auth-paths.test.mjs](frontend/src/lib/auth-paths.test.mjs)
+  - [frontend/src/server/supabase/server.ts](frontend/src/server/supabase/server.ts)
+  - [frontend/src/server/supabase/proxy.ts](frontend/src/server/supabase/proxy.ts)
+  - [frontend/src/proxy.ts](frontend/src/proxy.ts)
+  - [frontend/src/app/auth/confirm/route.ts](frontend/src/app/auth/confirm/route.ts)
+  - [frontend/src/features/auth/login-form.tsx](frontend/src/features/auth/login-form.tsx)
+  - [frontend/src/app/login/page.tsx](frontend/src/app/login/page.tsx)
+  - [frontend/src/app/page.tsx](frontend/src/app/page.tsx)
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx)
+  - [frontend/src/app/api/chat/route.ts](frontend/src/app/api/chat/route.ts)
+- Validation:
+  - `npm run lint` passed (0 errors, 4 pre-existing script warnings).
+  - `npm run typecheck` passed.
+  - `npm test`: 87/88 passed (including all 3 tests in `src/lib/auth-paths.test.mjs`); 1 pre-existing failure in `src/server/ingestion/embeddings.test.mjs` due to gitignored `data/` not being present in this worktree.
+  - `npm run build` passed (`next build` compiled and recognized `Proxy (Middleware)`, `/login`, `/auth/confirm`, `/`, `/status`, `/api/chat`, `/api/health`, `/api/health/database`).
+- Review: TODO
+
+
+## 2026-12-10: Step 3 — Database-backed conversation history, citations, rename & delete
+
+- Tool: Gemini (Antigravity).
+- Task: Remove `localStorage` from `ChatWorkspace` without importing old browser history; add `server-only` history CRUD and service-role citation resolution (`content_chunks` + `publications` + existing citation strategies); add `/api/conversations` (`GET`, `POST`) and `/api/conversations/[id]` (`GET`, `PATCH`, `DELETE`); update `POST /api/chat` to validate `conversationId`, load server-side history, atomically persist completed user/assistant turns and deduplicated `citations` (including `insufficient` replies with 0 citations), and return `conversationId` in JSON and `<meta>`; update `page.tsx` and `ChatWorkspace` with `?c=` URL state sync, inline Rename & Delete with confirmation, and `"Saved to your account"` footer copy.
+- Files changed:
+  - [frontend/package.json](frontend/package.json)
+  - [frontend/src/features/chat/types.ts](frontend/src/features/chat/types.ts)
+  - [frontend/src/features/chat/exchanges.ts](frontend/src/features/chat/exchanges.ts)
+  - [frontend/src/features/chat/read-chat-response.ts](frontend/src/features/chat/read-chat-response.ts)
+  - [frontend/src/features/chat/read-chat-response.test.mjs](frontend/src/features/chat/read-chat-response.test.mjs)
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx)
+  - [frontend/src/server/history/validation.ts](frontend/src/server/history/validation.ts)
+  - [frontend/src/server/history/citation-resolver.ts](frontend/src/server/history/citation-resolver.ts)
+  - [frontend/src/server/history/conversations.ts](frontend/src/server/history/conversations.ts)
+  - [frontend/src/server/history/history.test.mjs](frontend/src/server/history/history.test.mjs)
+  - [frontend/src/app/api/conversations/route.ts](frontend/src/app/api/conversations/route.ts)
+  - [frontend/src/app/api/conversations/[id]/route.ts](frontend/src/app/api/conversations/[id]/route.ts)
+  - [frontend/src/app/api/chat/route.ts](frontend/src/app/api/chat/route.ts)
+  - [frontend/src/app/page.tsx](frontend/src/app/page.tsx)
+  - [AI-ATTRIBUTION-GEMINI.md](AI-ATTRIBUTION-GEMINI.md)
+- Validation:
+  - `npm run lint` passed (0 errors, 4 pre-existing script warnings).
+  - `npm run typecheck` passed.
+  - `npm run build` passed (`next build` generated `/`, `/api/chat`, `/api/conversations`, `/api/conversations/[id]`, `/login`, `/auth/confirm`, `/status`, `/api/health`, `/api/health/database`).
+  - `npm test`: 93/94 passed (including all 5 new tests in `src/server/history/history.test.mjs` and all 3 tests in `src/features/chat/read-chat-response.test.mjs`); 1 pre-existing failure in `src/server/ingestion/embeddings.test.mjs` due to missing gitignored `data/samples/` in this worktree.
+- Review: TODO

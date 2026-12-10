@@ -1,26 +1,53 @@
-// AI-assisted: see AI-ATTRIBUTION.md
+// AI-assisted: see AI-ATTRIBUTION-GEMINI.md
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, ArrowUp, BookOpen, ExternalLink, Menu, MessageSquare, Plus, RotateCcw, Scale, Sprout, Square } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUp,
+  BookOpen,
+  Check,
+  ExternalLink,
+  LogOut,
+  Menu,
+  MessageSquare,
+  Pencil,
+  Plus,
+  RotateCcw,
+  Scale,
+  Sprout,
+  Square,
+  Trash2,
+  X,
+} from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { deriveTitlePreview, MAX_CONVERSATION_TITLE_LENGTH, messagesToExchanges } from "./exchanges";
 import { readChatResponse, type ChatCitation } from "./read-chat-response";
+import type {
+  ChatExchange,
+  ConversationDetail,
+  ConversationSummary,
+  SourceType,
+} from "./types";
 
-type SourceType = "scripture" | "byu_speech";
-type Citation = ChatCitation;
-type Exchange = { id: string; question: string; answer: string; citations: Citation[]; kind: "answer" | "insufficient"; sources: SourceType[] };
-type Conversation = { id: string; title: string; exchanges: Exchange[] };
+type ChatWorkspaceProps = {
+  displayName: string;
+  initialConversations: ConversationSummary[];
+  initialActiveConversation: ConversationDetail | null;
+  initialError?: string;
+};
 
 const sourceOptions: { id: SourceType; label: string; detail?: string }[] = [
-  { id: "scripture", label: "Book of Mormon"},
+  { id: "scripture", label: "Book of Mormon" },
   { id: "byu_speech", label: "BYU Speech", detail: "Uchtdorf 2025" },
 ];
 const exampleQuestion = "How can following Jesus Christ change my heart?";
-const storageKey = "gospel-library-ai-conversations-v1";
 
-function AnswerText({ text, citations }: { text: string; citations: Citation[] }) {
+function AnswerText({ text, citations }: { text: string; citations: ChatCitation[] }) {
   const parts = text.split(/(\[citation:[^\]]+\])/g);
   return (
     <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#4b6155]">
@@ -29,7 +56,6 @@ function AnswerText({ text, citations }: { text: string; citations: Citation[] }
         if (!match) return <span key={index}>{part}</span>;
         const citation = citations.find((item) => item.chunkId === match[1]);
         if (!citation) return null;
-        const label = citation.locator;
         return (
           <a
             key={`${match[1]}-${index}`}
@@ -38,7 +64,7 @@ function AnswerText({ text, citations }: { text: string; citations: Citation[] }
             rel="noopener noreferrer"
             className="ml-1 inline-flex align-baseline text-[#315b43] underline decoration-[#aebdaa] underline-offset-4 hover:text-[#244a35]"
           >
-            {label}
+            {citation.locator}
             <ExternalLink className="ml-1 size-3" aria-hidden="true" />
           </a>
         );
@@ -47,103 +73,403 @@ function AnswerText({ text, citations }: { text: string; citations: Citation[] }
   );
 }
 
-function loadConversations(): Conversation[] {
-  if (typeof window === "undefined") return [{ id: "new", title: "New conversation", exchanges: [] }];
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
-    if (Array.isArray(saved) && saved.length) return saved as Conversation[];
-  } catch { /* Ignore malformed browser history and start safely. */ }
-  return [{ id: "new", title: "New conversation", exchanges: [] }];
+function syncConversationUrl(id: string | null) {
+  if (typeof window === "undefined") return;
+  const nextUrl = id ? `/?c=${encodeURIComponent(id)}` : "/";
+  if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+    window.history.replaceState(null, "", nextUrl);
+  }
 }
 
-export function ChatWorkspace() {
-  const [conversations, setConversations] = useState<Conversation[]>(loadConversations);
-  const [activeId, setActiveId] = useState("new");
+export function ChatWorkspace({
+  displayName,
+  initialConversations,
+  initialActiveConversation,
+  initialError = "",
+}: ChatWorkspaceProps) {
+  const router = useRouter();
+  const [conversations, setConversations] = useState<ConversationSummary[]>(initialConversations);
+  const [exchangesById, setExchangesById] = useState<Record<string, ChatExchange[]>>(() =>
+    initialActiveConversation
+      ? {
+          [initialActiveConversation.conversation.id]: messagesToExchanges(
+            initialActiveConversation.messages,
+          ),
+        }
+      : {},
+  );
+  const [activeId, setActiveId] = useState<string | null>(
+    initialActiveConversation?.conversation.id ?? null,
+  );
+  const [pendingExchange, setPendingExchange] = useState<ChatExchange | null>(null);
+  const [loadingConversationId, setLoadingConversationId] = useState<string | null>(null);
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingTitle, setEditingTitle] = useState("");
+  const [renamingId, setRenamingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [sidebarError, setSidebarError] = useState("");
+
   const [draft, setDraft] = useState("");
   const [selected, setSelected] = useState<SourceType[]>(["scripture", "byu_speech"]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [signingOut, setSigningOut] = useState(false);
+  const [error, setError] = useState(initialError);
   const [retryQuestion, setRetryQuestion] = useState("");
+
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const renameInputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const active = conversations.find((conversation) => conversation.id === activeId) ?? conversations[0];
-  const canSend = draft.trim().length > 0 && selected.length > 0 && !loading;
+  const selectedIdRef = useRef<string | null>(activeId);
+
+  const activeConversation = activeId
+    ? conversations.find((conversation) => conversation.id === activeId) ?? null
+    : null;
+  const activeExchanges = activeId
+    ? exchangesById[activeId] ?? []
+    : pendingExchange
+      ? [pendingExchange]
+      : [];
+  const isFetchingActive = activeId !== null && loadingConversationId === activeId;
+  const canSend = draft.trim().length > 0 && selected.length > 0 && !loading && !isFetchingActive;
 
   useEffect(() => {
-    localStorage.setItem(storageKey, JSON.stringify(conversations));
-  }, [conversations]);
+    selectedIdRef.current = activeId;
+  }, [activeId]);
 
   useEffect(() => {
-    if (active.exchanges.length) endRef.current?.scrollIntoView({ block: "end" });
-  }, [activeId, active.exchanges.length, loading]);
+    if (!initialActiveConversation && typeof window !== "undefined" && window.location.search) {
+      syncConversationUrl(null);
+    }
+  }, [initialActiveConversation]);
 
-  function openConversation(id: string) {
+  useEffect(() => {
+    if (activeExchanges.length) {
+      endRef.current?.scrollIntoView({ block: "end" });
+    }
+  }, [activeId, activeExchanges.length, loading]);
+
+  useEffect(() => {
+    if (editingId) {
+      renameInputRef.current?.focus();
+      renameInputRef.current?.select();
+    }
+  }, [editingId]);
+
+  async function openConversation(id: string) {
+    if (loading) {
+      abortRef.current?.abort();
+    }
+    selectedIdRef.current = id;
     setActiveId(id);
+    setPendingExchange(null);
     setDraft("");
     setError("");
+    setRetryQuestion("");
+    setSidebarError("");
+    setEditingId(null);
+    setConfirmDeleteId(null);
     setHistoryOpen(false);
+    syncConversationUrl(id);
+
+    if (Object.hasOwn(exchangesById, id)) {
+      inputRef.current?.focus();
+      return;
+    }
+
+    setLoadingConversationId(id);
+    try {
+      const response = await fetch(`/api/conversations/${encodeURIComponent(id)}`, {
+        cache: "no-store",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Could not load conversation.");
+      }
+      if (selectedIdRef.current !== id) return;
+      setExchangesById((current) => ({
+        ...current,
+        [id]: messagesToExchanges(data.messages ?? []),
+      }));
+    } catch (caught) {
+      if (selectedIdRef.current === id) {
+        setError(caught instanceof Error ? caught.message : "Could not load conversation.");
+      }
+    } finally {
+      setLoadingConversationId((current) => (current === id ? null : current));
+      inputRef.current?.focus();
+    }
+  }
+
+  function newConversation() {
+    if (loading) {
+      abortRef.current?.abort();
+    }
+    selectedIdRef.current = null;
+    setActiveId(null);
+    setPendingExchange(null);
+    setLoadingConversationId(null);
+    setDraft("");
+    setError("");
+    setRetryQuestion("");
+    setSidebarError("");
+    setEditingId(null);
+    setConfirmDeleteId(null);
+    setHistoryOpen(false);
+    syncConversationUrl(null);
     inputRef.current?.focus();
   }
-  function newConversation() {
-    if (loading) abortRef.current?.abort();
-    const empty = conversations.find((conversation) => !conversation.exchanges.length);
-    if (empty) return openConversation(empty.id);
-    const id = crypto.randomUUID();
-    setConversations((current) => [{ id, title: "New conversation", exchanges: [] }, ...current]);
-    setActiveId(id);
-    setHistoryOpen(false);
-  }
+
   function cancel() {
     abortRef.current?.abort();
   }
 
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      await supabase.auth.signOut();
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
+  function startRename(conversation: ConversationSummary) {
+    setSidebarError("");
+    setConfirmDeleteId(null);
+    setEditingId(conversation.id);
+    setEditingTitle(conversation.title);
+  }
+
+  async function submitRename(id: string) {
+    const trimmed = editingTitle.trim();
+    if (!trimmed || trimmed.length > MAX_CONVERSATION_TITLE_LENGTH) {
+      setSidebarError(`Title must contain 1-${MAX_CONVERSATION_TITLE_LENGTH} characters.`);
+      return;
+    }
+    setSidebarError("");
+    setRenamingId(id);
+    try {
+      const response = await fetch(`/api/conversations/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: trimmed }),
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Could not rename conversation.");
+      }
+      setConversations((current) =>
+        current.map((conversation) =>
+          conversation.id === id ? { ...conversation, title: data.conversation.title } : conversation,
+        ),
+      );
+      setEditingId(null);
+    } catch (caught) {
+      setSidebarError(caught instanceof Error ? caught.message : "Could not rename conversation.");
+    } finally {
+      setRenamingId(null);
+    }
+  }
+
+  async function confirmDelete(id: string) {
+    setSidebarError("");
+    setDeletingId(id);
+    if (activeId === id && loading) {
+      abortRef.current?.abort();
+    }
+    try {
+      const response = await fetch(`/api/conversations/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "Could not delete conversation.");
+      }
+      setConversations((current) => current.filter((conversation) => conversation.id !== id));
+      setExchangesById((current) => {
+        const next = { ...current };
+        delete next[id];
+        return next;
+      });
+      setConfirmDeleteId(null);
+      if (editingId === id) setEditingId(null);
+      if (activeId === id) {
+        selectedIdRef.current = null;
+        setActiveId(null);
+        setPendingExchange(null);
+        setError("");
+        setRetryQuestion("");
+        syncConversationUrl(null);
+      }
+    } catch (caught) {
+      setSidebarError(caught instanceof Error ? caught.message : "Could not delete conversation.");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   async function send(questionOverride?: string) {
     const question = (questionOverride ?? draft).trim();
-    if (!question || !selected.length || loading) return;
+    if (!question || !selected.length || loading || isFetchingActive) return;
+
+    const targetConversationId = activeId;
+    let assignedConversationId = targetConversationId;
+    const exchangeId = crypto.randomUUID();
+    const optimisticExchange: ChatExchange = {
+      id: exchangeId,
+      question,
+      answer: "",
+      citations: [],
+      kind: "answer",
+    };
+
     setError("");
     setRetryQuestion(question);
-    const exchangeId = crypto.randomUUID();
     const controller = new AbortController();
     abortRef.current = controller;
     setLoading(true);
-    setConversations((current) => current.map((conversation) => conversation.id === activeId
-      ? { ...conversation, title: conversation.exchanges.length ? conversation.title : question,
-        exchanges: [...conversation.exchanges, { id: exchangeId, question, answer: "", citations: [], kind: "answer", sources: [...selected] }] }
-      : conversation));
+
+    if (targetConversationId) {
+      setExchangesById((current) => ({
+        ...current,
+        [targetConversationId]: [...(current[targetConversationId] ?? []), optimisticExchange],
+      }));
+    } else {
+      setPendingExchange(optimisticExchange);
+    }
     setDraft("");
+
     try {
-      const history = active.exchanges.flatMap((exchange) => [
-        { role: "user" as const, content: exchange.question },
-        { role: "assistant" as const, content: exchange.answer },
-      ]).slice(-10);
       const response = await fetch("/api/chat", {
         method: "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question, sources: selected, history }),
+        body: JSON.stringify({
+          question,
+          sources: selected,
+          ...(targetConversationId ? { conversationId: targetConversationId } : {}),
+        }),
       });
+
       const contentType = response.headers.get("content-type") ?? "";
       if (!response.ok || contentType.includes("application/json")) {
         const data = await response.json();
         if (response.ok && data.kind === "insufficient") {
-          setConversations((current) => current.map((conversation) => conversation.id === activeId
-            ? { ...conversation, exchanges: conversation.exchanges.map((exchange) =>
-              exchange.id === exchangeId ? { ...exchange, answer: data.answer, citations: [], kind: "insufficient" } : exchange) }
-            : conversation));
+          const resolvedId =
+            typeof data.conversationId === "string" ? data.conversationId : targetConversationId;
+          const completed: ChatExchange = {
+            id: exchangeId,
+            question,
+            answer: data.answer,
+            citations: [],
+            kind: "insufficient",
+          };
+          if (!targetConversationId && resolvedId) {
+            assignedConversationId = resolvedId;
+            selectedIdRef.current = resolvedId;
+            setConversations((current) => [
+              {
+                id: resolvedId,
+                title: deriveTitlePreview(question),
+                createdAt: new Date().toISOString(),
+                conversationType: "balanced",
+              },
+              ...current,
+            ]);
+            setExchangesById((current) => ({ ...current, [resolvedId]: [completed] }));
+            setPendingExchange(null);
+            setActiveId(resolvedId);
+            syncConversationUrl(resolvedId);
+          } else if (resolvedId) {
+            setExchangesById((current) => ({
+              ...current,
+              [resolvedId]: (current[resolvedId] ?? []).map((exchange) =>
+                exchange.id === exchangeId ? completed : exchange,
+              ),
+            }));
+          }
+          setRetryQuestion("");
           return;
         }
         throw new Error(data.error || data.answer || "The response could not be completed");
       }
-      if (!response.body) throw new Error("The response stream is unavailable");
-      await readChatResponse(response.body, (answer, citations) => {
-        setConversations((current) => current.map((conversation) => conversation.id === activeId
-          ? { ...conversation, exchanges: conversation.exchanges.map((exchange) =>
-            exchange.id === exchangeId ? { ...exchange, answer, citations } : exchange) }
-          : conversation));
+
+      if (!response.body) {
+        throw new Error("The response stream is unavailable");
+      }
+
+      await readChatResponse(response.body, (answer, citations, streamConversationId) => {
+        if (controller.signal.aborted) return;
+
+        if (!assignedConversationId && streamConversationId) {
+          assignedConversationId = streamConversationId;
+          selectedIdRef.current = streamConversationId;
+          const nextExchange: ChatExchange = {
+            id: exchangeId,
+            question,
+            answer,
+            citations,
+            kind: "answer",
+          };
+          setConversations((current) =>
+            current.some((item) => item.id === streamConversationId)
+              ? current
+              : [
+                  {
+                    id: streamConversationId,
+                    title: deriveTitlePreview(question),
+                    createdAt: new Date().toISOString(),
+                    conversationType: "balanced",
+                  },
+                  ...current,
+                ],
+          );
+          setExchangesById((current) => ({
+            ...current,
+            [streamConversationId]: [nextExchange],
+          }));
+          setPendingExchange(null);
+          setActiveId(streamConversationId);
+          syncConversationUrl(streamConversationId);
+          return;
+        }
+
+        if (assignedConversationId) {
+          const currentId = assignedConversationId;
+          setExchangesById((current) => ({
+            ...current,
+            [currentId]: (current[currentId] ?? []).map((exchange) =>
+              exchange.id === exchangeId ? { ...exchange, answer, citations } : exchange,
+            ),
+          }));
+          return;
+        }
+
+        setPendingExchange((current) =>
+          current && current.id === exchangeId ? { ...current, answer, citations } : current,
+        );
       });
+      setRetryQuestion("");
     } catch (caught) {
+      if (assignedConversationId === targetConversationId) {
+        if (targetConversationId) {
+          setExchangesById((current) => ({
+            ...current,
+            [targetConversationId]: (current[targetConversationId] ?? []).filter(
+              (exchange) => exchange.id !== exchangeId,
+            ),
+          }));
+        } else {
+          setPendingExchange(null);
+        }
+      }
       if (caught instanceof DOMException && caught.name === "AbortError") {
         setError("Response cancelled.");
       } else {
@@ -158,66 +484,341 @@ export function ChatWorkspace() {
 
   return (
     <div className="study-workspace min-h-svh bg-[#fafbf9] text-[#243d36] md:grid md:grid-cols-[260px_minmax(0,1fr)]">
-      <a href="#study-main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:p-3">Skip to conversation</a>
+      <a
+        href="#study-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:p-3"
+      >
+        Skip to conversation
+      </a>
       <div className="flex items-center justify-between border-b bg-[#edf2ee] p-4 md:hidden">
-        <span className="flex items-center gap-2 font-semibold"><BookOpen aria-hidden="true" className="size-5" /> Gospel Library AI</span>
-        <Button variant="ghost" aria-label="Toggle conversation history" aria-controls="conversation-sidebar" aria-expanded={historyOpen} onClick={() => setHistoryOpen(!historyOpen)}><Menu aria-hidden="true" /></Button>
+        <span className="flex items-center gap-2 font-semibold">
+          <BookOpen aria-hidden="true" className="size-5" /> Gospel Library AI
+        </span>
+        <Button
+          variant="ghost"
+          aria-label="Toggle conversation history"
+          aria-controls="conversation-sidebar"
+          aria-expanded={historyOpen}
+          onClick={() => setHistoryOpen(!historyOpen)}
+        >
+          <Menu aria-hidden="true" />
+        </Button>
       </div>
-      <aside id="conversation-sidebar" aria-label="Study sidebar" className={`${historyOpen ? "flex" : "hidden"} flex-col border-r border-[#dce5de] bg-[#edf2ee] p-5 md:sticky md:top-0 md:flex md:h-svh`}>
+      <aside
+        id="conversation-sidebar"
+        aria-label="Study sidebar"
+        className={`${historyOpen ? "flex" : "hidden"} flex-col border-r border-[#dce5de] bg-[#edf2ee] p-5 md:sticky md:top-0 md:flex md:h-svh`}
+      >
         <div className="mb-9 hidden items-center gap-3 md:flex">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-[#254e42] text-white"><BookOpen className="size-5" aria-hidden="true" /></span>
-          <span className="text-sm font-semibold leading-5">Gospel Library <span className="block font-normal text-[#5c7066]">AI study workspace</span></span>
+          <span className="flex size-10 items-center justify-center rounded-xl bg-[#254e42] text-white">
+            <BookOpen className="size-5" aria-hidden="true" />
+          </span>
+          <span className="text-sm font-semibold leading-5">
+            Gospel Library{" "}
+            <span className="block font-normal text-[#5c7066]">AI study workspace</span>
+          </span>
         </div>
-        <Button onClick={newConversation} className="h-11 w-full justify-start gap-2 bg-[#254e42] px-4 text-white hover:bg-[#1c3c32]"><Plus className="size-4" aria-hidden="true" /> New conversation</Button>
+        <Button
+          onClick={newConversation}
+          className="h-11 w-full justify-start gap-2 bg-[#254e42] px-4 text-white hover:bg-[#1c3c32]"
+        >
+          <Plus className="size-4" aria-hidden="true" /> New conversation
+        </Button>
         <nav aria-label="Conversation history" className="mt-8 min-h-0 flex-1 overflow-y-auto">
-          <h2 className="mb-3 px-2 text-[11px] font-semibold tracking-[0.14em] text-[#62736a] uppercase">Your conversations</h2>
-          <ul className="space-y-1">{conversations.map((conversation) => (
-            <li key={conversation.id}><button onClick={() => openConversation(conversation.id)} aria-current={conversation.id === activeId ? "page" : undefined} className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-3 text-left text-sm transition-colors hover:bg-white/70 ${conversation.id === activeId ? "bg-white font-medium shadow-sm" : "text-[#586d62]"}`}>
-              <MessageSquare className="size-4 shrink-0" aria-hidden="true" /><span className="truncate">{conversation.title}</span>
-            </button></li>
-          ))}</ul>
+          <h2 className="mb-3 px-2 text-[11px] font-semibold tracking-[0.14em] text-[#62736a] uppercase">
+            Your conversations
+          </h2>
+          {sidebarError && (
+            <p
+              role="alert"
+              className="mb-2 rounded-md border border-[#d9cda7] bg-[#fbf7e9] px-2.5 py-1.5 text-xs text-[#6d6143]"
+            >
+              {sidebarError}
+            </p>
+          )}
+          {conversations.length === 0 ? (
+            <p className="px-2 text-xs text-[#62736a]">No saved conversations yet.</p>
+          ) : (
+            <ul className="space-y-1">
+              {conversations.map((conversation) => {
+                const isActive = conversation.id === activeId;
+                const isEditing = editingId === conversation.id;
+                const isConfirmingDelete = confirmDeleteId === conversation.id;
+                const isBusy =
+                  renamingId === conversation.id || deletingId === conversation.id;
+
+                if (isEditing) {
+                  return (
+                    <li key={conversation.id} className="rounded-lg bg-white p-1.5 shadow-sm">
+                      <form
+                        onSubmit={(event) => {
+                          event.preventDefault();
+                          void submitRename(conversation.id);
+                        }}
+                        className="flex items-center gap-1"
+                      >
+                        <input
+                          ref={renameInputRef}
+                          type="text"
+                          value={editingTitle}
+                          onChange={(event) => setEditingTitle(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === "Escape") {
+                              event.preventDefault();
+                              setEditingId(null);
+                              setSidebarError("");
+                            }
+                          }}
+                          maxLength={MAX_CONVERSATION_TITLE_LENGTH}
+                          disabled={isBusy}
+                          aria-label="Rename conversation"
+                          className="min-w-0 flex-1 rounded border border-[#cad7c7] bg-[#fafbf9] px-2 py-1 text-xs text-[#243d36] outline-none focus:border-[#315b43]"
+                        />
+                        <button
+                          type="submit"
+                          disabled={isBusy}
+                          aria-label="Save title"
+                          className="rounded p-1.5 text-[#315b43] hover:bg-[#eef3e9] disabled:opacity-50"
+                        >
+                          <Check className="size-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => {
+                            setEditingId(null);
+                            setSidebarError("");
+                          }}
+                          aria-label="Cancel rename"
+                          className="rounded p-1.5 text-[#62736a] hover:bg-[#eef3e9] disabled:opacity-50"
+                        >
+                          <X className="size-3.5" aria-hidden="true" />
+                        </button>
+                      </form>
+                    </li>
+                  );
+                }
+
+                if (isConfirmingDelete) {
+                  return (
+                    <li
+                      key={conversation.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-[#e3c7c7] bg-[#fbf4f4] px-3 py-2 text-xs text-[#6e3b3b]"
+                    >
+                      <span className="truncate font-medium">
+                        {deletingId === conversation.id ? "Deleting..." : "Delete conversation?"}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void confirmDelete(conversation.id)}
+                          aria-label={`Confirm delete ${conversation.title}`}
+                          className="rounded bg-[#8c3d3d] px-2 py-1 text-[11px] font-medium text-white hover:bg-[#732f2f] disabled:opacity-50"
+                        >
+                          Delete
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => setConfirmDeleteId(null)}
+                          aria-label="Cancel delete"
+                          className="rounded px-2 py-1 text-[11px] font-medium text-[#586d62] hover:bg-white/80 disabled:opacity-50"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </li>
+                  );
+                }
+
+                return (
+                  <li
+                    key={conversation.id}
+                    className={`group flex items-center gap-1 rounded-lg transition-colors hover:bg-white/70 ${
+                      isActive ? "bg-white shadow-sm" : ""
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => void openConversation(conversation.id)}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm ${
+                        isActive ? "font-medium text-[#243d36]" : "text-[#586d62]"
+                      }`}
+                    >
+                      <MessageSquare className="size-4 shrink-0" aria-hidden="true" />
+                      <span className="truncate">{conversation.title}</span>
+                    </button>
+                    <div
+                      className={`flex shrink-0 items-center pr-1.5 transition-opacity ${
+                        isActive
+                          ? "opacity-100"
+                          : "opacity-80 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => startRename(conversation)}
+                        aria-label={`Rename ${conversation.title}`}
+                        className="rounded p-1.5 text-[#62736a] hover:bg-[#e5ede7] hover:text-[#243d36]"
+                      >
+                        <Pencil className="size-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSidebarError("");
+                          setEditingId(null);
+                          setConfirmDeleteId(conversation.id);
+                        }}
+                        aria-label={`Delete ${conversation.title}`}
+                        className="rounded p-1.5 text-[#62736a] hover:bg-[#f5e6e6] hover:text-[#8c3d3d]"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </nav>
         <div className="mt-8 border-t border-[#d5dfd7] pt-5 text-xs leading-5 text-[#5c7066]">
-          <p className="mb-1 font-semibold text-[#354f42]">Saved in this browser</p>
-          <p>Conversation history survives refreshes. It is not sent to an account or another device.</p>
-          <Link href="/status" className="mt-4 inline-flex underline underline-offset-4">Application status</Link>
+          <p className="mb-1 truncate font-semibold text-[#354f42]" title={displayName}>
+            {displayName}
+          </p>
+          <p className="mb-3 text-[11px] text-[#62736a]">Signed in</p>
+          <div className="flex items-center justify-between gap-2">
+            <Link href="/status" className="underline underline-offset-4 hover:text-[#243d36]">
+              Application status
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              disabled={signingOut}
+              className="inline-flex items-center gap-1 font-medium text-[#354f42] underline underline-offset-4 hover:text-[#243d36] disabled:opacity-50"
+            >
+              <LogOut className="size-3.5" aria-hidden="true" />
+              {signingOut ? "Signing out..." : "Sign out"}
+            </button>
+          </div>
         </div>
       </aside>
       <main id="study-main" className="min-w-0" tabIndex={-1}>
         <header className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-[#e4e9e3] px-5 py-4 sm:px-9">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d5dfd2] bg-[#f0f4e9] px-3 py-1.5 text-xs font-medium"><Scale className="size-3.5" aria-hidden="true" /> Grounded · {selected.length === 2 ? "Balanced" : selected[0] === "scripture" ? "Book of Mormon" : "BYU Speech"}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d5dfd2] bg-[#f0f4e9] px-3 py-1.5 text-xs font-medium">
+            <Scale className="size-3.5" aria-hidden="true" /> Grounded ·{" "}
+            {selected.length === 2
+              ? "Balanced"
+              : selected[0] === "scripture"
+                ? "Book of Mormon"
+                : "BYU Speech"}
+          </span>
         </header>
         <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-4xl flex-col px-5 sm:px-9">
-          <p className="mt-5 rounded-lg border border-dashed border-[#d8dfd5] px-4 py-3 text-xs leading-5 text-[#647167]">Current corpus: the full Book of Mormon and Dieter F. Uchtdorf&apos;s 2025 BYU speech. The rest of the Standard Works and the BYU Speeches collection are not included.</p>
-          {active.exchanges.length === 0 ? (
-            <section className="flex flex-1 flex-col justify-center py-12 sm:py-16" aria-labelledby="welcome-title">
-              <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-[#d7e2d7] bg-[#eef3eb]"><Sprout className="size-6 text-[#527354]" aria-hidden="true" /></div>
-              <p className="mb-3 text-[11px] font-semibold tracking-[0.2em] text-[#74816a] uppercase">Welcome to your study space</p>
-              <h1 id="welcome-title" className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl">Seek learning.<br /><span className="text-[#6d8068]">By study, and also by faith</span></h1>
-              <p className="mt-5 max-w-lg text-sm leading-7 text-[#65746b]">Ask about charity, prayer, joy, sorrow, or Christ's transforming influence. Answers use only verified passages from the selected retained sources.</p>
-              <button onClick={() => { setDraft(exampleQuestion); inputRef.current?.focus(); }} className="mt-8 flex max-w-lg items-center justify-between gap-4 rounded-xl border border-[#dce4d8] bg-white p-5 text-left text-sm leading-6 shadow-sm transition-colors hover:bg-[#f1f5ee]">
-                <span><span className="mb-1 block text-[10px] font-semibold tracking-widest text-[#77836c] uppercase">Try the example</span>{exampleQuestion}</span><ArrowRight className="size-4 shrink-0" aria-hidden="true" />
+          <p className="mt-5 rounded-lg border border-dashed border-[#d8dfd5] px-4 py-3 text-xs leading-5 text-[#647167]">
+            Current corpus: the full Book of Mormon and Dieter F. Uchtdorf&apos;s 2025 BYU speech.
+            The rest of the Standard Works and the BYU Speeches collection are not included.
+          </p>
+          {isFetchingActive ? (
+            <section className="flex flex-1 items-center justify-center py-12" aria-live="polite">
+              <p className="text-sm text-[#65746b]">Loading conversation...</p>
+            </section>
+          ) : activeExchanges.length === 0 ? (
+            <section
+              className="flex flex-1 flex-col justify-center py-12 sm:py-16"
+              aria-labelledby="welcome-title"
+            >
+              <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-[#d7e2d7] bg-[#eef3eb]">
+                <Sprout className="size-6 text-[#527354]" aria-hidden="true" />
+              </div>
+              <p className="mb-3 text-[11px] font-semibold tracking-[0.2em] text-[#74816a] uppercase">
+                Welcome to your study space
+              </p>
+              <h1
+                id="welcome-title"
+                className="font-serif text-4xl leading-tight tracking-tight sm:text-5xl"
+              >
+                Seek learning.
+                <br />
+                <span className="text-[#6d8068]">By study, and also by faith</span>
+              </h1>
+              <p className="mt-5 max-w-lg text-sm leading-7 text-[#65746b]">
+                Ask about charity, prayer, joy, sorrow, or Christ&apos;s transforming influence.
+                Answers use only verified passages from the selected retained sources.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(exampleQuestion);
+                  inputRef.current?.focus();
+                }}
+                className="mt-8 flex max-w-lg items-center justify-between gap-4 rounded-xl border border-[#dce4d8] bg-white p-5 text-left text-sm leading-6 shadow-sm transition-colors hover:bg-[#f1f5ee]"
+              >
+                <span>
+                  <span className="mb-1 block text-[10px] font-semibold tracking-widest text-[#77836c] uppercase">
+                    Try the example
+                  </span>
+                  {exampleQuestion}
+                </span>
+                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
               </button>
             </section>
           ) : (
             <section aria-label="Conversation" className="flex-1 space-y-10 py-8">
-              <h1 className="sr-only">{active.title}</h1>
-              {active.exchanges.map((exchange) => (
+              <h1 className="sr-only">{activeConversation?.title ?? "New conversation"}</h1>
+              {activeExchanges.map((exchange) => (
                 <article key={exchange.id} className="space-y-6">
-                  <div className="ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-[#e9efea] px-5 py-4"><h2 className="mb-1 text-xs font-semibold text-[#627268]">You</h2><p className="whitespace-pre-wrap break-words text-sm leading-7 [overflow-wrap:anywhere]">{exchange.question}</p></div>
+                  {exchange.question && (
+                    <div className="ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-[#e9efea] px-5 py-4">
+                      <h2 className="mb-1 text-xs font-semibold text-[#627268]">You</h2>
+                      <p className="whitespace-pre-wrap break-words text-sm leading-7 [overflow-wrap:anywhere]">
+                        {exchange.question}
+                      </p>
+                    </div>
+                  )}
                   <div>
-                    <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold"><BookOpen className="size-4" aria-hidden="true" /> Grounded study response</h2>
-                    {exchange.answer ? <AnswerText text={exchange.answer} citations={exchange.citations} /> : <p className="mt-3 text-sm text-[#6b7568]">{loading ? "Searching and preparing a response..." : "No response was produced."}</p>}
+                    <h2 className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+                      <BookOpen className="size-4" aria-hidden="true" /> Grounded study response
+                    </h2>
+                    {exchange.answer ? (
+                      <AnswerText text={exchange.answer} citations={exchange.citations} />
+                    ) : (
+                      <p className="mt-3 text-sm text-[#6b7568]">
+                        {loading ? "Searching and preparing a response..." : "No response was produced."}
+                      </p>
+                    )}
                     {exchange.citations.length > 0 && (
                       <>
-                        <h3 className="mt-6 mb-3 text-xs font-semibold tracking-wide">Verified references · {exchange.citations.length}</h3>
-                        <div className="grid gap-3 sm:grid-cols-2">{exchange.citations.map((source, index) => (
-                          <Card key={source.chunkId} className="bg-white shadow-none ring-[#dce4d8]"><CardContent>
-                            <p className="mb-2 text-[10px] font-semibold tracking-widest text-[#708068] uppercase">{index + 1} / {sourceOptions.find((option) => option.id === source.source)?.label}</p>
-                            <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-2 text-sm font-semibold leading-6 underline decoration-[#b2c0ab] underline-offset-4 hover:text-[#567c43]">{source.title}<ExternalLink className="mt-1 size-3 shrink-0" aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a>
-                            <p className="mt-2 text-xs leading-5 text-[#6b786b]">{source.locator}</p>
-                          </CardContent></Card>
-                        ))}</div>
+                        <h3 className="mt-6 mb-3 text-xs font-semibold tracking-wide">
+                          Verified references · {exchange.citations.length}
+                        </h3>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          {exchange.citations.map((source, index) => (
+                            <Card key={source.chunkId} className="bg-white shadow-none ring-[#dce4d8]">
+                              <CardContent>
+                                <p className="mb-2 text-[10px] font-semibold tracking-widest text-[#708068] uppercase">
+                                  {index + 1} /{" "}
+                                  {sourceOptions.find((option) => option.id === source.source)?.label}
+                                </p>
+                                <a
+                                  href={source.url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-start gap-2 text-sm font-semibold leading-6 underline decoration-[#b2c0ab] underline-offset-4 hover:text-[#567c43]"
+                                >
+                                  {source.title}
+                                  <ExternalLink className="mt-1 size-3 shrink-0" aria-hidden="true" />
+                                  <span className="sr-only"> (opens in a new tab)</span>
+                                </a>
+                                <p className="mt-2 text-xs leading-5 text-[#6b786b]">
+                                  {source.locator}
+                                </p>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
                       </>
                     )}
                   </div>
@@ -227,29 +828,117 @@ export function ChatWorkspace() {
             </section>
           )}
           <div className="pb-6 pt-4">
-            {error && <div role="alert" className="mb-3 flex items-center justify-between rounded-lg border border-[#d9cda7] bg-[#fbf7e9] px-3 py-2 text-xs text-[#6d6143]"><span>{error}</span>{retryQuestion && <button type="button" onClick={() => void send(retryQuestion)} className="inline-flex items-center gap-1 font-semibold"><RotateCcw className="size-3" /> Retry</button>}</div>}
-            <fieldset className="mb-4"><legend className="mb-2 text-xs font-semibold">Selected sources: </legend>
-            <p id="source-help" role="status" className="mt-2 text-xs text-[#9a5f5f]">{selected.length === 0 ? "Select at least one source to send a question." : ""}</p>
-            <div className="h-2" aria-hidden="true" />
-              <div className="flex flex-wrap gap-2">{sourceOptions.map((source) => (
-                <label key={source.id} className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs ${selected.includes(source.id) ? "border-[#b8cbb6] bg-[#eef3e9]" : "border-[#dce4d8] bg-white text-[#647167]"}`}>
-                  <input type="checkbox" checked={selected.includes(source.id)} onChange={() => setSelected((current) => current.includes(source.id) ? current.filter((id) => id !== source.id) : [...current, source.id])} className="size-4 accent-[#315b43]" />
-                  <span>{source.label}<span className="ml-1 text-[10px] text-[#647167]"> {source.detail}</span></span>
-                </label>
-              ))}</div>
+            {error && (
+              <div
+                role="alert"
+                className="mb-3 flex items-center justify-between rounded-lg border border-[#d9cda7] bg-[#fbf7e9] px-3 py-2 text-xs text-[#6d6143]"
+              >
+                <span>{error}</span>
+                {retryQuestion && (
+                  <button
+                    type="button"
+                    onClick={() => void send(retryQuestion)}
+                    className="inline-flex items-center gap-1 font-semibold"
+                  >
+                    <RotateCcw className="size-3" /> Retry
+                  </button>
+                )}
+              </div>
+            )}
+            <fieldset className="mb-4">
+              <legend className="mb-2 text-xs font-semibold">Selected sources: </legend>
+              <p id="source-help" role="status" className="mt-2 text-xs text-[#9a5f5f]">
+                {selected.length === 0 ? "Select at least one source to send a question." : ""}
+              </p>
+              <div className="h-2" aria-hidden="true" />
+              <div className="flex flex-wrap gap-2">
+                {sourceOptions.map((source) => (
+                  <label
+                    key={source.id}
+                    className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
+                      selected.includes(source.id)
+                        ? "border-[#b8cbb6] bg-[#eef3e9]"
+                        : "border-[#dce4d8] bg-white text-[#647167]"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selected.includes(source.id)}
+                      onChange={() =>
+                        setSelected((current) =>
+                          current.includes(source.id)
+                            ? current.filter((id) => id !== source.id)
+                            : [...current, source.id],
+                        )
+                      }
+                      className="size-4 accent-[#315b43]"
+                    />
+                    <span>
+                      {source.label}
+                      <span className="ml-1 text-[10px] text-[#647167]"> {source.detail}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
             </fieldset>
-            <form onSubmit={(event) => { event.preventDefault(); void send(); }} className="rounded-2xl border border-[#cad7c7] bg-white p-3 shadow-[0_4px_20px_#314e3410] focus-within:ring-2 focus-within:ring-[#91ab83]">
-              <label htmlFor="question" className="sr-only">Your study question</label>
-              <textarea ref={inputRef} id="question" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={2000} rows={2} placeholder="What would you like to explore?" aria-describedby="composer-help source-help" onKeyDown={(event) => {
-                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); }
-              }} className="block max-h-48 min-h-16 w-full resize-y bg-transparent p-2 text-sm leading-6 outline-none placeholder:text-[#849082]" />
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void send();
+              }}
+              className="rounded-2xl border border-[#cad7c7] bg-white p-3 shadow-[0_4px_20px_#314e3410] focus-within:ring-2 focus-within:ring-[#91ab83]"
+            >
+              <label htmlFor="question" className="sr-only">
+                Your study question
+              </label>
+              <textarea
+                ref={inputRef}
+                id="question"
+                value={draft}
+                onChange={(event) => setDraft(event.target.value)}
+                maxLength={2000}
+                rows={2}
+                placeholder="What would you like to explore?"
+                aria-describedby="composer-help source-help"
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                    event.preventDefault();
+                    void send();
+                  }
+                }}
+                className="block max-h-48 min-h-16 w-full resize-y bg-transparent p-2 text-sm leading-6 outline-none placeholder:text-[#849082]"
+              />
               <div className="flex items-center justify-between gap-2 pl-2">
-                <span className="flex items-center gap-1.5 text-xs text-[#5e705e]"><Scale className="size-3.5" aria-hidden="true" /> {selected.length === 2 ? "Balanced" : "Source-filtered"} <span className="hidden text-[#859080] sm:inline">· Verified passages</span></span>
-                {loading ? <Button type="button" onClick={cancel} aria-label="Cancel response" className="size-10 rounded-xl bg-[#315b43] text-white hover:bg-[#264a35]"><Square className="size-4" aria-hidden="true" /></Button> :
-                  <Button type="submit" disabled={!canSend} aria-label="Send question" className="size-10 rounded-xl bg-[#315b43] text-white hover:bg-[#264a35]"><ArrowUp className="size-5" aria-hidden="true" /></Button>}
+                <span className="flex items-center gap-1.5 text-xs text-[#5e705e]">
+                  <Scale className="size-3.5" aria-hidden="true" />{" "}
+                  {selected.length === 2 ? "Balanced" : "Source-filtered"}{" "}
+                  <span className="hidden text-[#859080] sm:inline">· Verified passages</span>
+                </span>
+                {loading ? (
+                  <Button
+                    type="button"
+                    onClick={cancel}
+                    aria-label="Cancel response"
+                    className="size-10 rounded-xl bg-[#315b43] text-white hover:bg-[#264a35]"
+                  >
+                    <Square className="size-4" aria-hidden="true" />
+                  </Button>
+                ) : (
+                  <Button
+                    type="submit"
+                    disabled={!canSend}
+                    aria-label="Send question"
+                    className="size-10 rounded-xl bg-[#315b43] text-white hover:bg-[#264a35]"
+                  >
+                    <ArrowUp className="size-5" aria-hidden="true" />
+                  </Button>
+                )}
               </div>
             </form>
-            <p id="composer-help" className="mt-2 text-[10px] leading-5 text-[#788172]">Enter to send · Shift+Enter for a new line · Up to 2,000 characters · Saved in this browser</p>
+            <p id="composer-help" className="mt-2 text-[10px] leading-5 text-[#788172]">
+              Enter to send · Shift+Enter for a new line · Up to 2,000 characters · Saved to your
+              account
+            </p>
           </div>
         </div>
       </main>

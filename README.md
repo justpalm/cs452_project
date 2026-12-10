@@ -323,6 +323,9 @@ See [architecture decisions](./docs/decisions.md) for rationale and ERD status.
 | [Current ERD export](./docs/erd/ERD%20Diagram%20Gospel%20Library%20AI%20%282%29.pdf) | User-confirmed design; see snapshot notes for implementation differences |
 | [AGENTS.md](./AGENTS.md) | Project references and contributor instructions |
 
+> [!NOTE]
+> Gemini logs AI-assisted changes only in [AI-ATTRIBUTION-GEMINI.md](./AI-ATTRIBUTION-GEMINI.md) and never edits [AI-ATTRIBUTION.md](./AI-ATTRIBUTION.md).
+
 The main directories and selected files are shown below. Dependencies, build
 output, and local environment files are omitted. Ingestion, retrieval and generation
 currently contain README guidance for future implementation; interface behavior
