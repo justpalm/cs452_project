@@ -22,6 +22,14 @@ until the work has been reviewed personally.
   checks were not rerun for this documentation-only task.
 - Review: TODO
 
+## 2026-12-10: Replace plain loading text with flipping-book and sheen animation
+
+- Tool: Antigravity (Gemini 4 Hydrogen Medium).
+- Task: Replace the plain `"Searching and preparing a response..."` loading text in the chat workspace with a custom flipping-book page animation and a smooth continuous text sheen effect.
+- Files changed: [frontend/src/features/chat/response-loading-indicator.tsx](frontend/src/features/chat/response-loading-indicator.tsx), [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx), [frontend/src/app/globals.css](frontend/src/app/globals.css), and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Validation: Ran `npm run lint` (0 errors, 4 pre-existing warnings), `npm run typecheck` (passed), `npm test` (112 passed, 1 environment-only failure in `embeddings.test.mjs` due to ignored `data/samples/moroni-7/chunks.json` being absent from the worktree), and `npm run build`.
+- Review: TODO
+
 ## 2026-12-10: Consolidate scripture expansion safeguards
 
 - Tool: Copilot SDK in VS Code.

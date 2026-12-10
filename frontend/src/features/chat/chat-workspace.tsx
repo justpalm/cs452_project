@@ -34,6 +34,7 @@ import {
   messagesToExchanges,
 } from "./exchanges";
 import { readChatResponse } from "./read-chat-response";
+import { ResponseLoadingIndicator } from "./response-loading-indicator";
 import { sourceOptions } from "@/lib/source-filters";
 import { removeInlineCitations } from "@/lib/answer-text";
 import { TutorialModal } from "@/features/tutorial/tutorial-modal";
@@ -897,9 +898,11 @@ export function ChatWorkspace({
                     </h2>
                     {exchange.answer ? (
                       <AnswerText text={exchange.answer} />
+                    ) : loading ? (
+                      <ResponseLoadingIndicator />
                     ) : (
                       <p className="mt-3 text-sm text-study-ink-muted">
-                        {loading ? "Searching and preparing a response..." : "No response was produced."}
+                        No response was produced.
                       </p>
                     )}
                     {exchange.citations.length > 0 && (
