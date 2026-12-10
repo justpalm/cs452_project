@@ -1,6 +1,6 @@
 """Bounded public scripture collection. No embeddings, secrets, or database access."""
 from abc import ABC, abstractmethod
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
@@ -168,26 +168,47 @@ class Collector(ABC):
         """Return the source-owned canonical citation destination."""
 
     def collect(self):
+        started = time.monotonic()
         manifest = self.discover_pages()
         save_once(self.folder / "manifest.json", json_bytes(manifest))
-        pages = []
-        # Submit only one bounded batch at a time; stop after the first failed batch.
+        pages = [None] * len(manifest)
+        completed = 0
+        entries = iter(enumerate(manifest))
+        # Refill free slots without waiting for the slowest page. Retain manifest
+        # order in artifacts, regardless of completion order/checkpoint timing.
         with ThreadPoolExecutor(max_workers=self.workers) as pool:
-            for start in range(0, len(manifest), self.workers):
-                batch = manifest[start:start + self.workers]
-                futures = [pool.submit(self.page, item["path"]) for item in batch]
-                for item, future in zip(batch, futures):
+            pending = {}
+
+            def submit_next():
+                entry = next(entries, None)
+                if entry is not None:
+                    index, item = entry
+                    pending[pool.submit(self.page, item["path"])] = (index, item)
+
+            for _ in range(self.workers):
+                submit_next()
+            while pending:
+                finished, _ = wait(pending, return_when=FIRST_COMPLETED)
+                # Validate all finished work before scheduling anything else.
+                for future in finished:
+                    index, item = pending.pop(future)
                     try:
-                        pages.append(self.extract_content(item, future.result()))
+                        pages[index] = self.extract_content(item, future.result())
+                        completed += 1
                     except Exception:
-                        print(json.dumps({"failed": item["path"], "completed": len(pages),
+                        for queued in pending:
+                            queued.cancel()
+                        print(json.dumps({"failed": item["path"], "completed": completed,
                                           "resume": "rerun with --fetch; validated cached pages are reused"}), flush=True)
                         raise
-                if start % 100 < self.workers or start + self.workers >= len(manifest):
-                    print(json.dumps({"validated": len(pages), "expected": len(manifest)}), flush=True)
+                if completed % 100 < len(finished) or completed == len(manifest):
+                    print(json.dumps({"validated": completed, "expected": len(manifest)}), flush=True)
+                for _ in finished:
+                    submit_next()
         payload = {"format": "scripture-collection-v1", "pages": pages}
         self.validate_collection(pages)
         save_once(self.folder / "collection.json", json_bytes(payload))
+        print(json.dumps({"stage": "collection", "elapsedSeconds": round(time.monotonic() - started, 3)}), flush=True)
         return payload
 
     def validate_collection(self, pages):

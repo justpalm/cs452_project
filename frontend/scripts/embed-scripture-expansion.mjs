@@ -5,6 +5,7 @@ import { pathToFileURL } from "node:url";
 import { expansionRecords, requireHash, expansionPlanSha256, expansionCollectionSha256 } from "../src/server/ingestion/work-corpus.ts";
 import { checkEmbeddingInputs, embedRemote } from "../src/server/ingestion/embeddings.ts";
 import { createOpenAIEmbeddingProvider } from "../src/server/ingestion/openai-embeddings.ts";
+import { runBatches, embeddingOptions, validateBatchSchedule } from "./batch-scheduler.mjs";
 
 const root = new URL("../../", import.meta.url);
 const output = new URL("data/embeddings/standard-works-v2/", root);
@@ -45,9 +46,9 @@ export function embeddingBatches(inputs) {
     }));
   });
 }
-export async function readCheckpoint(item) {
+export async function readCheckpoint(item, directory = output) {
   try {
-    const saved = JSON.parse(await readFile(new URL(`${item.name}.json`, output), "utf8"));
+    const saved = JSON.parse(await readFile(new URL(`${item.name}.json`, directory), "utf8"));
     validateCheckpoint(saved, item.batch, item.configurationId);
     return saved;
   } catch (error) {
@@ -55,43 +56,58 @@ export async function readCheckpoint(item) {
     throw error;
   }
 }
-async function main() {
-  const mode = process.argv.slice(2).join(" ");
-  if (!["--check", "--run"].includes(mode)) throw new Error("Use --check or --run");
-  const { records } = await loadExpansionPreparation();
-  const batches = embeddingBatches(records.inputs);
+export async function inspectCheckpoints(batches, directory = output) {
   let completed = 0;
-  // Check every saved artifact before any spending; an unknown paid outcome stops.
+  const missing = [];
   for (const item of batches) {
-    const saved = await readCheckpoint(item);
-    if (saved) completed += item.batch.length;
+    if (await readCheckpoint(item, directory)) completed += item.batch.length;
     else {
-      try { await access(new URL(`${item.name}.pending`, output)); }
-      catch (error) { if (error.code === "ENOENT") continue; throw error; }
+      try { await access(new URL(`${item.name}.pending`, directory)); }
+      catch (error) { if (error.code === "ENOENT") { missing.push(item); continue; } throw error; }
       throw new Error(`Unresolved request reservation ${item.name}; investigate before retrying`);
     }
   }
+  return { completed, missing };
+}
+
+export async function embedCheckpoint(item, provider, directory = output) {
+  if (await readCheckpoint(item, directory)) return;
+  const pending = new URL(`${item.name}.pending`, directory);
+  await writeFile(pending, JSON.stringify({ inputHash: hash(JSON.stringify(item.batch)), startedAt: new Date().toISOString() }), { flag: "wx" });
+  const result = await embedRemote(item.batch.map(entry => entry.text), item.configurationId, provider);
+  const saved = { inputHash: hash(JSON.stringify(item.batch)), configurationId: item.configurationId,
+    execution: result.execution, model: result.model, usage: result.usage,
+    entries: item.batch.map((entry, i) => ({ chunkId: entry.chunkId, embedding: result.vectors[i] })) };
+  validateCheckpoint(saved, item.batch, item.configurationId);
+  await writeFile(new URL(`${item.name}.json`, directory), JSON.stringify(saved) + "\n", { flag: "wx" });
+  await unlink(pending);
+}
+
+async function main() {
+  const started = performance.now();
+  const { mode, options } = embeddingOptions(process.argv.slice(2));
+  const { records } = await loadExpansionPreparation();
+  const batches = embeddingBatches(records.inputs);
+  // Check every saved artifact before any spending; an unknown paid outcome stops.
+  const state = await inspectCheckpoints(batches);
+  let completed = state.completed;
+  const missing = state.missing;
   console.log(JSON.stringify({ chunks: records.inputs.length, completed, remaining: records.inputs.length - completed, batches: batches.length }));
+  console.log(JSON.stringify({ stage: "embedding-preflight", elapsedSeconds: (performance.now() - started) / 1000 }));
+  // Validate admission limits before loading credentials or creating reservations.
+  validateBatchSchedule(missing, options);
   if (mode === "--check" || completed === records.inputs.length) return;
   await mkdir(output, { recursive: true });
   delete process.env.OPENAI_API_KEY;
   process.loadEnvFile(new URL("../.env.local", import.meta.url));
   const provider = createOpenAIEmbeddingProvider(process.env.OPENAI_API_KEY);
-  for (const item of batches) {
-    if (await readCheckpoint(item)) continue;
-    const pending = new URL(`${item.name}.pending`, output);
-    await writeFile(pending, JSON.stringify({ inputHash: hash(JSON.stringify(item.batch)), startedAt: new Date().toISOString() }), { flag: "wx" });
-    const result = await embedRemote(item.batch.map((entry) => entry.text), item.configurationId, provider);
-    const saved = { inputHash: hash(JSON.stringify(item.batch)), configurationId: item.configurationId,
-      execution: result.execution, model: result.model, usage: result.usage,
-      entries: item.batch.map((entry, i) => ({ chunkId: entry.chunkId, embedding: result.vectors[i] })) };
-    validateCheckpoint(saved, item.batch, item.configurationId);
-    await writeFile(new URL(`${item.name}.json`, output), JSON.stringify(saved) + "\n", { flag: "wx" });
-    await unlink(pending);
+  const embeddingStarted = performance.now();
+  try { await runBatches(missing, async (item) => {
+    await embedCheckpoint(item, provider);
     completed += item.batch.length;
     console.log(`Saved real embeddings: ${completed}/${records.inputs.length}`);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-  }
+  }, options); }
+  finally { console.log(JSON.stringify({ stage: "embedding", elapsedSeconds: (performance.now() - embeddingStarted) / 1000, completed })); }
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   main().catch((error) => { console.error(error.message); process.exitCode = 1; });

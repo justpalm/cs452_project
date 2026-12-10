@@ -22,6 +22,25 @@ until the work has been reviewed personally.
   checks were not rerun for this documentation-only task.
 - Review: TODO
 
+## 2026-12-10: Consolidate scripture expansion safeguards
+
+- Tool: Copilot SDK in VS Code.
+- Task: Merge the verified scripture-expansion batch and database-import work
+  into the main branch while preserving bounded paid/import boundaries.
+- Files: frontend/package.json; frontend/package-lock.json;
+  frontend/scripts/scripture_collection.py;
+  frontend/scripts/embed-scripture-expansion.mjs;
+  frontend/scripts/import-scripture-expansion.mjs;
+  frontend/scripts/batch-scheduler.mjs;
+  frontend/scripts/batch-scheduler.test.mjs;
+  frontend/scripts/import-database.mjs;
+  frontend/scripts/import-database.test.mjs; AI-ATTRIBUTION.md.
+- Verification: Eight focused batch/database tests pass. The standard suite
+  has 104 passes and one environment-only failure because ignored sample data
+  is absent from the worktree. No paid embedding, database write or network
+  import was performed.
+- Review: TODO
+
 ## 2026-12-03: Project foundation (retrospective entry)
 
 - Tool: OpenAI Codex, with Next.js and shadcn/ui scaffolding tools.
