@@ -17,8 +17,9 @@ import type { ChunkingStrategy, ParsedSource } from "../ingestion/types.ts";
 import { adaptWorkMatches, type RetainedSource } from "./work-matches.ts";
 import { expansionPlanSha256, expansionCollectionSha256, requireHash, expansionStreams, type ExpansionPlan, type CollectedPage } from "../ingestion/work-corpus.ts";
 import { parsers } from "../ingestion/registry.ts";
+import { resolveSourceFilters, type SourceFilter } from "../../lib/source-filters.ts";
 
-export type SourceFilter = "scripture" | "byu_speech";
+export type { SourceFilter } from "../../lib/source-filters.ts";
 export type ResolvedPassage = ReturnType<typeof resolvePassage> & {
   displayText: string;
   contextStartUnit: number;
@@ -242,12 +243,9 @@ function expandedPassage(passage: ResolvedPassage, source: { parsed: ParsedSourc
   };
 }
 
-export async function retrieveApplicationPassages(question: string, sources: readonly SourceFilter[], history: readonly string[] = []) {
+export async function retrieveApplicationPassages(question: string, filters: readonly (SourceFilter | "scripture")[], history: readonly string[] = []) {
   checkQuestion(question);
-  if (!Array.isArray(sources) || !sources.length || sources.length > 2 ||
-      new Set(sources).size !== sources.length || sources.some((source) => source !== "scripture" && source !== "byu_speech")) {
-    throw new RangeError("Choose at least one valid source filter");
-  }
+  const { sourceTypes: sources, publicationUrls } = resolveSourceFilters(filters);
   const retrievalQuestion = [...history.slice(-3), question].filter(Boolean).join("\nFollow-up question: ");
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) throw new Error("Configure Supabase service access for full-corpus retrieval");
   const catalog = await loadApplicationSources();
@@ -259,8 +257,12 @@ export async function retrieveApplicationPassages(question: string, sources: rea
     source_types: [...sources],
     match_limit: 20,
     minimum_similarity: -1,
+    publication_urls: publicationUrls,
   });
   if (error) throw new Error("Full-corpus vector search failed");
+  if (!Array.isArray(data) || data.some(row => !publicationUrls.includes(row.publication?.source_url))) {
+    throw new Error("Search returned an unselected work");
+  }
   const retained = adaptWorkMatches(data, catalog);
   const matches = validateHostedMatches(retained.rows, { sources, limit: 20, minSimilarity: -1 });
   const passages = matches.map((match) => {

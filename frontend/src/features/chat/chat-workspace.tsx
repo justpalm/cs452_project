@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 // AI-assisted: see AI-ATTRIBUTION-GEMINI.md
 "use client";
 
@@ -26,7 +27,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { deriveTitlePreview, MAX_CONVERSATION_TITLE_LENGTH, messagesToExchanges } from "./exchanges";
-import { readChatResponse, type ChatCitation } from "./read-chat-response";
+import { readChatResponse } from "./read-chat-response";
+import { allSourceFilters, sourceOptions } from "@/lib/source-filters";
+import { removeInlineCitations } from "@/lib/answer-text";
 import type {
   ChatExchange,
   ConversationDetail,
@@ -41,34 +44,12 @@ type ChatWorkspaceProps = {
   initialError?: string;
 };
 
-const sourceOptions: { id: SourceType; label: string; detail?: string }[] = [
-  { id: "scripture", label: "Book of Mormon" },
-  { id: "byu_speech", label: "BYU Speech", detail: "Uchtdorf 2025" },
-];
 const exampleQuestion = "How can following Jesus Christ change my heart?";
 
-function AnswerText({ text, citations }: { text: string; citations: ChatCitation[] }) {
-  const parts = text.split(/(\[citation:[^\]]+\])/g);
+function AnswerText({ text }: { text: string }) {
   return (
     <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#4b6155]">
-      {parts.map((part, index) => {
-        const match = /^\[citation:(.+)\]$/.exec(part);
-        if (!match) return <span key={index}>{part}</span>;
-        const citation = citations.find((item) => item.chunkId === match[1]);
-        if (!citation) return null;
-        return (
-          <a
-            key={`${match[1]}-${index}`}
-            href={citation.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-1 inline-flex align-baseline text-[#315b43] underline decoration-[#aebdaa] underline-offset-4 hover:text-[#244a35]"
-          >
-            {citation.locator}
-            <ExternalLink className="ml-1 size-3" aria-hidden="true" />
-          </a>
-        );
-      })}
+      {removeInlineCitations(text)}
     </p>
   );
 }
@@ -112,7 +93,7 @@ export function ChatWorkspace({
   const [sidebarError, setSidebarError] = useState("");
 
   const [draft, setDraft] = useState("");
-  const [selected, setSelected] = useState<SourceType[]>(["scripture", "byu_speech"]);
+  const [selected, setSelected] = useState<SourceType[]>(allSourceFilters);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -709,17 +690,18 @@ export function ChatWorkspace({
         <header className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-[#e4e9e3] px-5 py-4 sm:px-9">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d5dfd2] bg-[#f0f4e9] px-3 py-1.5 text-xs font-medium">
             <Scale className="size-3.5" aria-hidden="true" /> Grounded ·{" "}
-            {selected.length === 2
+            {selected.length === sourceOptions.length
               ? "Balanced"
-              : selected[0] === "scripture"
-                ? "Book of Mormon"
-                : "BYU Speech"}
+              : selected.length === 1
+                ? sourceOptions.find(option => option.id === selected[0])?.label
+                : "Source-filtered"}
           </span>
         </header>
         <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-4xl flex-col px-5 sm:px-9">
           <p className="mt-5 rounded-lg border border-dashed border-[#d8dfd5] px-4 py-3 text-xs leading-5 text-[#647167]">
-            Current corpus: the full Book of Mormon and Dieter F. Uchtdorf&apos;s 2025 BYU speech.
-            The rest of the Standard Works and the BYU Speeches collection are not included.
+            Current corpus: the Standard Works (Book of Mormon, Doctrine and Covenants,
+            Pearl of Great Price, Old Testament, and New Testament) and Dieter F. Uchtdorf&apos;s
+            2025 BYU speech. Other BYU speeches are not included.
           </p>
           {isFetchingActive ? (
             <section className="flex flex-1 items-center justify-center py-12" aria-live="polite">
@@ -783,7 +765,7 @@ export function ChatWorkspace({
                       <BookOpen className="size-4" aria-hidden="true" /> Grounded study response
                     </h2>
                     {exchange.answer ? (
-                      <AnswerText text={exchange.answer} citations={exchange.citations} />
+                      <AnswerText text={exchange.answer} />
                     ) : (
                       <p className="mt-3 text-sm text-[#6b7568]">
                         {loading ? "Searching and preparing a response..." : "No response was produced."}
@@ -800,7 +782,7 @@ export function ChatWorkspace({
                               <CardContent>
                                 <p className="mb-2 text-[10px] font-semibold tracking-widest text-[#708068] uppercase">
                                   {index + 1} /{" "}
-                                  {sourceOptions.find((option) => option.id === source.source)?.label}
+                                  {source.source === "scripture" ? "Scripture" : "BYU Speech"}
                                 </p>
                                 <a
                                   href={source.url}
@@ -853,31 +835,30 @@ export function ChatWorkspace({
               <div className="h-2" aria-hidden="true" />
               <div className="flex flex-wrap gap-2">
                 {sourceOptions.map((source) => (
-                  <label
+                  <button
                     key={source.id}
+                    type="button"
+                    aria-pressed={selected.includes(source.id)}
+                    onClick={() =>
+                      setSelected((current) =>
+                        current.includes(source.id)
+                          ? current.filter((id) => id !== source.id)
+                          : [...current, source.id],
+                      )
+                    }
                     className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
                       selected.includes(source.id)
                         ? "border-[#b8cbb6] bg-[#eef3e9]"
                         : "border-[#dce4d8] bg-white text-[#647167]"
                     }`}
                   >
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(source.id)}
-                      onChange={() =>
-                        setSelected((current) =>
-                          current.includes(source.id)
-                            ? current.filter((id) => id !== source.id)
-                            : [...current, source.id],
-                        )
-                      }
-                      className="size-4 accent-[#315b43]"
-                    />
+                    <span aria-hidden="true" className="flex size-4 items-center justify-center rounded border border-[#91ab83]">
+                      {selected.includes(source.id) && <Check className="size-3" />}
+                    </span>
                     <span>
                       {source.label}
-                      <span className="ml-1 text-[10px] text-[#647167]"> {source.detail}</span>
                     </span>
-                  </label>
+                  </button>
                 ))}
               </div>
             </fieldset>
@@ -911,7 +892,7 @@ export function ChatWorkspace({
               <div className="flex items-center justify-between gap-2 pl-2">
                 <span className="flex items-center gap-1.5 text-xs text-[#5e705e]">
                   <Scale className="size-3.5" aria-hidden="true" />{" "}
-                  {selected.length === 2 ? "Balanced" : "Source-filtered"}{" "}
+                  {selected.length === sourceOptions.length ? "Balanced" : "Source-filtered"}{" "}
                   <span className="hidden text-[#859080] sm:inline">· Verified passages</span>
                 </span>
                 {loading ? (

@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 // AI-assisted: see AI-ATTRIBUTION-GEMINI.md
 import "server-only";
 import { createSupabaseServerClient } from "@/server/supabase/server";
@@ -9,6 +10,9 @@ import {
   persistConversationExchange,
 } from "@/server/history/conversations";
 import { isValidUuid } from "@/server/history/validation";
+import { isOpenAIAuthenticationError } from "@/server/generation/provider-errors";
+import { removeInlineCitations } from "@/lib/answer-text";
+import type { SourceFilter } from "@/lib/source-filters";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -82,14 +86,14 @@ export async function POST(request: Request) {
 
     const result = await retrieveApplicationPassages(
       trimmedQuestion,
-      sources as ("scripture" | "byu_speech")[],
+      sources as SourceFilter[],
       previousUserQuestions,
     );
 
     if (result.insufficient) {
       const message =
         "I do not have enough verified support in the selected sources to answer that reliably. " +
-        "The available corpus is the Book of Mormon and one BYU speech; it does not include the rest of the Standard Works or the BYU Speeches collection.";
+        "The available corpus is the Standard Works and one retained BYU speech, not the full BYU Speeches collection.";
 
       const persisted = await persistConversationExchange(supabase, user.id, {
         conversationId: rawConversationId,
@@ -129,12 +133,13 @@ export async function POST(request: Request) {
       fetch,
       request.signal,
     );
+    const answerText = removeInlineCitations(screened.answer);
 
     const persisted = await persistConversationExchange(supabase, user.id, {
       conversationId: rawConversationId,
       expectedNextIndex,
       question: trimmedQuestion,
-      answer: screened.answer,
+      answer: answerText,
       citationChunkIds: screened.citations.map((citation) => citation.chunkId),
     });
 
@@ -146,7 +151,7 @@ export async function POST(request: Request) {
             `<meta>${JSON.stringify({
               conversationId: persisted.conversationId,
               citations: screened.citations,
-            })}</meta>${screened.answer}`,
+            })}</meta>${answerText}`,
           ),
         );
         controller.close();
@@ -161,6 +166,12 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
+    if (isOpenAIAuthenticationError(error)) {
+      return Response.json(
+        { error: "OpenAI authentication failed. Check the server API key; for local development, restart with npm run dev to use .env.local instead of an inherited key." },
+        { status: 503 },
+      );
+    }
     if (error instanceof RangeError) {
       return Response.json({ error: error.message }, { status: 400 });
     }

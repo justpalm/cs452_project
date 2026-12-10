@@ -1,7 +1,8 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 // AI-assisted: see AI-ATTRIBUTION-GEMINI.md
 import type { ChatCitation } from "./read-chat-response.ts";
 
-export type SourceType = "scripture" | "byu_speech";
+export type { SourceFilter as SourceType } from "../../lib/source-filters.ts";
 export type ConversationType = "balanced" | "research";
 
 export type ChatExchange = {
