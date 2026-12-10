@@ -74,3 +74,45 @@ until the work has been reviewed personally.
   - `npm run build` passed (`next build` generated `/`, `/api/chat`, `/api/conversations`, `/api/conversations/[id]`, `/login`, `/auth/confirm`, `/status`, `/api/health`, `/api/health/database`).
   - `npm test`: 93/94 passed (including all 5 new tests in `src/server/history/history.test.mjs` and all 3 tests in `src/features/chat/read-chat-response.test.mjs`); 1 pre-existing failure in `src/server/ingestion/embeddings.test.mjs` due to missing gitignored `data/samples/` in this worktree.
 - Review: TODO
+
+## 2026-12-10: Color theme system (Forest default + 5 selectable themes)
+
+- Tool: Gemini (Antigravity).
+- Task: Set up `color_theme` worktree (`npm ci` in `frontend/`), replace hardcoded green UI colors with semantic CSS theme tokens in `globals.css` keeping the existing green palette (`Forest`) as default, add 5 selectable themes (`Sapphire`, `Ocean`, `Midnight`, `Parchment`, `Garnet`), add a collapsible, stationary-anchor `ThemeSwitcher` with staggered spring expand/collapse animation and `localStorage` persistence + pre-paint init script across `/`, `/login`, and `/status`, refine the top-left sidebar wordmark and remove the top "Current corpus" notice banner in `ChatWorkspace`, and update focus outlines and shadcn surface/primary tokens while preserving auth and history behavior.
+- Files changed:
+  - [frontend/package.json](frontend/package.json)
+  - [frontend/src/lib/theme.ts](frontend/src/lib/theme.ts)
+  - [frontend/src/lib/theme.test.mjs](frontend/src/lib/theme.test.mjs)
+  - [frontend/src/app/globals.css](frontend/src/app/globals.css)
+  - [frontend/src/app/layout.tsx](frontend/src/app/layout.tsx)
+  - [frontend/src/components/theme-switcher.tsx](frontend/src/components/theme-switcher.tsx)
+  - [frontend/src/features/auth/login-form.tsx](frontend/src/features/auth/login-form.tsx)
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx)
+  - [frontend/src/app/status/page.tsx](frontend/src/app/status/page.tsx)
+  - [AI-ATTRIBUTION-GEMINI.md](AI-ATTRIBUTION-GEMINI.md)
+- Validation:
+  - `npm ci --no-audit --no-fund` in `frontend/` exited 0 (575 packages installed).
+  - `npm run lint` passed (0 errors, 4 pre-existing script warnings).
+  - `npm run typecheck` passed.
+  - `npm test`: 96/97 passed (including all 3 new tests in `src/lib/theme.test.mjs`); 1 pre-existing failure in `src/server/ingestion/embeddings.test.mjs` due to missing gitignored `data/samples/moroni-7/chunks.json` in this worktree.
+  - `npm run build` passed.
+- Review: TODO
+
+
+## 2026-12-10: Workspace polish & 500-char prompt cap
+
+- Tool: Gemini (Antigravity).
+- Task: Remove the duplicate `Grounded · Balanced` header pill in `ChatWorkspace`, add a sticky top header (`sticky top-0 z-10`) displaying the active conversation title on the left when a conversation is open while keeping `ThemeSwitcher` anchored at the top of `<main>` (`absolute top-3.5`) so it does not scroll with the conversation, add `MAX_QUESTION_LENGTH = 500` enforced in both `ChatWorkspace` (with a live `X / 500` counter) and `POST /api/chat`, convert source checkboxes into compact `aria-pressed` pill toggles with conditional empty-source help text, condense the sidebar account footer into two rows, replace the single example card with 3 starter prompt chips, and update `icon.svg` to the default Forest green (`#254e42`).
+- Files changed:
+  - [frontend/src/features/chat/exchanges.ts](frontend/src/features/chat/exchanges.ts)
+  - [frontend/src/app/api/chat/route.ts](frontend/src/app/api/chat/route.ts)
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx)
+  - [frontend/src/app/icon.svg](frontend/src/app/icon.svg)
+  - [AI-ATTRIBUTION-GEMINI.md](AI-ATTRIBUTION-GEMINI.md)
+- Validation:
+  - `npm run lint` passed (0 errors, 4 pre-existing script warnings).
+  - `npm run typecheck` passed.
+  - `npm test`: 96/97 passed; 1 pre-existing failure in `src/server/ingestion/embeddings.test.mjs` due to missing gitignored `data/samples/moroni-7/chunks.json` in this worktree.
+  - `npm run build` passed.
+  - Live browser check at `http://localhost:3002/` (`1280×800`) confirmed header cleanup, 3 starter chips + `0 / 500` → `47 / 500` counter, `aria-pressed` source pill toggles + empty-selection warning, and compact two-row sidebar footer.
+- Review: TODO
