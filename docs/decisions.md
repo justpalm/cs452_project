@@ -1,5 +1,16 @@
 # Architecture decisions
 
+## Imported: remaining Standard Works (2026-12-09)
+
+Following user approval, the additive script imported four whole-work publications
+and 12,275 saved real vectors. Hosted totals are six publications / 14,574 active
+chunks. Exact prior-corpus fingerprints were preserved. Numbered verses store
+null anchors under new parser ID 6; paragraph anchors remain unchanged. Stable
+chunk IDs, hashes and embedding inputs were retained, so no re-embedding occurred.
+The repeat-safe CLI validates checkpoints offline, then performs typed insert-only
+transactions with conflict rejection and receipts; no retirement-capable RPC is
+used. The requested data-layout review has been completed, not left as a blocker.
+
 ## Verified: whole-work database and expansion readiness (2026-12-09)
 
 The user confirmed the live database's whole-work design is authoritative.

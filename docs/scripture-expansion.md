@@ -1,5 +1,42 @@
 # D&C, Pearl of Great Price and KJV import
 
+## Imported into Supabase — 2026-12-09
+
+User approved the layout and import. The deterministic additive importer inserted
+and verified all 12,275 new chunks using completed vectors, with no new provider
+calls. Supabase totals: six publications / 14,574 populated active chunks. Prior
+publication/chunk fingerprints match the pre-import baseline exactly.
+
+Numbered verse records use null anchors and new immutable parser ID 6; paragraph
+records retain anchors/parser 5. Text, chunk UUIDs, vector inputs and completed
+embedding checkpoints are unchanged. The v3 null-vector record preparation is
+separate from preserved v2 files, SHA-256
+`134f9b3a987b4333fd93d9309cae017f5575a682b5244bba19a523babe151166`.
+
+From `frontend`:
+
+```powershell
+npm run scriptures:import -- --check   # Offline source/checkpoint validation
+npm run scriptures:import -- --run     # Add missing exact rows; conflicts stop
+npm run scriptures:verify:hosted       # Read-only corpus/retrieval verification
+```
+
+The importer uses atomic transactions of at most 100 chunks and typed temporary
+tables to compare exact stored values, including pgvector's float32 conversion.
+No updates, deletes, retirement or re-embedding; repeats insert no duplicate IDs.
+It does not call the retirement-capable import RPC. Local PostgreSQL trials cover
+no-op repeats, conflicting-row rollback and existing-data preservation. Receipts
+and the baseline are under ignored `data/imports/standard-works-v3/`.
+
+Final hosted verification passed all work totals, null verse anchors, retained
+paragraph anchors and prior-corpus fingerprints. Seven saved-passage-vector
+probes (D&C 121, Moses 1, Genesis 1, John 3, Declaration 2, Facsimile 2 and the
+Cowdery account) each returned the target at rank 1; source hashes and citation
+links resolved correctly. These are deterministic storage/resolution checks,
+not a natural-language relevance or generated-answer evaluation.
+
+The earlier review-pending sections below are historical, not the current status.
+
 ## Current status — 2026-12-09
 
 Retrieval uses the live whole-work `search_chunks` RPC. Canonical citations now

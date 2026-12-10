@@ -35,6 +35,12 @@ or make an unimplemented adapter a working importer.
 
 ### Confirmed authorization (2026-12-05)
 
+On 2026-12-09 the user approved the reviewed whole-work D&C/PGP/OT/NT layout
+and authorized its Supabase import and verification using completed embeddings.
+Use null stored anchors for numbered verses; retain verified anchors for prose.
+Reuse existing vectors, pinned sources and deterministic importer/checks. This
+does not authorize new source collection or repeated paid embedding runs.
+
 The user confirmed that course AI use and source-processing permissions are
 granted for this project. Do not repeatedly ask for the course AI-use policy or
 reconfirm these permissions for the authorized work. This is the user's

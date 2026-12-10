@@ -1,5 +1,24 @@
 # Development roadmap
 
+## Remaining Standard Works imported — 2026-12-09
+
+- **Current milestone:** Milestones 3–5; expanded stored scripture corpus.
+- **Completed work:** Inserted and verified four publications / 12,275 saved
+  vectors; hosted totals six publications / 14,574 active chunks. Prior corpus
+  fingerprints unchanged. All 12,275 passages resolved/cited offline. Disposable
+  SQL trials passed insert/repeat/conflict rollback checks; 85 tests, typecheck,
+  build and targeted lint passed. Seven hosted saved-vector probes returned the
+  expected targets at rank 1 with verified text/citation links. No new paid calls
+  or source downloads.
+- **Architectural decisions:** Numeric verse bounds replace stored verse anchors
+  (new parser 6); prose retains verified anchors. Preserve vector IDs and original
+  preparations. Deterministic insert-only batches, receipts and reusable CLI checks.
+- **Blockers:** No remaining import blocker. Full-repo lint retains the unrelated
+  existing chat-workspace error and four script warnings; student review TODO.
+- **Next steps:** Evaluate natural-language retrieval and answer/citation quality
+  across the expanded corpus; deterministic storage checks do not establish that
+  broader quality. Earlier import-review blockers below are historical.
+
 ## Expansion embeddings ready; import awaits layout review — 2026-12-09
 
 - **Current milestone:** Milestones 3–5; integrate remaining Standard Works.

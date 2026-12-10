@@ -24,6 +24,8 @@
     "sample:search": "node --conditions=react-server scripts/search-samples.mjs",
     "sample:search:test": "node --conditions=react-server scripts/check-sample-search.mjs",
     "sample:evaluate": "node --conditions=react-server scripts/evaluate-retrieval.mjs",
+    "scriptures:verify:hosted": "node --conditions=react-server scripts/verify-scripture-import.mjs",
+    "scriptures:import": "node --conditions=react-server scripts/import-scripture-expansion.mjs",
     "scriptures:embed": "node --conditions=react-server scripts/embed-scripture-expansion.mjs",
     "scriptures:verify": "node --conditions=react-server scripts/check-expansion-integration.mjs",
     "scriptures:database:test": "node --conditions=react-server scripts/check-expansion-database.mjs",

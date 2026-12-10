@@ -30,7 +30,9 @@ for (const [i, chunk] of records.content_chunks.entries()) {
     contextStartUnit: first, contextEndUnit: last,
   }]);
   assert.match(result[0].url, /^https:\/\/www\.churchofjesuschrist\.org\/study\/scriptures\//);
-  assert.ok(result[0].url.endsWith(`#${chunk.start_anchor}`));
+  assert.ok(result[0].url.endsWith(`#${chunk.chunking_version === 1 ? `p${chunk.start_unit}` : chunk.start_anchor}`));
+  if (chunk.chunking_version === 1) assert.equal(chunk.start_anchor, null);
+  else assert.ok(chunk.start_anchor);
 }
 console.log(JSON.stringify({ resolvedAndCited: records.inputs.length, validatedRealVectors: vectors, providerTokens: tokens,
   databaseWrites: 0, providerRequests: 0 }));

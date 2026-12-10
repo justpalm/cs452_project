@@ -3,6 +3,11 @@ import "server-only";
 
 // Independent immutable ID spaces. Never redefine an assigned ID.
 export const parsers = Object.freeze({
+  6: Object.freeze({
+    source: "Retained expansion numbered verses; numeric locators without stored anchors",
+    sourceSha256: "7fba2e71abb4ec71c86c3ba28dc792b5a1838f0c19cf34642e6d0e88de2d762f",
+    rules: "Parser 4 text/exclusions unchanged; retained source keeps HTML anchors, but persisted/runtime verse units have null anchors; citations derive pN from validated verse bounds; hashes, embedding inputs and stable chunk IDs unchanged",
+  }),
   4: Object.freeze({
     source: "Retained English D&C, PGP, OT and NT verse pages",
     sourceSha256: "7fba2e71abb4ec71c86c3ba28dc792b5a1838f0c19cf34642e6d0e88de2d762f",

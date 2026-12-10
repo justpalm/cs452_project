@@ -62,8 +62,8 @@ export function expansionRecords(plan: ExpansionPlan) {
       const id = stableWorkId(`expansion-v2:${page.path}:${draft.unitKind}:${draft.start_anchor}:${draft.end_anchor}`);
       content_chunks.push({ id, publication_id: work.id, book, chapter,
         start_unit: draft.start_unit, end_unit: draft.end_unit,
-        start_anchor: draft.start_anchor, end_anchor: draft.end_anchor,
-        embedding: null, content_hash: draft.contentHash, parser_version: paragraph ? 5 : 4,
+        start_anchor: paragraph ? draft.start_anchor : null, end_anchor: paragraph ? draft.end_anchor : null,
+        embedding: null, content_hash: draft.contentHash, parser_version: paragraph ? 5 : 6,
         chunking_version: paragraph ? 3 : 1, embedding_model: paragraph ? 3 : 1,
         created_at: workCreatedAt, retired_at: null });
       inputs.push({ chunkId: id, text: draft.text, configurationId: paragraph ? 3 : 1, tokens: draft.tokens });
@@ -79,7 +79,7 @@ export function expansionStreams(page: ExpansionPlan["pages"][number], collected
   const primary = searchableUnits(collected.units, excluded);
   const supplemental = searchableUnits(collected.supplements, excluded);
   const special = page.path.includes("/od/") || page.path.includes("/fac-");
-  if (primary.length) streams.push({ units: primary, chunker: special ? paragraphChunkingStrategy : scriptureChunkingStrategy, parserVersion: special ? 5 : 4 });
+  if (primary.length) streams.push({ units: special ? primary : primary.map(u => ({ ...u, anchor: null })), chunker: special ? paragraphChunkingStrategy : scriptureChunkingStrategy, parserVersion: special ? 5 : 6 });
   if (supplemental.length) streams.push({ units: supplemental, chunker: paragraphChunkingStrategy, parserVersion: 5 });
   return streams;
 }

@@ -1151,3 +1151,63 @@ until the work has been reviewed personally.
   credential display/inspection or repeat passage embedding. Import intentionally
   waits for the user's requested data-layout walkthrough/review.
 - Review: TODO
+
+
+## 2026-12-09: Import remaining Standard Works into Supabase
+
+- Tool: OpenAI Codex using import-source-material and Supabase Postgres guidance.
+- Task: Apply the accepted null-anchor verse policy, deterministically import the
+  approved four-work corpus using saved embeddings, and verify preservation/search.
+- Files changed: AGENTS.md, README.md, frontend/package.json,
+  frontend/src/server/ingestion/registry.ts,
+  frontend/src/server/ingestion/work-corpus.ts,
+  frontend/src/server/retrieval/question-search.ts,
+  frontend/scripts/prepare-expansion-records.mjs,
+  frontend/scripts/check-expansion-integration.mjs,
+  frontend/scripts/check-expansion-database.mjs,
+  docs/scripture-expansion.md, docs/decisions.md, docs/roadmap.md,
+  AI-ATTRIBUTION.md; installed skill reference
+  C:/Users/palme/.codex/skills/import-source-material/references/gospel-library-ai.md.
+- Files created: frontend/scripts/expansion-import-sql.mjs,
+  frontend/scripts/import-scripture-expansion.mjs,
+  frontend/scripts/verify-scripture-import.mjs. No deletions.
+- Work: Added immutable parser 6 for null stored verse anchors without changing
+  text, chunk IDs, hashes or vector inputs; prose retains verified anchors.
+  Saved separate ignored standard-works-records-v3.json (originals preserved).
+  Validated all completed real checkpoints; inserted 12,275 chunks in atomic
+  insert-only batches. Conflicting typed rows fail; exact repeats are no-ops;
+  no updates, retirement, deletes or new embedding calls. Receipts and baseline
+  saved under ignored data/imports/standard-works-v3/.
+- Hosted result: six publications and 14,574 populated active chunks. Existing
+  two-publication/2,299-chunk row fingerprints are unchanged. New counts: D&C
+  1,272; PGP 233; OT 8,035; NT 2,735. No new source acquisition or schema migration.
+- Validation: 85 Node tests, typecheck and production build passed. Targeted lint
+  passed; full lint retains the unrelated pre-existing chat-workspace apostrophe
+  error and four warnings. Disposable PostgreSQL tests passed insertion, no-op
+  repeat, conflicting-row rollback and existing-data preservation. All 12,275
+  chunks still resolve/cite correctly offline. Hosted checks passed totals,
+  anchor policy, source hashes and seven saved-vector retrieval probes, each rank
+  1, including declarations, facsimiles and Cowdery prose. No LLM evaluation or
+  generated-answer quality claim; natural-language/user review remains separate.
+- Review: TODO
+
+
+## 2026-12-09: Shorten and refine reusable import skill
+
+- Tool: OpenAI Codex using skill-creator and update-skills guidance.
+- Task: Capture the user's approved efficiency improvements without implementing
+  an unsolicited runner refactor or repeating an import.
+- Files changed: installed skill SKILL.md and references/gospel-library-ai.md under
+  C:/Users/palme/.codex/skills/import-source-material/; AI-ATTRIBUTION.md.
+  No deletions, application changes, migrations, provider calls or database writes.
+- Changes: Live-schema inspection before planning; ERD retained as design intent;
+  settle source policies together; one canonical import manifest; shared machinery
+  plus source adapters; staged/resumable commands; brief milestone reporting.
+  Removed chronology, stale blockers and duplicated run counts. Clearly distinguish
+  the preferred future orchestrator from current fixed-source commands. Preserved
+  authorization, paid-outcome, conflict, provenance and independent-validation guards.
+- Validation: Skill plus reference reduced from 1,870 to 793 whitespace-delimited
+  words (not model tokens). Existing js-yaml validated frontmatter and metadata;
+  checked naming, reference links and documented package commands. No app test
+  rerun needed for skill/documentation-only edits. Unrelated changes preserved.
+- Review: TODO
