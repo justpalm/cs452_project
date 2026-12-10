@@ -24,6 +24,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { deriveTitlePreview, MAX_CONVERSATION_TITLE_LENGTH, messagesToExchanges } from "./exchanges";
 import { readChatResponse, type ChatCitation } from "./read-chat-response";
@@ -50,7 +51,7 @@ const exampleQuestion = "How can following Jesus Christ change my heart?";
 function AnswerText({ text, citations }: { text: string; citations: ChatCitation[] }) {
   const parts = text.split(/(\[citation:[^\]]+\])/g);
   return (
-    <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-[#4b6155]">
+    <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-study-ink-body">
       {parts.map((part, index) => {
         const match = /^\[citation:(.+)\]$/.exec(part);
         if (!match) return <span key={index}>{part}</span>;
@@ -62,7 +63,7 @@ function AnswerText({ text, citations }: { text: string; citations: ChatCitation
             href={citation.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-1 inline-flex align-baseline text-[#315b43] underline decoration-[#aebdaa] underline-offset-4 hover:text-[#244a35]"
+            className="ml-1 inline-flex align-baseline text-study-accent underline decoration-study-accent-decoration underline-offset-4 hover:text-study-accent-hover"
           >
             {citation.locator}
             <ExternalLink className="ml-1 size-3" aria-hidden="true" />
@@ -483,14 +484,14 @@ export function ChatWorkspace({
   }
 
   return (
-    <div className="study-workspace min-h-svh bg-[#fafbf9] text-[#243d36] md:grid md:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="study-workspace min-h-svh bg-study-bg text-study-ink md:grid md:grid-cols-[260px_minmax(0,1fr)]">
       <a
         href="#study-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-white focus:p-3"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:bg-study-surface focus:p-3 focus:text-study-ink"
       >
         Skip to conversation
       </a>
-      <div className="flex items-center justify-between border-b bg-[#edf2ee] p-4 md:hidden">
+      <div className="flex items-center justify-between border-b border-study-sidebar-border bg-study-sidebar p-4 md:hidden">
         <span className="flex items-center gap-2 font-semibold">
           <BookOpen aria-hidden="true" className="size-5" /> Gospel Library AI
         </span>
@@ -507,25 +508,25 @@ export function ChatWorkspace({
       <aside
         id="conversation-sidebar"
         aria-label="Study sidebar"
-        className={`${historyOpen ? "flex" : "hidden"} flex-col border-r border-[#dce5de] bg-[#edf2ee] p-5 md:sticky md:top-0 md:flex md:h-svh`}
+        className={`${historyOpen ? "flex" : "hidden"} flex-col border-r border-study-sidebar-border bg-study-sidebar p-5 md:sticky md:top-0 md:flex md:h-svh`}
       >
         <div className="mb-9 hidden items-center gap-3 md:flex">
-          <span className="flex size-10 items-center justify-center rounded-xl bg-[#254e42] text-white">
+          <span className="flex size-10 items-center justify-center rounded-xl bg-study-primary text-white">
             <BookOpen className="size-5" aria-hidden="true" />
           </span>
           <span className="text-sm font-semibold leading-5">
             Gospel Library{" "}
-            <span className="block font-normal text-[#5c7066]">AI study workspace</span>
+            <span className="block font-normal text-study-ink-muted">AI study workspace</span>
           </span>
         </div>
         <Button
           onClick={newConversation}
-          className="h-11 w-full justify-start gap-2 bg-[#254e42] px-4 text-white hover:bg-[#1c3c32]"
+          className="h-11 w-full justify-start gap-2 bg-study-primary px-4 text-white hover:bg-study-primary-hover"
         >
           <Plus className="size-4" aria-hidden="true" /> New conversation
         </Button>
         <nav aria-label="Conversation history" className="mt-8 min-h-0 flex-1 overflow-y-auto">
-          <h2 className="mb-3 px-2 text-[11px] font-semibold tracking-[0.14em] text-[#62736a] uppercase">
+          <h2 className="mb-3 px-2 text-[11px] font-semibold tracking-[0.14em] text-study-ink-muted uppercase">
             Your conversations
           </h2>
           {sidebarError && (
@@ -537,7 +538,7 @@ export function ChatWorkspace({
             </p>
           )}
           {conversations.length === 0 ? (
-            <p className="px-2 text-xs text-[#62736a]">No saved conversations yet.</p>
+            <p className="px-2 text-xs text-study-ink-muted">No saved conversations yet.</p>
           ) : (
             <ul className="space-y-1">
               {conversations.map((conversation) => {
@@ -549,7 +550,7 @@ export function ChatWorkspace({
 
                 if (isEditing) {
                   return (
-                    <li key={conversation.id} className="rounded-lg bg-white p-1.5 shadow-sm">
+                    <li key={conversation.id} className="rounded-lg bg-study-surface p-1.5 shadow-sm">
                       <form
                         onSubmit={(event) => {
                           event.preventDefault();
@@ -572,13 +573,13 @@ export function ChatWorkspace({
                           maxLength={MAX_CONVERSATION_TITLE_LENGTH}
                           disabled={isBusy}
                           aria-label="Rename conversation"
-                          className="min-w-0 flex-1 rounded border border-[#cad7c7] bg-[#fafbf9] px-2 py-1 text-xs text-[#243d36] outline-none focus:border-[#315b43]"
+                          className="min-w-0 flex-1 rounded border border-study-input-border bg-study-bg px-2 py-1 text-xs text-study-ink outline-none focus:border-study-accent"
                         />
                         <button
                           type="submit"
                           disabled={isBusy}
                           aria-label="Save title"
-                          className="rounded p-1.5 text-[#315b43] hover:bg-[#eef3e9] disabled:opacity-50"
+                          className="rounded p-1.5 text-study-accent hover:bg-study-surface-tint disabled:opacity-50"
                         >
                           <Check className="size-3.5" aria-hidden="true" />
                         </button>
@@ -590,7 +591,7 @@ export function ChatWorkspace({
                             setSidebarError("");
                           }}
                           aria-label="Cancel rename"
-                          className="rounded p-1.5 text-[#62736a] hover:bg-[#eef3e9] disabled:opacity-50"
+                          className="rounded p-1.5 text-study-ink-muted hover:bg-study-surface-tint disabled:opacity-50"
                         >
                           <X className="size-3.5" aria-hidden="true" />
                         </button>
@@ -623,7 +624,7 @@ export function ChatWorkspace({
                           disabled={isBusy}
                           onClick={() => setConfirmDeleteId(null)}
                           aria-label="Cancel delete"
-                          className="rounded px-2 py-1 text-[11px] font-medium text-[#586d62] hover:bg-white/80 disabled:opacity-50"
+                          className="rounded px-2 py-1 text-[11px] font-medium text-study-ink-muted hover:bg-study-surface/80 disabled:opacity-50"
                         >
                           Cancel
                         </button>
@@ -635,8 +636,8 @@ export function ChatWorkspace({
                 return (
                   <li
                     key={conversation.id}
-                    className={`group flex items-center gap-1 rounded-lg transition-colors hover:bg-white/70 ${
-                      isActive ? "bg-white shadow-sm" : ""
+                    className={`group flex items-center gap-1 rounded-lg transition-colors hover:bg-study-surface/70 ${
+                      isActive ? "bg-study-surface shadow-sm" : ""
                     }`}
                   >
                     <button
@@ -644,7 +645,7 @@ export function ChatWorkspace({
                       onClick={() => void openConversation(conversation.id)}
                       aria-current={isActive ? "page" : undefined}
                       className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm ${
-                        isActive ? "font-medium text-[#243d36]" : "text-[#586d62]"
+                        isActive ? "font-medium text-study-ink" : "text-study-ink-muted"
                       }`}
                     >
                       <MessageSquare className="size-4 shrink-0" aria-hidden="true" />
@@ -661,7 +662,7 @@ export function ChatWorkspace({
                         type="button"
                         onClick={() => startRename(conversation)}
                         aria-label={`Rename ${conversation.title}`}
-                        className="rounded p-1.5 text-[#62736a] hover:bg-[#e5ede7] hover:text-[#243d36]"
+                        className="rounded p-1.5 text-study-ink-muted hover:bg-study-surface-user hover:text-study-ink"
                       >
                         <Pencil className="size-3.5" aria-hidden="true" />
                       </button>
@@ -673,7 +674,7 @@ export function ChatWorkspace({
                           setConfirmDeleteId(conversation.id);
                         }}
                         aria-label={`Delete ${conversation.title}`}
-                        className="rounded p-1.5 text-[#62736a] hover:bg-[#f5e6e6] hover:text-[#8c3d3d]"
+                        className="rounded p-1.5 text-study-ink-muted hover:bg-[#f5e6e6] hover:text-[#8c3d3d]"
                       >
                         <Trash2 className="size-3.5" aria-hidden="true" />
                       </button>
@@ -684,20 +685,20 @@ export function ChatWorkspace({
             </ul>
           )}
         </nav>
-        <div className="mt-8 border-t border-[#d5dfd7] pt-5 text-xs leading-5 text-[#5c7066]">
-          <p className="mb-1 truncate font-semibold text-[#354f42]" title={displayName}>
+        <div className="mt-8 border-t border-study-sidebar-divider pt-5 text-xs leading-5 text-study-ink-muted">
+          <p className="mb-1 truncate font-semibold text-study-ink-strong" title={displayName}>
             {displayName}
           </p>
-          <p className="mb-3 text-[11px] text-[#62736a]">Signed in</p>
+          <p className="mb-3 text-[11px] text-study-ink-muted">Signed in</p>
           <div className="flex items-center justify-between gap-2">
-            <Link href="/status" className="underline underline-offset-4 hover:text-[#243d36]">
+            <Link href="/status" className="underline underline-offset-4 hover:text-study-ink">
               Application status
             </Link>
             <button
               type="button"
               onClick={() => void handleSignOut()}
               disabled={signingOut}
-              className="inline-flex items-center gap-1 font-medium text-[#354f42] underline underline-offset-4 hover:text-[#243d36] disabled:opacity-50"
+              className="inline-flex items-center gap-1 font-medium text-study-ink-strong underline underline-offset-4 hover:text-study-ink disabled:opacity-50"
             >
               <LogOut className="size-3.5" aria-hidden="true" />
               {signingOut ? "Signing out..." : "Sign out"}
@@ -706,8 +707,8 @@ export function ChatWorkspace({
         </div>
       </aside>
       <main id="study-main" className="min-w-0" tabIndex={-1}>
-        <header className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-[#e4e9e3] px-5 py-4 sm:px-9">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d5dfd2] bg-[#f0f4e9] px-3 py-1.5 text-xs font-medium">
+        <header className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-study-border px-5 py-4 sm:px-9">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-study-surface-tint-border bg-study-surface-tint px-3 py-1.5 text-xs font-medium">
             <Scale className="size-3.5" aria-hidden="true" /> Grounded ·{" "}
             {selected.length === 2
               ? "Balanced"
@@ -715,25 +716,26 @@ export function ChatWorkspace({
                 ? "Book of Mormon"
                 : "BYU Speech"}
           </span>
+          <ThemeSwitcher />
         </header>
         <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-4xl flex-col px-5 sm:px-9">
-          <p className="mt-5 rounded-lg border border-dashed border-[#d8dfd5] px-4 py-3 text-xs leading-5 text-[#647167]">
+          <p className="mt-5 rounded-lg border border-dashed border-study-border-dashed px-4 py-3 text-xs leading-5 text-study-ink-muted">
             Current corpus: the full Book of Mormon and Dieter F. Uchtdorf&apos;s 2025 BYU speech.
             The rest of the Standard Works and the BYU Speeches collection are not included.
           </p>
           {isFetchingActive ? (
             <section className="flex flex-1 items-center justify-center py-12" aria-live="polite">
-              <p className="text-sm text-[#65746b]">Loading conversation...</p>
+              <p className="text-sm text-study-ink-muted">Loading conversation...</p>
             </section>
           ) : activeExchanges.length === 0 ? (
             <section
               className="flex flex-1 flex-col justify-center py-12 sm:py-16"
               aria-labelledby="welcome-title"
             >
-              <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-[#d7e2d7] bg-[#eef3eb]">
-                <Sprout className="size-6 text-[#527354]" aria-hidden="true" />
+              <div className="mb-6 flex size-12 items-center justify-center rounded-2xl border border-study-surface-tint-border bg-study-surface-tint">
+                <Sprout className="size-6 text-study-accent-icon" aria-hidden="true" />
               </div>
-              <p className="mb-3 text-[11px] font-semibold tracking-[0.2em] text-[#74816a] uppercase">
+              <p className="mb-3 text-[11px] font-semibold tracking-[0.2em] text-study-ink-subtle uppercase">
                 Welcome to your study space
               </p>
               <h1
@@ -742,9 +744,9 @@ export function ChatWorkspace({
               >
                 Seek learning.
                 <br />
-                <span className="text-[#6d8068]">By study, and also by faith</span>
+                <span className="text-study-ink-subtle">By study, and also by faith</span>
               </h1>
-              <p className="mt-5 max-w-lg text-sm leading-7 text-[#65746b]">
+              <p className="mt-5 max-w-lg text-sm leading-7 text-study-ink-muted">
                 Ask about charity, prayer, joy, sorrow, or Christ&apos;s transforming influence.
                 Answers use only verified passages from the selected retained sources.
               </p>
@@ -754,10 +756,10 @@ export function ChatWorkspace({
                   setDraft(exampleQuestion);
                   inputRef.current?.focus();
                 }}
-                className="mt-8 flex max-w-lg items-center justify-between gap-4 rounded-xl border border-[#dce4d8] bg-white p-5 text-left text-sm leading-6 shadow-sm transition-colors hover:bg-[#f1f5ee]"
+                className="mt-8 flex max-w-lg items-center justify-between gap-4 rounded-xl border border-study-border bg-study-surface p-5 text-left text-sm leading-6 shadow-sm transition-colors hover:bg-study-surface-hover"
               >
                 <span>
-                  <span className="mb-1 block text-[10px] font-semibold tracking-widest text-[#77836c] uppercase">
+                  <span className="mb-1 block text-[10px] font-semibold tracking-widest text-study-ink-subtle uppercase">
                     Try the example
                   </span>
                   {exampleQuestion}
@@ -771,8 +773,8 @@ export function ChatWorkspace({
               {activeExchanges.map((exchange) => (
                 <article key={exchange.id} className="space-y-6">
                   {exchange.question && (
-                    <div className="ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-[#e9efea] px-5 py-4">
-                      <h2 className="mb-1 text-xs font-semibold text-[#627268]">You</h2>
+                    <div className="ml-auto max-w-[90%] rounded-2xl rounded-tr-sm bg-study-surface-user px-5 py-4">
+                      <h2 className="mb-1 text-xs font-semibold text-study-ink-muted">You</h2>
                       <p className="whitespace-pre-wrap break-words text-sm leading-7 [overflow-wrap:anywhere]">
                         {exchange.question}
                       </p>
@@ -785,7 +787,7 @@ export function ChatWorkspace({
                     {exchange.answer ? (
                       <AnswerText text={exchange.answer} citations={exchange.citations} />
                     ) : (
-                      <p className="mt-3 text-sm text-[#6b7568]">
+                      <p className="mt-3 text-sm text-study-ink-muted">
                         {loading ? "Searching and preparing a response..." : "No response was produced."}
                       </p>
                     )}
@@ -796,9 +798,9 @@ export function ChatWorkspace({
                         </h3>
                         <div className="grid gap-3 sm:grid-cols-2">
                           {exchange.citations.map((source, index) => (
-                            <Card key={source.chunkId} className="bg-white shadow-none ring-[#dce4d8]">
+                            <Card key={source.chunkId} className="bg-study-surface shadow-none ring-study-border">
                               <CardContent>
-                                <p className="mb-2 text-[10px] font-semibold tracking-widest text-[#708068] uppercase">
+                                <p className="mb-2 text-[10px] font-semibold tracking-widest text-study-ink-subtle uppercase">
                                   {index + 1} /{" "}
                                   {sourceOptions.find((option) => option.id === source.source)?.label}
                                 </p>
@@ -806,13 +808,13 @@ export function ChatWorkspace({
                                   href={source.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-start gap-2 text-sm font-semibold leading-6 underline decoration-[#b2c0ab] underline-offset-4 hover:text-[#567c43]"
+                                  className="inline-flex items-start gap-2 text-sm font-semibold leading-6 underline decoration-study-accent-decoration underline-offset-4 hover:text-study-accent-icon"
                                 >
                                   {source.title}
                                   <ExternalLink className="mt-1 size-3 shrink-0" aria-hidden="true" />
                                   <span className="sr-only"> (opens in a new tab)</span>
                                 </a>
-                                <p className="mt-2 text-xs leading-5 text-[#6b786b]">
+                                <p className="mt-2 text-xs leading-5 text-study-ink-muted">
                                   {source.locator}
                                 </p>
                               </CardContent>
@@ -857,8 +859,8 @@ export function ChatWorkspace({
                     key={source.id}
                     className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
                       selected.includes(source.id)
-                        ? "border-[#b8cbb6] bg-[#eef3e9]"
-                        : "border-[#dce4d8] bg-white text-[#647167]"
+                        ? "border-study-surface-tint-border bg-study-surface-tint"
+                        : "border-study-border bg-study-surface text-study-ink-muted"
                     }`}
                   >
                     <input
@@ -871,11 +873,11 @@ export function ChatWorkspace({
                             : [...current, source.id],
                         )
                       }
-                      className="size-4 accent-[#315b43]"
+                      className="size-4 accent-study-accent"
                     />
                     <span>
                       {source.label}
-                      <span className="ml-1 text-[10px] text-[#647167]"> {source.detail}</span>
+                      <span className="ml-1 text-[10px] text-study-ink-muted"> {source.detail}</span>
                     </span>
                   </label>
                 ))}
@@ -886,7 +888,7 @@ export function ChatWorkspace({
                 event.preventDefault();
                 void send();
               }}
-              className="rounded-2xl border border-[#cad7c7] bg-white p-3 shadow-[0_4px_20px_#314e3410] focus-within:ring-2 focus-within:ring-[#91ab83]"
+              className="rounded-2xl border border-study-input-border bg-study-surface p-3 shadow-[0_4px_20px_var(--study-shadow-color)] focus-within:ring-2 focus-within:ring-study-ring"
             >
               <label htmlFor="question" className="sr-only">
                 Your study question
@@ -906,20 +908,20 @@ export function ChatWorkspace({
                     void send();
                   }
                 }}
-                className="block max-h-48 min-h-16 w-full resize-y bg-transparent p-2 text-sm leading-6 outline-none placeholder:text-[#849082]"
+                className="block max-h-48 min-h-16 w-full resize-y bg-transparent p-2 text-sm leading-6 outline-none placeholder:text-study-ink-subtle"
               />
               <div className="flex items-center justify-between gap-2 pl-2">
-                <span className="flex items-center gap-1.5 text-xs text-[#5e705e]">
+                <span className="flex items-center gap-1.5 text-xs text-study-ink-muted">
                   <Scale className="size-3.5" aria-hidden="true" />{" "}
                   {selected.length === 2 ? "Balanced" : "Source-filtered"}{" "}
-                  <span className="hidden text-[#859080] sm:inline">· Verified passages</span>
+                  <span className="hidden text-study-ink-subtle sm:inline">· Verified passages</span>
                 </span>
                 {loading ? (
                   <Button
                     type="button"
                     onClick={cancel}
                     aria-label="Cancel response"
-                    className="size-10 rounded-xl bg-[#315b43] text-white hover:bg-[#264a35]"
+                    className="size-10 rounded-xl bg-study-accent text-white hover:bg-study-accent-hover"
                   >
                     <Square className="size-4" aria-hidden="true" />
                   </Button>
@@ -928,14 +930,14 @@ export function ChatWorkspace({
                     type="submit"
                     disabled={!canSend}
                     aria-label="Send question"
-                    className="size-10 rounded-xl bg-[#315b43] text-white hover:bg-[#264a35]"
+                    className="size-10 rounded-xl bg-study-accent text-white hover:bg-study-accent-hover"
                   >
                     <ArrowUp className="size-5" aria-hidden="true" />
                   </Button>
                 )}
               </div>
             </form>
-            <p id="composer-help" className="mt-2 text-[10px] leading-5 text-[#788172]">
+            <p id="composer-help" className="mt-2 text-[10px] leading-5 text-study-ink-subtle">
               Enter to send · Shift+Enter for a new line · Up to 2,000 characters · Saved to your
               account
             </p>

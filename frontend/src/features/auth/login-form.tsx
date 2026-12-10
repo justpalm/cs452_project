@@ -7,6 +7,7 @@ import { BookOpen, CheckCircle2, Mail } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 type AuthMode = "signin" | "signup";
@@ -130,28 +131,31 @@ export function LoginForm({ initialError }: { initialError?: string }) {
   }
 
   return (
-    <main className="study-workspace flex min-h-svh flex-col items-center justify-center bg-[#fafbf9] px-5 py-12 text-[#243d36]">
+    <main className="study-workspace flex min-h-svh flex-col items-center justify-center bg-study-bg px-5 py-12 text-study-ink">
+      <div className="mb-6 flex justify-center sm:fixed sm:top-5 sm:right-6 sm:mb-0">
+        <ThemeSwitcher />
+      </div>
       <div className="w-full max-w-md space-y-6">
         <div className="flex flex-col items-center text-center">
-          <span className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-[#254e42] text-white">
+          <span className="mb-4 flex size-12 items-center justify-center rounded-2xl bg-study-primary text-white">
             <BookOpen className="size-6" aria-hidden="true" />
           </span>
           <h1 className="font-serif text-3xl tracking-tight">Gospel Library AI</h1>
-          <p className="mt-2 text-sm text-[#5c7066]">
+          <p className="mt-2 text-sm text-study-ink-muted">
             Sign in to study scriptures and BYU speeches with saved conversation history.
           </p>
         </div>
 
-        <Card className="border-[#dce4d8] bg-white shadow-[0_4px_20px_#314e3410]">
+        <Card className="border-study-border bg-study-surface shadow-[0_4px_20px_var(--study-shadow-color)] ring-0">
           <CardContent className="space-y-5 pt-2">
-            <div className="grid grid-cols-2 gap-1 rounded-xl bg-[#edf2ee] p-1" role="tablist" aria-label="Authentication mode">
+            <div className="grid grid-cols-2 gap-1 rounded-xl bg-study-sidebar p-1" role="tablist" aria-label="Authentication mode">
               <button
                 type="button"
                 role="tab"
                 aria-selected={mode === "signin"}
                 onClick={() => switchMode("signin")}
                 className={`rounded-lg py-2 text-sm font-medium transition-colors ${
-                  mode === "signin" ? "bg-white text-[#243d36] shadow-sm" : "text-[#586d62] hover:text-[#243d36]"
+                  mode === "signin" ? "bg-study-surface text-study-ink shadow-sm" : "text-study-ink-muted hover:text-study-ink"
                 }`}
               >
                 Sign in
@@ -162,7 +166,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
                 aria-selected={mode === "signup"}
                 onClick={() => switchMode("signup")}
                 className={`rounded-lg py-2 text-sm font-medium transition-colors ${
-                  mode === "signup" ? "bg-white text-[#243d36] shadow-sm" : "text-[#586d62] hover:text-[#243d36]"
+                  mode === "signup" ? "bg-study-surface text-study-ink shadow-sm" : "text-study-ink-muted hover:text-study-ink"
                 }`}
               >
                 Create account
@@ -176,7 +180,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
             )}
 
             {infoMessage && (
-              <div role="status" className="flex items-start gap-2 rounded-lg border border-[#b8cbb6] bg-[#eef3e9] px-3 py-2.5 text-xs leading-5 text-[#2d4f3c]">
+              <div role="status" className="flex items-start gap-2 rounded-lg border border-study-info-border bg-study-info-bg px-3 py-2.5 text-xs leading-5 text-study-info-ink">
                 <CheckCircle2 className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
                 <span>{infoMessage}</span>
               </div>
@@ -185,7 +189,7 @@ export function LoginForm({ initialError }: { initialError?: string }) {
             <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4">
               {mode === "signup" && (
                 <div className="space-y-1.5">
-                  <label htmlFor="display-name" className="block text-xs font-semibold text-[#354f42]">
+                  <label htmlFor="display-name" className="block text-xs font-semibold text-study-ink-strong">
                     Username
                   </label>
                   <input
@@ -198,13 +202,13 @@ export function LoginForm({ initialError }: { initialError?: string }) {
                     value={displayName}
                     onChange={(event) => setDisplayName(event.target.value)}
                     placeholder="How your name appears in the workspace"
-                    className="h-10 w-full rounded-lg border border-[#cad7c7] bg-white px-3 text-sm outline-none focus:border-[#315b43] focus:ring-2 focus:ring-[#91ab83]/50"
+                    className="h-10 w-full rounded-lg border border-study-input-border bg-study-surface px-3 text-sm outline-none focus:border-study-accent focus:ring-2 focus:ring-study-ring/50"
                   />
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <label htmlFor="email" className="block text-xs font-semibold text-[#354f42]">
+                <label htmlFor="email" className="block text-xs font-semibold text-study-ink-strong">
                   Email
                 </label>
                 <input
@@ -216,12 +220,12 @@ export function LoginForm({ initialError }: { initialError?: string }) {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="you@example.com"
-                  className="h-10 w-full rounded-lg border border-[#cad7c7] bg-white px-3 text-sm outline-none focus:border-[#315b43] focus:ring-2 focus:ring-[#91ab83]/50"
+                  className="h-10 w-full rounded-lg border border-study-input-border bg-study-surface px-3 text-sm outline-none focus:border-study-accent focus:ring-2 focus:ring-study-ring/50"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="password" className="block text-xs font-semibold text-[#354f42]">
+                <label htmlFor="password" className="block text-xs font-semibold text-study-ink-strong">
                   Password
                 </label>
                 <input
@@ -234,14 +238,14 @@ export function LoginForm({ initialError }: { initialError?: string }) {
                   value={password}
                   onChange={(event) => setPassword(event.target.value)}
                   placeholder={mode === "signup" ? "At least 6 characters" : "Enter your password"}
-                  className="h-10 w-full rounded-lg border border-[#cad7c7] bg-white px-3 text-sm outline-none focus:border-[#315b43] focus:ring-2 focus:ring-[#91ab83]/50"
+                  className="h-10 w-full rounded-lg border border-study-input-border bg-study-surface px-3 text-sm outline-none focus:border-study-accent focus:ring-2 focus:ring-study-ring/50"
                 />
               </div>
 
               <Button
                 type="submit"
                 disabled={submitting}
-                className="h-10 w-full bg-[#315b43] text-white hover:bg-[#264a35]"
+                className="h-10 w-full bg-study-accent text-white hover:bg-study-accent-hover"
               >
                 {submitting
                   ? mode === "signin"
@@ -254,12 +258,12 @@ export function LoginForm({ initialError }: { initialError?: string }) {
             </form>
 
             {pendingVerificationEmail && (
-              <div className="border-t border-[#e4e9e3] pt-3">
+              <div className="border-t border-study-border pt-3">
                 <button
                   type="button"
                   onClick={() => void handleResend()}
                   disabled={resending}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-[#315b43] underline underline-offset-4 hover:text-[#244a35] disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-study-accent underline underline-offset-4 hover:text-study-accent-hover disabled:opacity-50"
                 >
                   <Mail className="size-3.5" aria-hidden="true" />
                   {resending ? "Resending..." : "Resend verification email"}
@@ -269,8 +273,8 @@ export function LoginForm({ initialError }: { initialError?: string }) {
           </CardContent>
         </Card>
 
-        <p className="text-center text-xs text-[#647167]">
-          <Link href="/status" className="underline underline-offset-4 hover:text-[#243d36]">
+        <p className="text-center text-xs text-study-ink-muted">
+          <Link href="/status" className="underline underline-offset-4 hover:text-study-ink">
             Application status
           </Link>
         </p>

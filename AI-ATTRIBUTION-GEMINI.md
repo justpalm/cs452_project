@@ -74,3 +74,26 @@ until the work has been reviewed personally.
   - `npm run build` passed (`next build` generated `/`, `/api/chat`, `/api/conversations`, `/api/conversations/[id]`, `/login`, `/auth/confirm`, `/status`, `/api/health`, `/api/health/database`).
   - `npm test`: 93/94 passed (including all 5 new tests in `src/server/history/history.test.mjs` and all 3 tests in `src/features/chat/read-chat-response.test.mjs`); 1 pre-existing failure in `src/server/ingestion/embeddings.test.mjs` due to missing gitignored `data/samples/` in this worktree.
 - Review: TODO
+
+## 2026-12-10: Color theme system (Forest default + 5 selectable themes)
+
+- Tool: Gemini (Antigravity).
+- Task: Set up `color_theme` worktree (`npm ci` in `frontend/`), replace hardcoded green UI colors with semantic CSS theme tokens in `globals.css` keeping the existing green palette (`Forest`) as default, add 5 selectable themes (`Sapphire`, `Ocean`, `Midnight`, `Parchment`, `Garnet`), add a collapsible `ThemeSwitcher` (collapsed to the palette icon by default, expanding the 6 swatches on click and collapsing on re-click, outside click, or `Escape`) with `localStorage` persistence and pre-paint init script across `/`, `/login`, and `/status`, and update focus outlines and shadcn surface/primary tokens while preserving auth and history behavior.
+- Files changed:
+  - [frontend/package.json](frontend/package.json)
+  - [frontend/src/lib/theme.ts](frontend/src/lib/theme.ts)
+  - [frontend/src/lib/theme.test.mjs](frontend/src/lib/theme.test.mjs)
+  - [frontend/src/app/globals.css](frontend/src/app/globals.css)
+  - [frontend/src/app/layout.tsx](frontend/src/app/layout.tsx)
+  - [frontend/src/components/theme-switcher.tsx](frontend/src/components/theme-switcher.tsx)
+  - [frontend/src/features/auth/login-form.tsx](frontend/src/features/auth/login-form.tsx)
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx)
+  - [frontend/src/app/status/page.tsx](frontend/src/app/status/page.tsx)
+  - [AI-ATTRIBUTION-GEMINI.md](AI-ATTRIBUTION-GEMINI.md)
+- Validation:
+  - `npm ci --no-audit --no-fund` in `frontend/` exited 0 (575 packages installed).
+  - `npm run lint` passed (0 errors, 4 pre-existing script warnings).
+  - `npm run typecheck` passed.
+  - `npm test`: 96/97 passed (including all 3 new tests in `src/lib/theme.test.mjs`); 1 pre-existing failure in `src/server/ingestion/embeddings.test.mjs` due to missing gitignored `data/samples/moroni-7/chunks.json` in this worktree.
+  - `npm run build` passed.
+- Review: TODO

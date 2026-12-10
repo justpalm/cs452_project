@@ -1,4 +1,6 @@
+// AI-assisted: see AI-ATTRIBUTION-GEMINI.md
 import type { Metadata } from "next";
+import { getThemeInitScript } from "@/lib/theme";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -8,7 +10,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="h-full font-sans antialiased">
+    <html lang="en" className="h-full font-sans antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: getThemeInitScript() }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
