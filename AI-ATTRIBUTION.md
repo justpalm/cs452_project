@@ -1265,3 +1265,15 @@ until the work has been reviewed personally.
   tests pass (same existing absolute PDF-path mismatch). Lint passes with four
   pre-existing warnings; final changed-file lint and diff checks pass.
 - Review: TODO
+
+## 2026-12-10: Include source-selection controls in the import skill
+
+- Tool: OpenAI Codex using skill-creator and update-skills guidance.
+- Task: Make new searchable-source imports include the necessary working source
+  buttons, filters and corpus labels; reuse existing controls where appropriate.
+- Files: C:/Users/palme/.codex/skills/import-source-material/SKILL.md;
+  C:/Users/palme/.codex/skills/import-source-material/references/gospel-library-ai.md;
+  AI-ATTRIBUTION.md. No deletions or application changes.
+- Validation: Reviewed the plain-text additions and reference path; existing scope,
+  credential and paid-work boundaries retained. No import, database or API calls.
+- Review: TODO
