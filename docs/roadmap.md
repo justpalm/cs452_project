@@ -1,5 +1,44 @@
 # Development roadmap
 
+## Per-work source buttons and clean answers — 2026-12-09
+
+- **Current milestone:** Milestones 4–5; source selection and response presentation.
+- **Completed work:** Separate toggle buttons for all five Standard Works plus
+  the retained BYU speech. Applied and verified a service-only filtered search
+  overload; publication filters run before ranking/limit. Live cached-question
+  probes resolved three verified passages for each of the six selections. Corpus
+  unchanged: six publications/14,574 chunks. Removed inline citation markers and
+  bracketed verse lists from visible answers; clickable source cards remain.
+  New saved answers omit these markers; old history is cleaned when displayed.
+- **Architectural decisions:** Shared typed filter catalog; canonical work URLs
+  filter existing publications without new table columns. Original five-argument
+  search remains compatible. Citation screening/metadata preserved separately
+  from visible prose. No new embeddings, sources or live model calls in this task.
+- **Blockers:** No feature blocker. Existing absolute-PDF-path ingestion fixture
+  still fails in this worktree: 98/99 Node tests pass. Build/typecheck pass;
+  lint passes with four pre-existing warnings. Disposable SQL tests pass all
+  six filters, mixed selection, pre-limit isolation, invalid inputs and role denial.
+- **Next steps:** User reviews source-button behavior and clean answer layout.
+
+## Chat failure investigation — 2026-12-09
+
+- **Current milestone:** Milestones 4–5; runtime reliability after corpus expansion.
+- **Completed work:** Read-only hosted checks confirmed all five Standard Works
+  (14,553 chunks) plus the retained speech (21 chunks). Cached-question retrieval
+  returned D&C; one live answer-generation/citation-screening smoke check passed.
+  Corrected stale corpus labels and insufficient-evidence text; added a specific,
+  sanitized provider-authentication error. Build/typecheck pass; lint passes with
+  four existing warnings; 95/96 tests pass. Worktree dev server healthy on port 3001.
+- **Architectural decisions:** Inherited OpenAI authentication returned HTTP 401;
+  the local-file key returned HTTP 200. The local dev launcher removes only its
+  child process's inherited key when `.env.local` exists so Next loads that file.
+  No system/production credential changes, source imports or database writes.
+- **Blockers:** One existing ingestion test compares the original checkout's
+  absolute PDF URL against the relocated worktree URL. Browser automation is
+  unavailable; authenticated browser/history end-to-end review remains manual.
+- **Next steps:** Refresh the app and review answers/history; address fixture
+  path portability separately without rewriting the retained preparation.
+
 ## Remaining Standard Works imported — 2026-12-09
 
 - **Current milestone:** Milestones 3–5; expanded stored scripture corpus.

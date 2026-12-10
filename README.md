@@ -29,9 +29,12 @@ Copy-Item .env.example .env.local
 npm run dev
 ```
 
-Open http://localhost:3000. The simulated study workspace and `/api/health` work without
+Open http://localhost:3001. The simulated study workspace and `/api/health` work without
 credentials. Add Supabase settings to `.env.local` when connecting a project;
 restart the development server after changing environment variables.
+`npm run dev` lets Next.js load `OPENAI_API_KEY` from `.env.local` rather than
+an inherited host key when that local file exists. This affects only the child
+development process; saved/system credentials and production startup are unchanged.
 The `/status` page's **Check database connection** button verifies PostgreSQL SQL execution
 and known pgvector distances through the Next.js server. It requires the migration
 described in [database setup](database/README.md).
@@ -40,7 +43,8 @@ readiness and returns HTTP 503 when configuration, connectivity, or vector check
 
 ## Grounded chat smoke check
 
-At `/`, select a source filter or keep both selected, then try one of:
+At `/`, select any combination of the five Standard Works and the retained BYU
+speech, or keep all six selected, then try one of:
 
 - "How does Moroni define charity as the pure love of Christ?"
 - "Can I experience joy while I am still experiencing sorrow?"
@@ -53,6 +57,14 @@ citations to the matched passages. New conversations and history persist in this
 browser across refreshes; they are not sent to an account or synced across devices.
 Filters affect new requests only. Cancellations, retries and provider/configuration
 errors should remain visible in the composer. `/status` retains the foundation health controls.
+Answers display clean prose; verified citations remain in the clickable source
+cards below each answer, not inline bracketed lists. Existing history uses the
+same presentation without rewriting old messages.
+
+`npm run search:filters:test` checks publication filtering before ranking in a
+disposable Docker PostgreSQL instance, including browser-role access denial.
+The work-filter RPC is defined in migration `20261210020000_work_search_filters.sql`;
+its six-argument form preserves the original five-argument search callers.
 
 Set `OPENAI_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` in ignored
 `frontend/.env.local`. Both are used server-side only; never put the service-role

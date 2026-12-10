@@ -1211,3 +1211,57 @@ until the work has been reviewed personally.
   checked naming, reference links and documented package commands. No app test
   rerun needed for skill/documentation-only edits. Unrelated changes preserved.
 - Review: TODO
+
+## 2026-12-09: Investigate corpus availability and chat authentication failure
+
+- Tool: OpenAI Codex.
+- Task: Verify stored sources and failing chat; fix misleading scope text and
+  local development credential precedence without exposing secrets.
+- Files: README.md; docs/roadmap.md; frontend/package.json;
+  frontend/scripts/dev.mjs; frontend/src/features/chat/chat-workspace.tsx;
+  frontend/src/app/api/chat/route.ts;
+  frontend/src/server/generation/provider-errors.ts;
+  frontend/src/server/generation/provider-errors.test.mjs; AI-ATTRIBUTION.md.
+  No deletions.
+- Results: Live read-only database counts confirm six publications/14,574 chunks.
+  Cached-question retrieval returns D&C. Inherited OpenAI key returns 401;
+  local-file runtime key returns 200. One real answer plus citation-screening
+  request succeeded with D&C/BYU citations; no passage/query re-embedding or
+  database writes. Keys never inspected/displayed or changed in saved settings.
+- Validation: Production build/typecheck pass; lint passes (four existing
+  warnings); 95/96 tests pass. Existing offline sample test fails only because
+  its saved absolute PDF URL names the original checkout, not this worktree.
+  No tests weakened or source artifacts rewritten to mask the difference.
+  Restarted development server from this worktree on port 3001 with child-only
+  key override removed; liveness returns OK. Browser access unavailable, so
+  authenticated UI/history verification remains untested.
+- Review: TODO
+
+## 2026-12-09: Per-Standard-Work filters and citation-free answer prose
+
+- Tool: OpenAI Codex; supabase-postgres-best-practices skill.
+- Task: Add five separate scripture toggle buttons and keep reference lists out
+  of answer prose while retaining clickable verified source cards.
+- Files: frontend/src/lib/source-filters.ts; frontend/src/lib/answer-text.ts;
+  frontend/src/lib/source-filters.test.mjs; frontend/src/features/chat/types.ts;
+  frontend/src/features/chat/chat-workspace.tsx; frontend/src/app/api/chat/route.ts;
+  frontend/src/server/retrieval/application-retrieval.ts;
+  frontend/src/server/generation/grounded-generation.ts;
+  database/migrations/20261210020000_work_search_filters.sql;
+  frontend/scripts/check-work-filters.mjs; frontend/scripts/apply-work-filters.mjs;
+  frontend/package.json; README.md; docs/roadmap.md; AI-ATTRIBUTION.md.
+  No deletions.
+- Design: Shared validated work filters; SQL publication predicate before ranking;
+  restricted six-argument search overload and compatible original signature.
+  Strip machine citations and bracketed verse lists after citation screening,
+  before persistence/wire output, and when displaying existing history. Source
+  cards and citation metadata remain intact; old saved messages are not rewritten.
+- Verification: Read live search definition before migration. Applied and recorded
+  only the new function migration; no corpus edits. Disposable SQL tests pass six
+  isolated works, mixed selection, distractors before limit, invalid scopes,
+  compatibility and anon/authenticated denial. Live cached-question probes pass
+  all six source selections; six publications/14,574 chunks unchanged. No source
+  fetching, embeddings or live generation calls. Build/typecheck pass; 98/99 Node
+  tests pass (same existing absolute PDF-path mismatch). Lint passes with four
+  pre-existing warnings; final changed-file lint and diff checks pass.
+- Review: TODO

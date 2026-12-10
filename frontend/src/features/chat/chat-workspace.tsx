@@ -1,3 +1,4 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 // AI-assisted: see AI-ATTRIBUTION-GEMINI.md
 "use client";
 
@@ -31,7 +32,9 @@ import {
   MAX_QUESTION_LENGTH,
   messagesToExchanges,
 } from "./exchanges";
-import { readChatResponse, type ChatCitation } from "./read-chat-response";
+import { readChatResponse } from "./read-chat-response";
+import { allSourceFilters, sourceOptions } from "@/lib/source-filters";
+import { removeInlineCitations } from "@/lib/answer-text";
 import type {
   ChatExchange,
   ConversationDetail,
@@ -46,38 +49,16 @@ type ChatWorkspaceProps = {
   initialError?: string;
 };
 
-const sourceOptions: { id: SourceType; label: string; detail?: string }[] = [
-  { id: "scripture", label: "Book of Mormon" },
-  { id: "byu_speech", label: "BYU Speech", detail: "Uchtdorf 2025" },
-];
 const starterQuestions = [
   "How can following Jesus Christ change my heart?",
   "What does Moroni 7 teach about charity and pure love?",
   "How can we joyfully receive the Savior when life feels uncertain?",
 ];
 
-function AnswerText({ text, citations }: { text: string; citations: ChatCitation[] }) {
-  const parts = text.split(/(\[citation:[^\]]+\])/g);
+function AnswerText({ text }: { text: string }) {
   return (
     <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-study-ink-body">
-      {parts.map((part, index) => {
-        const match = /^\[citation:(.+)\]$/.exec(part);
-        if (!match) return <span key={index}>{part}</span>;
-        const citation = citations.find((item) => item.chunkId === match[1]);
-        if (!citation) return null;
-        return (
-          <a
-            key={`${match[1]}-${index}`}
-            href={citation.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-1 inline-flex align-baseline text-study-accent underline decoration-study-accent-decoration underline-offset-4 hover:text-study-accent-hover"
-          >
-            {citation.locator}
-            <ExternalLink className="ml-1 size-3" aria-hidden="true" />
-          </a>
-        );
-      })}
+      {removeInlineCitations(text)}
     </p>
   );
 }
@@ -121,7 +102,7 @@ export function ChatWorkspace({
   const [sidebarError, setSidebarError] = useState("");
 
   const [draft, setDraft] = useState("");
-  const [selected, setSelected] = useState<SourceType[]>(["scripture", "byu_speech"]);
+  const [selected, setSelected] = useState<SourceType[]>(allSourceFilters);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
@@ -817,7 +798,7 @@ export function ChatWorkspace({
                       <BookOpen className="size-4" aria-hidden="true" /> Grounded study response
                     </h2>
                     {exchange.answer ? (
-                      <AnswerText text={exchange.answer} citations={exchange.citations} />
+                      <AnswerText text={exchange.answer} />
                     ) : (
                       <p className="mt-3 text-sm text-study-ink-muted">
                         {loading ? "Searching and preparing a response..." : "No response was produced."}
@@ -834,7 +815,7 @@ export function ChatWorkspace({
                               <CardContent>
                                 <p className="mb-2 text-[10px] font-semibold tracking-widest text-study-ink-subtle uppercase">
                                   {index + 1} /{" "}
-                                  {sourceOptions.find((option) => option.id === source.source)?.label}
+                                  {source.source === "scripture" ? "Scripture" : "BYU Speech"}
                                 </p>
                                 <a
                                   href={source.url}
@@ -904,12 +885,7 @@ export function ChatWorkspace({
                       }`}
                     >
                       {isSelected && <Check className="size-3 text-study-accent" aria-hidden="true" />}
-                      <span>
-                        {source.label}
-                        {source.detail && (
-                          <span className="ml-1 text-[10px] text-study-ink-muted">{source.detail}</span>
-                        )}
-                      </span>
+                      <span>{source.label}</span>
                     </button>
                   );
                 })}
@@ -950,7 +926,7 @@ export function ChatWorkspace({
               <div className="flex items-center justify-between gap-2 pl-2">
                 <span className="flex items-center gap-1.5 text-xs text-study-ink-muted">
                   <Scale className="size-3.5" aria-hidden="true" />{" "}
-                  {selected.length === 2 ? "Balanced" : "Source-filtered"}{" "}
+                  {selected.length === sourceOptions.length ? "Balanced" : "Source-filtered"}{" "}
                   <span className="hidden text-study-ink-subtle sm:inline">· Verified passages</span>
                 </span>
                 <div className="flex items-center gap-2.5">
