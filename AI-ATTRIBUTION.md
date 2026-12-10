@@ -1105,3 +1105,24 @@ until the work has been reviewed personally.
 - Validation: Re-read appended entries and checked their diff for whitespace errors;
   documentation only. No imports, paid calls, database writes, or application tests.
 - Review: TODO
+
+
+## 2026-12-09: Condense agent startup and project guidance
+
+- Tool: OpenAI Codex; consulted openai-docs and update-skills guidance.
+- Task: Replace repeated histories with compact rules, current status, decisions
+  and task-specific reading links; preserve authorization, ERD and review boundaries.
+- Files changed: [AGENTS.md](AGENTS.md), [README.md](README.md),
+  [docs/roadmap.md](docs/roadmap.md), [docs/decisions.md](docs/decisions.md),
+  [docs/erd/README.md](docs/erd/README.md), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+  No file deletions. Class log, historical attribution entries, generated Next.js
+  instructions, detailed runbooks, application code and local data left unchanged.
+- Result: Five core docs reduced from 15,741 to 3,753 whitespace-delimited words
+  (76%); root instructions from 1,702 to 516 (70%). These are word counts, not
+  model-specific token/billing measurements. Flagged registry definitions present
+  in code but missing from older progress notes without claiming a completed import.
+- Validation: All local Markdown targets/heading anchors in the five rewritten
+  docs resolved; git diff --check passed. Setup port verified against package.json.
+  Historical test results remain explicitly dated; no application tests/builds,
+  credential reads, source fetches, paid calls or database operations performed.
+- Review: TODO
