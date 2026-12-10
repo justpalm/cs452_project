@@ -1,4 +1,4 @@
-// AI-assisted: see AI-ATTRIBUTION.md
+// AI-assisted: see AI-ATTRIBUTION-GEMINI.md
 
 export type ChatCitation = {
   chunkId: string;
@@ -8,8 +8,8 @@ export type ChatCitation = {
   url: string;
 };
 
-type ChatResponseMetadata = { citations: ChatCitation[] };
-type ChatResponseUpdate = (answer: string, citations: ChatCitation[]) => void;
+type ChatResponseMetadata = { citations: ChatCitation[]; conversationId?: string };
+type ChatResponseUpdate = (answer: string, citations: ChatCitation[], conversationId?: string) => void;
 
 const metadataOpen = "<meta>";
 const metadataClose = "</meta>";
@@ -29,18 +29,28 @@ function parseMetadata(json: string): ChatResponseMetadata {
         "url" in citation && typeof citation.url === "string" && citation.url.startsWith("https://"))) {
     throw new Error("The response citation metadata is invalid.");
   }
-  return { citations: value.citations as ChatCitation[] };
+  const conversationId = "conversationId" in value && value.conversationId !== undefined
+    ? value.conversationId
+    : undefined;
+  if (conversationId !== undefined && (typeof conversationId !== "string" || !uuid.test(conversationId))) {
+    throw new Error("The response citation metadata is invalid.");
+  }
+  return {
+    citations: value.citations as ChatCitation[],
+    ...(conversationId ? { conversationId } : {}),
+  };
 }
 
 export async function readChatResponse(
   body: ReadableStream<Uint8Array>,
   onUpdate: ChatResponseUpdate,
-): Promise<{ answer: string; citations: ChatCitation[] }> {
+): Promise<{ answer: string; citations: ChatCitation[]; conversationId?: string }> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   let answer = "";
   let citations: ChatCitation[] = [];
+  let conversationId: string | undefined;
   let metadataRead = false;
 
   function consume(final: boolean) {
@@ -56,13 +66,15 @@ export async function readChatResponse(
       if (!buffer.startsWith(metadataOpen) || end > maxMetadataLength) {
         throw new Error("The response is missing valid citation metadata.");
       }
-      citations = parseMetadata(buffer.slice(metadataOpen.length, end)).citations;
+      const parsed = parseMetadata(buffer.slice(metadataOpen.length, end));
+      citations = parsed.citations;
+      conversationId = parsed.conversationId;
       buffer = buffer.slice(end + metadataClose.length);
       metadataRead = true;
     }
     answer += buffer;
     buffer = "";
-    onUpdate(answer, citations);
+    onUpdate(answer, citations, conversationId);
   }
 
   while (true) {
@@ -70,7 +82,7 @@ export async function readChatResponse(
     if (done) {
       buffer += decoder.decode();
       consume(true);
-      return { answer, citations };
+      return { answer, citations, ...(conversationId ? { conversationId } : {}) };
     }
     buffer += decoder.decode(value, { stream: true });
     consume(false);

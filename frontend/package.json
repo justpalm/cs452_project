@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --conditions=react-server --test src/features/chat/read-chat-response.test.mjs src/server/citations/urls.test.mjs src/server/ingestion/scripture-chunks.test.mjs src/server/ingestion/scripture-expansion.test.mjs src/server/ingestion/byu-chunks.test.mjs src/server/ingestion/pipeline.test.mjs src/server/ingestion/embeddings.test.mjs src/server/ingestion/openai-embeddings.test.mjs src/server/ingestion/sample-storage.test.mjs src/server/retrieval/retrieval.test.mjs src/server/retrieval/question-search.test.mjs src/server/retrieval/evaluation.test.mjs src/server/generation/grounded-generation.test.mjs scripts/expansion-checkpoints.test.mjs",
+    "test": "node --conditions=react-server --test src/lib/auth-paths.test.mjs src/features/chat/read-chat-response.test.mjs src/server/history/history.test.mjs src/server/citations/urls.test.mjs src/server/ingestion/scripture-chunks.test.mjs src/server/ingestion/scripture-expansion.test.mjs src/server/ingestion/byu-chunks.test.mjs src/server/ingestion/pipeline.test.mjs src/server/ingestion/embeddings.test.mjs src/server/ingestion/openai-embeddings.test.mjs src/server/ingestion/sample-storage.test.mjs src/server/retrieval/retrieval.test.mjs src/server/retrieval/question-search.test.mjs src/server/retrieval/evaluation.test.mjs src/server/generation/grounded-generation.test.mjs scripts/expansion-checkpoints.test.mjs",
     "sample:uchtdorf": "node --conditions=react-server scripts/prepare-uchtdorf-sample.mjs",
     "sample:uchtdorf:check": "python -B -m unittest discover -s scripts -p uchtdorf_parser_test.py && node --conditions=react-server scripts/check-uchtdorf-sample.mjs",
     "sample:moroni": "node --conditions=react-server scripts/prepare-moroni-sample.mjs",
@@ -42,6 +42,7 @@
   "dependencies": {
     "@ai-sdk/react": "^4.0.193",
     "@base-ui/react": "^1.9.0",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "ai": "^7.0.188",
     "class-variance-authority": "^0.7.1",
