@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "@/server/supabase/server";
 import { retrieveApplicationPassages } from "@/server/retrieval/application-retrieval";
 import { generateGroundedAnswer, type GenerationHistory } from "@/server/generation/grounded-generation";
 import { screenCitationClaims } from "@/server/generation/citation-screening";
+import { MAX_QUESTION_LENGTH } from "@/features/chat/exchanges";
 import {
   getConversationChatContext,
   persistConversationExchange,
@@ -40,8 +41,11 @@ export async function POST(request: Request) {
   }
 
   const trimmedQuestion = body.question.trim();
-  if (body.question.length > 2000 || !trimmedQuestion) {
-    return Response.json({ error: "Question must contain 1-2000 characters" }, { status: 400 });
+  if (body.question.length > MAX_QUESTION_LENGTH || !trimmedQuestion) {
+    return Response.json(
+      { error: `Question must contain 1-${MAX_QUESTION_LENGTH} characters` },
+      { status: 400 },
+    );
   }
 
   const sources = body.sources;

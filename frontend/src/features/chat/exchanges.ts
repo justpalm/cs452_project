@@ -2,6 +2,7 @@
 import type { ChatExchange, PersistedMessage } from "./types.ts";
 
 export const MAX_CONVERSATION_TITLE_LENGTH = 200;
+export const MAX_QUESTION_LENGTH = 500;
 
 export function deriveTitlePreview(question: string): string {
   const collapsed = question.trim().replace(/\s+/g, " ");

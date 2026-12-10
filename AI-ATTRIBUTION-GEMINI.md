@@ -97,3 +97,22 @@ until the work has been reviewed personally.
   - `npm test`: 96/97 passed (including all 3 new tests in `src/lib/theme.test.mjs`); 1 pre-existing failure in `src/server/ingestion/embeddings.test.mjs` due to missing gitignored `data/samples/moroni-7/chunks.json` in this worktree.
   - `npm run build` passed.
 - Review: TODO
+
+
+## 2026-12-10: Workspace polish & 500-char prompt cap
+
+- Tool: Gemini (Antigravity).
+- Task: Remove the duplicate `Grounded · Balanced` header pill in `ChatWorkspace`, add a sticky top header (`sticky top-0 z-10`) displaying the active conversation title on the left when a conversation is open while keeping `ThemeSwitcher` anchored at the top of `<main>` (`absolute top-3.5`) so it does not scroll with the conversation, add `MAX_QUESTION_LENGTH = 500` enforced in both `ChatWorkspace` (with a live `X / 500` counter) and `POST /api/chat`, convert source checkboxes into compact `aria-pressed` pill toggles with conditional empty-source help text, condense the sidebar account footer into two rows, replace the single example card with 3 starter prompt chips, and update `icon.svg` to the default Forest green (`#254e42`).
+- Files changed:
+  - [frontend/src/features/chat/exchanges.ts](frontend/src/features/chat/exchanges.ts)
+  - [frontend/src/app/api/chat/route.ts](frontend/src/app/api/chat/route.ts)
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx)
+  - [frontend/src/app/icon.svg](frontend/src/app/icon.svg)
+  - [AI-ATTRIBUTION-GEMINI.md](AI-ATTRIBUTION-GEMINI.md)
+- Validation:
+  - `npm run lint` passed (0 errors, 4 pre-existing script warnings).
+  - `npm run typecheck` passed.
+  - `npm test`: 96/97 passed; 1 pre-existing failure in `src/server/ingestion/embeddings.test.mjs` due to missing gitignored `data/samples/moroni-7/chunks.json` in this worktree.
+  - `npm run build` passed.
+  - Live browser check at `http://localhost:3002/` (`1280×800`) confirmed header cleanup, 3 starter chips + `0 / 500` → `47 / 500` counter, `aria-pressed` source pill toggles + empty-selection warning, and compact two-row sidebar footer.
+- Review: TODO

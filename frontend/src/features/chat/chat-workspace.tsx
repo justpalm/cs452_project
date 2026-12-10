@@ -3,7 +3,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowRight,
   ArrowUp,
   BookOpen,
   Check,
@@ -26,7 +25,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { deriveTitlePreview, MAX_CONVERSATION_TITLE_LENGTH, messagesToExchanges } from "./exchanges";
+import {
+  deriveTitlePreview,
+  MAX_CONVERSATION_TITLE_LENGTH,
+  MAX_QUESTION_LENGTH,
+  messagesToExchanges,
+} from "./exchanges";
 import { readChatResponse, type ChatCitation } from "./read-chat-response";
 import type {
   ChatExchange,
@@ -46,7 +50,11 @@ const sourceOptions: { id: SourceType; label: string; detail?: string }[] = [
   { id: "scripture", label: "Book of Mormon" },
   { id: "byu_speech", label: "BYU Speech", detail: "Uchtdorf 2025" },
 ];
-const exampleQuestion = "How can following Jesus Christ change my heart?";
+const starterQuestions = [
+  "How can following Jesus Christ change my heart?",
+  "What does Moroni 7 teach about charity and pure love?",
+  "How can we joyfully receive the Savior when life feels uncertain?",
+];
 
 function AnswerText({ text, citations }: { text: string; citations: ChatCitation[] }) {
   const parts = text.split(/(\[citation:[^\]]+\])/g);
@@ -129,13 +137,21 @@ export function ChatWorkspace({
   const activeConversation = activeId
     ? conversations.find((conversation) => conversation.id === activeId) ?? null
     : null;
+  const headerTitle =
+    activeConversation?.title ??
+    (pendingExchange?.question ? deriveTitlePreview(pendingExchange.question) : "");
   const activeExchanges = activeId
     ? exchangesById[activeId] ?? []
     : pendingExchange
       ? [pendingExchange]
       : [];
   const isFetchingActive = activeId !== null && loadingConversationId === activeId;
-  const canSend = draft.trim().length > 0 && selected.length > 0 && !loading && !isFetchingActive;
+  const canSend =
+    draft.trim().length > 0 &&
+    draft.length <= MAX_QUESTION_LENGTH &&
+    selected.length > 0 &&
+    !loading &&
+    !isFetchingActive;
 
   useEffect(() => {
     selectedIdRef.current = activeId;
@@ -221,7 +237,10 @@ export function ChatWorkspace({
     setConfirmDeleteId(null);
     setHistoryOpen(false);
     syncConversationUrl(null);
-    inputRef.current?.focus();
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0 });
+    }
+    inputRef.current?.focus({ preventScroll: true });
   }
 
   function cancel() {
@@ -318,7 +337,9 @@ export function ChatWorkspace({
 
   async function send(questionOverride?: string) {
     const question = (questionOverride ?? draft).trim();
-    if (!question || !selected.length || loading || isFetchingActive) return;
+    if (!question || question.length > MAX_QUESTION_LENGTH || !selected.length || loading || isFetchingActive) {
+      return;
+    }
 
     const targetConversationId = activeId;
     let assignedConversationId = targetConversationId;
@@ -689,40 +710,47 @@ export function ChatWorkspace({
             </ul>
           )}
         </nav>
-        <div className="mt-8 border-t border-study-sidebar-divider pt-5 text-xs leading-5 text-study-ink-muted">
-          <p className="mb-1 truncate font-semibold text-study-ink-strong" title={displayName}>
-            {displayName}
-          </p>
-          <p className="mb-3 text-[11px] text-study-ink-muted">Signed in</p>
+        <div className="mt-6 border-t border-study-sidebar-divider pt-4 text-xs leading-5 text-study-ink-muted">
           <div className="flex items-center justify-between gap-2">
-            <Link href="/status" className="underline underline-offset-4 hover:text-study-ink">
-              Application status
-            </Link>
+            <p className="min-w-0 truncate font-semibold text-study-ink-strong" title={displayName}>
+              {displayName}
+            </p>
             <button
               type="button"
               onClick={() => void handleSignOut()}
               disabled={signingOut}
-              className="inline-flex items-center gap-1 font-medium text-study-ink-strong underline underline-offset-4 hover:text-study-ink disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1 font-medium text-study-ink-strong underline underline-offset-4 hover:text-study-ink disabled:opacity-50"
             >
               <LogOut className="size-3.5" aria-hidden="true" />
               {signingOut ? "Signing out..." : "Sign out"}
             </button>
           </div>
+          <div className="mt-1 flex items-center justify-between gap-2 text-[11px]">
+            <span>Signed in</span>
+            <Link href="/status" className="underline underline-offset-4 hover:text-study-ink">
+              Application status
+            </Link>
+          </div>
         </div>
       </aside>
-      <main id="study-main" className="min-w-0" tabIndex={-1}>
-        <header className="flex min-h-20 flex-wrap items-center justify-between gap-3 border-b border-study-border px-5 py-4 sm:px-9">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-study-surface-tint-border bg-study-surface-tint px-3 py-1.5 text-xs font-medium">
-            <Scale className="size-3.5" aria-hidden="true" /> Grounded ·{" "}
-            {selected.length === 2
-              ? "Balanced"
-              : selected[0] === "scripture"
-                ? "Book of Mormon"
-                : "BYU Speech"}
-          </span>
+      <main id="study-main" className="relative min-w-0" tabIndex={-1}>
+        <div className="absolute top-3.5 right-5 z-20 sm:right-9">
           <ThemeSwitcher />
+        </div>
+        <header
+          className={`sticky top-0 z-10 flex min-h-16 items-center bg-study-bg/90 pr-16 pl-5 py-3 backdrop-blur-sm transition-colors sm:pr-20 sm:pl-9 ${
+            headerTitle ? "border-b border-study-border/70" : ""
+          }`}
+        >
+          <div className="min-w-0 flex-1">
+            {headerTitle && (
+              <p title={headerTitle} className="truncate text-sm font-medium text-study-ink">
+                {headerTitle}
+              </p>
+            )}
+          </div>
         </header>
-        <div className="mx-auto flex min-h-[calc(100svh-5rem)] max-w-4xl flex-col px-5 sm:px-9">
+        <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-4xl flex-col px-5 sm:px-9">
           {isFetchingActive ? (
             <section className="flex flex-1 items-center justify-center py-12" aria-live="polite">
               <p className="text-sm text-study-ink-muted">Loading conversation...</p>
@@ -750,22 +778,26 @@ export function ChatWorkspace({
                 Ask about charity, prayer, joy, sorrow, or Christ&apos;s transforming influence.
                 Answers use only verified passages from the selected retained sources.
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setDraft(exampleQuestion);
-                  inputRef.current?.focus();
-                }}
-                className="mt-8 flex max-w-lg items-center justify-between gap-4 rounded-xl border border-study-border bg-study-surface p-5 text-left text-sm leading-6 shadow-sm transition-colors hover:bg-study-surface-hover"
-              >
-                <span>
-                  <span className="mb-1 block text-[10px] font-semibold tracking-widest text-study-ink-subtle uppercase">
-                    Try the example
-                  </span>
-                  {exampleQuestion}
-                </span>
-                <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
-              </button>
+              <div className="mt-7 max-w-xl">
+                <p className="mb-2.5 text-[11px] font-semibold tracking-widest text-study-ink-subtle uppercase">
+                  Try asking
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {starterQuestions.map((question) => (
+                    <button
+                      key={question}
+                      type="button"
+                      onClick={() => {
+                        setDraft(question);
+                        inputRef.current?.focus();
+                      }}
+                      className="rounded-xl border border-study-border bg-study-surface px-3.5 py-2 text-left text-xs leading-5 text-study-ink shadow-2xs transition-colors hover:border-study-surface-tint-border hover:bg-study-surface-hover"
+                    >
+                      {question}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </section>
           ) : (
             <section aria-label="Conversation" className="flex-1 space-y-10 py-8">
@@ -847,41 +879,46 @@ export function ChatWorkspace({
                 )}
               </div>
             )}
-            <fieldset className="mb-4">
-              <legend className="mb-2 text-xs font-semibold">Selected sources: </legend>
-              <p id="source-help" role="status" className="mt-2 text-xs text-[#9a5f5f]">
-                {selected.length === 0 ? "Select at least one source to send a question." : ""}
-              </p>
-              <div className="h-2" aria-hidden="true" />
-              <div className="flex flex-wrap gap-2">
-                {sourceOptions.map((source) => (
-                  <label
-                    key={source.id}
-                    className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
-                      selected.includes(source.id)
-                        ? "border-study-surface-tint-border bg-study-surface-tint"
-                        : "border-study-border bg-study-surface text-study-ink-muted"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={selected.includes(source.id)}
-                      onChange={() =>
+            <fieldset className="mb-3">
+              <legend className="sr-only">Selected sources</legend>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-study-ink-strong">Sources</span>
+                {sourceOptions.map((source) => {
+                  const isSelected = selected.includes(source.id);
+                  return (
+                    <button
+                      key={source.id}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() =>
                         setSelected((current) =>
                           current.includes(source.id)
                             ? current.filter((id) => id !== source.id)
                             : [...current, source.id],
                         )
                       }
-                      className="size-4 accent-study-accent"
-                    />
-                    <span>
-                      {source.label}
-                      <span className="ml-1 text-[10px] text-study-ink-muted"> {source.detail}</span>
-                    </span>
-                  </label>
-                ))}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition-colors ${
+                        isSelected
+                          ? "border-study-surface-tint-border bg-study-surface-tint font-medium text-study-ink"
+                          : "border-study-border bg-study-surface text-study-ink-muted hover:text-study-ink"
+                      }`}
+                    >
+                      {isSelected && <Check className="size-3 text-study-accent" aria-hidden="true" />}
+                      <span>
+                        {source.label}
+                        {source.detail && (
+                          <span className="ml-1 text-[10px] text-study-ink-muted">{source.detail}</span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
+              {selected.length === 0 && (
+                <p id="source-help" role="status" className="mt-1.5 text-xs text-[#9a5f5f]">
+                  Select at least one source to send a question.
+                </p>
+              )}
             </fieldset>
             <form
               onSubmit={(event) => {
@@ -898,10 +935,10 @@ export function ChatWorkspace({
                 id="question"
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                maxLength={2000}
+                maxLength={MAX_QUESTION_LENGTH}
                 rows={2}
                 placeholder="What would you like to explore?"
-                aria-describedby="composer-help source-help"
+                aria-describedby={selected.length === 0 ? "composer-help source-help" : "composer-help"}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                     event.preventDefault();
@@ -916,30 +953,41 @@ export function ChatWorkspace({
                   {selected.length === 2 ? "Balanced" : "Source-filtered"}{" "}
                   <span className="hidden text-study-ink-subtle sm:inline">· Verified passages</span>
                 </span>
-                {loading ? (
-                  <Button
-                    type="button"
-                    onClick={cancel}
-                    aria-label="Cancel response"
-                    className="size-10 rounded-xl bg-study-accent text-white hover:bg-study-accent-hover"
+                <div className="flex items-center gap-2.5">
+                  <span
+                    aria-live="polite"
+                    className={`text-[11px] tabular-nums ${
+                      draft.length >= MAX_QUESTION_LENGTH - 50
+                        ? "font-medium text-[#9a5f5f]"
+                        : "text-study-ink-subtle"
+                    }`}
                   >
-                    <Square className="size-4" aria-hidden="true" />
-                  </Button>
-                ) : (
-                  <Button
-                    type="submit"
-                    disabled={!canSend}
-                    aria-label="Send question"
-                    className="size-10 rounded-xl bg-study-accent text-white hover:bg-study-accent-hover"
-                  >
-                    <ArrowUp className="size-5" aria-hidden="true" />
-                  </Button>
-                )}
+                    {draft.length} / {MAX_QUESTION_LENGTH}
+                  </span>
+                  {loading ? (
+                    <Button
+                      type="button"
+                      onClick={cancel}
+                      aria-label="Cancel response"
+                      className="size-10 rounded-xl bg-study-accent text-white hover:bg-study-accent-hover"
+                    >
+                      <Square className="size-4" aria-hidden="true" />
+                    </Button>
+                  ) : (
+                    <Button
+                      type="submit"
+                      disabled={!canSend}
+                      aria-label="Send question"
+                      className="size-10 rounded-xl bg-study-accent text-white hover:bg-study-accent-hover"
+                    >
+                      <ArrowUp className="size-5" aria-hidden="true" />
+                    </Button>
+                  )}
+                </div>
               </div>
             </form>
             <p id="composer-help" className="mt-2 text-[10px] leading-5 text-study-ink-subtle">
-              Enter to send · Shift+Enter for a new line · Up to 2,000 characters · Saved to your
-              account
+              Enter to send · Shift+Enter for a new line · Saved to your account
             </p>
           </div>
         </div>
