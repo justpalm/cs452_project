@@ -1,6 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 // AI-assisted: see AI-ATTRIBUTION-GEMINI.md
 import type { ChatCitation } from "./read-chat-response.ts";
+import { citationSourceKey } from "./citation-display.ts";
 import type { ChatExchange, PersistedMessage } from "./types.ts";
 
 export const MAX_CONVERSATION_TITLE_LENGTH = 200;
@@ -99,9 +100,10 @@ export function additionalRetrievedSources(
   retrievedSources: readonly ChatCitation[] = [],
 ): ChatCitation[] {
   const chunkIds = new Set(citations.map((source) => source.chunkId));
+  const sourceKeys = new Set(citations.map(citationSourceKey));
   const urls = new Set(citations.map((source) => source.url));
   return retrievedSources.filter((source) => {
-    if (chunkIds.has(source.chunkId) || urls.has(source.url)) return false;
+    if (sourceKeys.has(citationSourceKey(source)) || chunkIds.has(source.chunkId) || urls.has(source.url)) return false;
     chunkIds.add(source.chunkId);
     urls.add(source.url);
     return true;

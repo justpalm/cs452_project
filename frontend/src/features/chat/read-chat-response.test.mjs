@@ -1,7 +1,7 @@
 // AI-assisted: see AI-ATTRIBUTION-GEMINI.md
 import test from "node:test";
 import assert from "node:assert/strict";
-import { citationDisplay } from "./citation-display.ts";
+import { citationDisplay, citationSourceKey, groupCitationSources } from "./citation-display.ts";
 import { readChatResponse } from "./read-chat-response.ts";
 import { additionalRetrievedSources, collectExcludedChunkIds, isQuestionExhausted } from "./exchanges.ts";
 
@@ -139,4 +139,38 @@ test("citation labels preserve other sources and safely fall back for unrecogniz
     const saved = { ...citation, source: "church_publication", title: "Study Resources — Faith", url };
     assert.deepEqual(citationDisplay(saved), { ...saved, label: "Study Resources" });
   }
+});
+
+test("group scripture chapters without filling gaps or losing precise verse links", () => {
+  const later = { ...citation, chunkId: "later", locator: "Alma 32:27-28",
+    url: citation.url.replaceAll("p21", "p27-p28") };
+  const nextChapter = { ...citation, chunkId: "next", title: "Alma 33",
+    url: citation.url.replace("/32?", "/33?") };
+  const groups = groupCitationSources([citation, later, citation, nextChapter]);
+  assert.equal(groups.length, 2);
+  assert.deepEqual(groups[0].passages, [citation, later]);
+  assert.equal(groups[0].passages[0].url, citation.url);
+  assert.equal(groups[0].passages[1].locator, "Alma 32:27-28");
+  assert.equal(groups[1].title, "Alma 33");
+  assert.deepEqual(groupCitationSources([]), []);
+});
+
+test("group study entries and hide cited entries from additional sources, not other collections", () => {
+  const entry = (section, anchor) => ({ ...citation, chunkId: `${section}-${anchor}`,
+    source: "church_publication", title: "Study Resources \u2014 Faith", locator: "Study resource passage",
+    url: `https://beta.churchofjesuschrist.org/study/scriptures/${section}/faith?lang=eng#${anchor}` });
+  const bd = entry("bd", "p1"), bdOther = entry("bd", "p7");
+  const gs = entry("gs", "p2"), gsOther = entry("gs", "p5");
+  const www = { ...bd, url: bd.url.replace("beta.", "www.") };
+  assert.equal(citationSourceKey(bd), citationSourceKey(www));
+  const additional = additionalRetrievedSources([bd], [bdOther, gs, gsOther, gs]);
+  assert.deepEqual(additional, [gs, gsOther]);
+  const groups = groupCitationSources(additional);
+  assert.equal(groups.length, 1);
+  assert.equal(groups[0].title, "Guide to the Scriptures \u2014 Faith");
+  assert.deepEqual(groups[0].passages, [gs, gsOther]);
+  assert.equal(groupCitationSources([bd, gs]).length, 2);
+  assert.notEqual(citationSourceKey(bd), citationSourceKey({ ...bd, url: bd.url.replace("faith?", "hope?") }));
+  assert.notEqual(citationSourceKey(bd), citationSourceKey({ ...bd, url: bd.url.replace("lang=eng", "lang=spa") }));
+  assert.doesNotThrow(() => groupCitationSources([{ ...bd, url: "invalid" }]));
 });

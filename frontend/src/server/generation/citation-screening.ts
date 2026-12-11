@@ -81,7 +81,8 @@ export function buildScreenedCitations(
     let locator: string;
     let url = passage.citation.url;
     if (passage.source === "church_publication") {
-      locator = "Study resource passage";
+      locator = `Paragraph${claim.startUnit === claim.endUnit ? "" : "s"} ${claim.startUnit}` +
+        (claim.startUnit === claim.endUnit ? "" : `-${claim.endUnit}`);
       const anchor = passage.units.find(u => u.number === claim.startUnit)?.anchor;
       const target = new URL(passage.sourceUrl);
       if (anchor) target.hash = anchor;

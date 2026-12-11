@@ -1784,3 +1784,10 @@ until the work has been reviewed personally.
 - Review: TODO
 
 - Integration: Preserved concurrent specific source labels in `frontend/src/features/chat/source-cards.tsx` and both sets of tests. Final validation: 146 tests, lint (four existing warnings), typecheck and build passed. Review: TODO
+
+## 2026-12-10 - Codex in VS Code - Consolidate source cards
+
+- Task: Group study entries and scripture chapters into one card, retain distinct passage links, exclude cited entries from additional sources, and reveal unique groups. Retrieval, embeddings, and database records remain unchanged.
+- Files: `frontend/src/features/chat/citation-display.ts`, `frontend/src/features/chat/exchanges.ts`, `frontend/src/features/chat/source-cards.tsx`, `frontend/src/features/chat/read-chat-response.test.mjs`, `frontend/src/server/generation/citation-screening.ts`, `frontend/src/server/generation/grounded-generation.test.mjs`, `AI-ATTRIBUTION.md`. No deletions.
+- Validation: 149 offline tests, typecheck, and production build passed; lint passed with four pre-existing unused-variable warnings. No live generation or browser smoke test performed.
+- Review: TODO

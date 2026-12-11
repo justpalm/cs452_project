@@ -162,3 +162,15 @@ test("individual selections merge only adjacent support and never fill an unsele
     assert.throws(()=>validateScreeningClaims({citations:[{chunkId:passage.chunkId,units}]},[passage]),RangeError);
   }
 });
+
+test("study citations retain selected paragraph ranges and their verified start links", () => {
+  const study = { ...passage, source: "church_publication", title: "Study Resources \u2014 Faith",
+    sourceUrl: "https://beta.churchofjesuschrist.org/study/scriptures/bd/faith?lang=eng",
+    units: passage.units.map(unit => ({ ...unit, anchor: `p${unit.number}` })) };
+  const citations = buildScreenedCitations([
+    { chunkId: study.chunkId, startUnit: 45, endUnit: 45 },
+    { chunkId: study.chunkId, startUnit: 47, endUnit: 48 },
+  ], [study]);
+  assert.deepEqual(citations.map(c => c.locator), ["Paragraph 45", "Paragraphs 47-48"]);
+  assert.deepEqual(citations.map(c => c.url), [study.sourceUrl + "#p45", study.sourceUrl + "#p47"]);
+});
