@@ -1798,3 +1798,10 @@ until the work has been reviewed personally.
 - Files: `frontend/src/server/retrieval/application-retrieval.ts`, `AI-ATTRIBUTION.md`. No deletions.
 - Validation: 149 offline tests, typecheck, and production build passed; lint passed with four pre-existing warnings. No live API calls or database changes.
 - Review: TODO
+
+## 2026-12-11 - Codex in VS Code - Daily project log
+
+- Task: Apply daily-project-logger to summarize verified, previously unlogged December 10-11 corpus and citation work; leave hours for the student to supply.
+- Files: `log.md`, `AI-ATTRIBUTION.md`. No deletions.
+- Validation: Reviewed session evidence, repository history, attribution records, and the appended Markdown diff; prior log entries and review fields preserved. Documentation-only update; no application tests rerun.
+- Review: TODO
