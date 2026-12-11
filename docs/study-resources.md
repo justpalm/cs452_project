@@ -7,7 +7,7 @@
 - **8,930 pages / 14,499 chunks / 2,192,828 exact embedding-input tokens**.
 - Full preparation audit: zero missing pages, failures, unresolved structures or oversized inputs; maximum 1,722 tokens/chunk.
 - All 145 real embedding batches are saved. Estimated standard embedding cost: **$0.04385656 USD**, excluding taxes/billing adjustments. [Model rate](https://developers.openai.com/api/docs/models/text-embedding-3-small): $0.02/million input tokens, checked 2026-12-10.
-- **Storage import in progress. Hosted verification is not complete yet.**
+- **All 14,499 chunks are stored.** Prior corpus fingerprints are unchanged. Repeat import inserted zero records; ten saved-vector SQL probes passed. Final application HTTP search failed with a statement timeout (57014), so end-to-end verification remains incomplete. Total database: seven publications / 29,073 chunks, last measured about 264 MB. No embeddings need repeating.
 
 ## Normal standalone workflow
 

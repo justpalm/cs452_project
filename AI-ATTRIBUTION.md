@@ -1377,7 +1377,7 @@ until the work has been reviewed personally.
 - Local artifacts: Retained source snapshots, collection/coverage receipts, semantic-v4 preparation, 145 real-vector batches, import baseline/batch receipts and catalogue under ignored data/. Three rejected Harmony candidates were preserved with hashes before correction; original preparations and paid checkpoints remain retained. Existing source artifacts were copied locally from the original checkout for verification, without paid reprocessing.
 - Architecture: One church_publication; frozen section/page locators in existing book/chapter fields; parser 9/chunker 6/embedding 6; allowlist/search/trigger migration 20261210030000; insert-only exact typed comparisons and baseline fingerprints; server-only retained-text resolution and pre-limit source filters.
 - Execution: All 8,930 pages and 14,499 chunks prepared; 2,192,828 real embedding tokens in 145 saved batches, estimated $0.04385656 at the checked standard rate. No successful paid calls repeated; no generated answers.
-- Verification: FINAL_HOSTED_VERIFICATION_PENDING. Local parser/runner/source/filter/SQL checks pass; the known historical Moroni absolute-PDF-path fixture mismatch remains, without weakened tests.
+- Verification: All 14,499 chunks imported; prior corpus unchanged; no-op replay and ten saved-vector SQL probes passed. Final HTTP search failed with statement timeout 57014; end-to-end verification remains pending. Local parser/runner/source/filter/SQL checks pass; the known historical Moroni absolute-PDF-path fixture mismatch remains, without weakened tests.
 
 - Review: TODO
 
@@ -1540,4 +1540,181 @@ until the work has been reviewed personally.
   docs resolved; git diff --check passed. Setup port verified against package.json.
   Historical test results remain explicitly dated; no application tests/builds,
   credential reads, source fetches, paid calls or database operations performed.
+- Review: TODO
+
+- Review: TODO
+
+## 2026-12-08 ? Codex ? ingestion simplification, scripture works and citation merging
+
+- **Tool:** Codex (OpenAI), Supabase/Postgres skill, local Node/Python/Docker and development Supabase CLI; no delegated agents.
+- **Task:** Implement the user's approved KISS workflow: all-Standard-Works publication locators, preserved chunk IDs/vectors, shared collector inheritance, one bounded ingestion CLI, local embedding folders/catalog, adjacent/overlapping citation merging, expanded Church-source scope/permission documentation and obsolete-tool cleanup.
+- **Database:** Applied 20261209010000 publication_works to development. Consolidated 240 publications to 2; retained all 2,299 active vectors/IDs/hashes/processing provenance. No missing scripture locators. Original Moroni PDF wording remains distinct from differing website text; acquisition metadata retained locally.
+- **Validation:** 83 tests passed; lint/typecheck/production build passed. Disposable PostgreSQL/pgvector migration/import/security tests passed for all five Standard Works collections. Read-only hosted comparison resolved all 2,299 chunks and 20 search results. Actual service-client RPC verified without OpenAI. Build trace includes catalog, not embeddings/PDFs. Bounded manual discovery reported 69 links and blocked incomplete collection; John 3 preview succeeded; BYU preview reused 21 saved vectors with zero new tokens. No paid embeddings or generated-answer calls were made.
+- **Preservation/limits:** Existing source/preparation/paid artifacts untouched. New ignored catalog and organized vector copies are local only. No library-wide crawl, full manual indexing or live generated-answer smoke test. English HTML adapters require inspection for unfamiliar structures. Student review remains outstanding.
+- **User-supplied references:** basic_workflow.md, website-collection-conversation.txt and the revised ERD were copied unchanged into the worktree from the original checkout; their content is not AI-authored. The old ERD deletion follows the user's replacement export.
+- **Affected repository files (including deletions):**
+  - Changed: [AGENTS.md](<AGENTS.md>)
+  - Changed: [README.md](<README.md>)
+  - Changed: [database/README.md](<database/README.md>)
+  - Changed: [docs/decisions.md](<docs/decisions.md>)
+  - Changed: [docs/erd/README.md](<docs/erd/README.md>)
+  - Deleted: [docs/erd/gospel-library-ai.pdf](<docs/erd/gospel-library-ai.pdf>)
+  - Changed: [docs/roadmap.md](<docs/roadmap.md>)
+  - Changed: [frontend/next.config.ts](<frontend/next.config.ts>)
+  - Changed: [frontend/package-lock.json](<frontend/package-lock.json>)
+  - Changed: [frontend/package.json](<frontend/package.json>)
+  - Deleted: [frontend/scripts/apply-sample-search.mjs](<frontend/scripts/apply-sample-search.mjs>)
+  - Deleted: [frontend/scripts/apply-sample-storage.mjs](<frontend/scripts/apply-sample-storage.mjs>)
+  - Changed: [frontend/scripts/check-sample-retrieval.mjs](<frontend/scripts/check-sample-retrieval.mjs>)
+  - Changed: [frontend/scripts/check-sample-search.mjs](<frontend/scripts/check-sample-search.mjs>)
+  - Changed: [frontend/scripts/check-sample-storage.mjs](<frontend/scripts/check-sample-storage.mjs>)
+  - Deleted: [frontend/scripts/citation-examples.mjs](<frontend/scripts/citation-examples.mjs>)
+  - Deleted: [frontend/scripts/embed-bom.mjs](<frontend/scripts/embed-bom.mjs>)
+  - Deleted: [frontend/scripts/embed-samples.mjs](<frontend/scripts/embed-samples.mjs>)
+  - Changed: [frontend/scripts/evaluate-retrieval.mjs](<frontend/scripts/evaluate-retrieval.mjs>)
+  - Deleted: [frontend/scripts/fetch-book-of-mormon.py](<frontend/scripts/fetch-book-of-mormon.py>)
+  - Deleted: [frontend/scripts/import-bom.mjs](<frontend/scripts/import-bom.mjs>)
+  - Deleted: [frontend/scripts/import-samples.mjs](<frontend/scripts/import-samples.mjs>)
+  - Deleted: [frontend/scripts/prepare-bom-records.mjs](<frontend/scripts/prepare-bom-records.mjs>)
+  - Deleted: [frontend/scripts/prepare-book-of-mormon.mjs](<frontend/scripts/prepare-book-of-mormon.mjs>)
+  - Deleted: [frontend/scripts/sample-database.mjs](<frontend/scripts/sample-database.mjs>)
+  - Deleted: [frontend/scripts/search-samples.mjs](<frontend/scripts/search-samples.mjs>)
+  - Deleted: [frontend/scripts/verify-sample-search.mjs](<frontend/scripts/verify-sample-search.mjs>)
+  - Changed: [frontend/src/app/api/chat/route.ts](<frontend/src/app/api/chat/route.ts>)
+  - Changed: [frontend/src/features/chat/chat-workspace.tsx](<frontend/src/features/chat/chat-workspace.tsx>)
+  - Changed: [frontend/src/features/chat/read-chat-response.ts](<frontend/src/features/chat/read-chat-response.ts>)
+  - Changed: [frontend/src/server/citations/scripture-strategy.ts](<frontend/src/server/citations/scripture-strategy.ts>)
+  - Changed: [frontend/src/server/generation/citation-screening.ts](<frontend/src/server/generation/citation-screening.ts>)
+  - Changed: [frontend/src/server/generation/grounded-generation.test.mjs](<frontend/src/server/generation/grounded-generation.test.mjs>)
+  - Changed: [frontend/src/server/generation/grounded-generation.ts](<frontend/src/server/generation/grounded-generation.ts>)
+  - Changed: [frontend/src/server/ingestion/README.md](<frontend/src/server/ingestion/README.md>)
+  - Changed: [frontend/src/server/ingestion/parsers/local-samples.ts](<frontend/src/server/ingestion/parsers/local-samples.ts>)
+  - Changed: [frontend/src/server/ingestion/registry.ts](<frontend/src/server/ingestion/registry.ts>)
+  - Changed: [frontend/src/server/retrieval/README.md](<frontend/src/server/retrieval/README.md>)
+  - Changed: [frontend/src/server/retrieval/application-retrieval.ts](<frontend/src/server/retrieval/application-retrieval.ts>)
+  - Added: [basic_workflow.md](<basic_workflow.md>)
+  - Added: [database/migrations/20261209010000_publication_works.sql](<database/migrations/20261209010000_publication_works.sql>)
+  - Added: [docs/erd/ERD Diagram Gospel Library AI (2).pdf](<docs/erd/ERD Diagram Gospel Library AI (2).pdf>)
+  - Added: [docs/website-collection-conversation.txt](<docs/website-collection-conversation.txt>)
+  - Added: [frontend/scripts/check-corpus-storage.mjs](<frontend/scripts/check-corpus-storage.mjs>)
+  - Added: [frontend/scripts/development-database.mjs](<frontend/scripts/development-database.mjs>)
+  - Added: [frontend/scripts/ingest.mjs](<frontend/scripts/ingest.mjs>)
+  - Added: [frontend/scripts/migrate-corpus.mjs](<frontend/scripts/migrate-corpus.mjs>)
+  - Added: [frontend/scripts/reuse-existing-corpus.mjs](<frontend/scripts/reuse-existing-corpus.mjs>)
+  - Added: [frontend/scripts/sample-fixture.mjs](<frontend/scripts/sample-fixture.mjs>)
+  - Added: [frontend/scripts/verify-corpus.mjs](<frontend/scripts/verify-corpus.mjs>)
+  - Added: [frontend/src/server/ingestion/collectors.ts](<frontend/src/server/ingestion/collectors.ts>)
+  - Added: [frontend/src/server/ingestion/corpus.test.mjs](<frontend/src/server/ingestion/corpus.test.mjs>)
+  - Added: [frontend/src/server/ingestion/corpus.ts](<frontend/src/server/ingestion/corpus.ts>)
+  - Changed: [AI-ATTRIBUTION.md](<AI-ATTRIBUTION.md>)
+- **Local outputs:** ignored `data/catalog.json`, collection/cache reports under `data/sources/`, and organized copies under `data/embeddings/<collection>/<publication-id>/index.json`; original paid files unchanged. Intermediate inspection/redundant copies created during this task were removed.
+- **Review: TODO**
+
+## 2026-12-08 ? Codex ? lightweight browser smoke check and fixes
+
+- **Tool:** Codex, integrated browser tools, update-skills workflow, local Node/Next.js.
+- **Task:** Reproduce the user's broken local UI, fix identified problems, and actually exercise the main flow.
+- **Changes:** Restarted port 3001 from the current worktree instead of the obsolete checkout; added a dev launcher that prefers local-file OpenAI configuration without displaying secrets or altering system settings; prevented saved-history hydration mismatch; excluded empty failed answers from request history; restricted the loading placeholder to the latest exchange. Recorded the user's permission and expectation for lightweight UI smoke checks.
+- **Affected files:** [frontend/scripts/dev.mjs](frontend/scripts/dev.mjs) (added), [frontend/package.json](frontend/package.json), [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx), [AGENTS.md](AGENTS.md), [README.md](README.md), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). No deletions.
+- **Observed browser results:** Reproduced HTTP 503; isolated generation HTTP 401 to inherited configuration; generation/screening succeeded with local-file configuration; browser example request then succeeded with two references. Toggled a source and clicked the scripture citation; refreshed and verified the saved answer/citation returned with no page errors. Small authorized live question/generation/screening calls were used; no corpus vectors were generated or overwritten. The local dev server remains on port 3001.
+- **Review: TODO**
+
+## 2026-12-08 ? Codex ? reference cards without inline citation clutter
+
+- **Tool:** Codex.
+- **Task:** Hide inline citation markers and bracketed scripture reference labels in answer prose; preserve the reference cards and citation metadata, including for existing saved answers. Updated the generation instruction to avoid redundant visible reference lists.
+- **Affected files:** [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx), [frontend/src/server/generation/grounded-generation.ts](frontend/src/server/generation/grounded-generation.ts), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). No deletions.
+- **Review: TODO**
+- **Validation:** Lint and type checking passed. Browser refresh confirmed zero inline links/markers in answer prose while both reference cards remained. No new paid requests.
+
+## 2026-12-08 ? Codex ? unit-level citation screening
+
+- **Tool:** Codex, integrated browser, existing OpenAI screening adapter.
+- **Task:** Adjust the existing screening call to select individual supporting verse/paragraph numbers rather than start/end chunk ranges; require necessity to answer claims, then validate each selection and reuse existing adjacency/overlap merging. No additional inference stage, retrieval/chunking changes, database changes or passage embeddings.
+- **Affected files:** [frontend/src/server/generation/citation-screening.ts](frontend/src/server/generation/citation-screening.ts), [frontend/src/server/generation/grounded-generation.test.mjs](frontend/src/server/generation/grounded-generation.test.mjs), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). No deletions.
+- **Validation:** 84 tests, lint and type checking passed. Live screening with the same real retained Moroni context selected 7:47 for charity's definition and 7:47-48 for its definition plus how to seek it. Browser question asking what Moroni 7:47 says displayed a single Moroni 7:47 reference card (p47 URL), no inline references. Used two targeted live screening calls and one browser chat check; no corpus embedding calls. These are bounded examples, not a comprehensive precision benchmark. Existing saved answers retain their prior citations.
+- **Review: TODO**
+
+## 2026-12-10: Reconcile all local branches into main
+
+- Tool: OpenAI Codex, Git, Node/npm, Python and disposable Docker PostgreSQL.
+- Task: Preserve both dirty worktrees, merge all local branch histories, reconcile
+  archived alternatives, and return the normal checkout to main.
+- Decisions: Preserve current work-aware retrieval, source policies, existing
+  importer entry points and immutable processing IDs. Retain useful generic
+  collectors under new parser IDs 10?12; they are not enabled for hosted storage.
+  Keep granular citation selection/adjacent merging and Study/prose citation URLs.
+  Preserve current student log hours and all historical attribution.
+- Migration reconciliation: Study 20261210030000 was already applied; retain it.
+  Rename the unexecuted timeout-only migration to 20261210040000. No hosted
+  migration or corpus write was executed for branch reconciliation.
+- Fixes: Use retained Moroni provenance across worktrees; make concurrent-checkpoint
+  mock select its failure by input rather than filesystem completion order.
+- Validation: 137/137 Node tests; 23/23 Study Python tests; TypeScript, production
+  build and lint passed (four existing warnings). Disposable corpus database
+  checks passed: migration preservation, repeats/conflicts, retirement, source
+  filters, locator constraints and browser-role denial. No tests weakened.
+- Remaining: Application HTTP retrieval timeout is not resolved by this merge.
+  Timeout migration remains unapplied. No paid provider/source ingestion repeated.
+- Files affected (relative to pre-reconciliation main):
+  - [AGENTS.md](AGENTS.md).
+  - [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+  - [README.md](README.md).
+  - [database/migrations/20261210030000_study_resources.sql](database/migrations/20261210030000_study_resources.sql).
+  - [database/migrations/20261210040000_search_timeout.sql](database/migrations/20261210040000_search_timeout.sql).
+  - [docs/decisions.md](docs/decisions.md).
+  - [docs/roadmap.md](docs/roadmap.md).
+  - [docs/study-resources.md](docs/study-resources.md).
+  - [frontend/package-lock.json](frontend/package-lock.json).
+  - [frontend/package.json](frontend/package.json).
+  - [frontend/scripts/batch-scheduler.test.mjs](frontend/scripts/batch-scheduler.test.mjs).
+  - [frontend/scripts/check-corpus-storage.mjs](frontend/scripts/check-corpus-storage.mjs).
+  - [frontend/scripts/check-work-filters.mjs](frontend/scripts/check-work-filters.mjs).
+  - [frontend/scripts/collect-study-resources.py](frontend/scripts/collect-study-resources.py).
+  - [frontend/scripts/development-database.mjs](frontend/scripts/development-database.mjs).
+  - [frontend/scripts/import-study-resources.mjs](frontend/scripts/import-study-resources.mjs).
+  - [frontend/scripts/ingest.mjs](frontend/scripts/ingest.mjs).
+  - [frontend/scripts/measure-study-resources.mjs](frontend/scripts/measure-study-resources.mjs).
+  - [frontend/scripts/migrate-corpus.mjs](frontend/scripts/migrate-corpus.mjs).
+  - [frontend/scripts/reuse-existing-corpus.mjs](frontend/scripts/reuse-existing-corpus.mjs).
+  - [frontend/scripts/run-study-resources.mjs](frontend/scripts/run-study-resources.mjs).
+  - [frontend/scripts/run-study-resources.test.mjs](frontend/scripts/run-study-resources.test.mjs).
+  - [frontend/scripts/sample-fixture.mjs](frontend/scripts/sample-fixture.mjs).
+  - [frontend/scripts/scripture_collection.py](frontend/scripts/scripture_collection.py).
+  - [frontend/scripts/study_preparation.py](frontend/scripts/study_preparation.py).
+  - [frontend/scripts/study_preparation_test.py](frontend/scripts/study_preparation_test.py).
+  - [frontend/scripts/study_resources.py](frontend/scripts/study_resources.py).
+  - [frontend/scripts/study_resources_test.py](frontend/scripts/study_resources_test.py).
+  - [frontend/scripts/verify-corpus.mjs](frontend/scripts/verify-corpus.mjs).
+  - [frontend/scripts/verify-study-resources.mjs](frontend/scripts/verify-study-resources.mjs).
+  - [frontend/src/app/api/chat/route.ts](frontend/src/app/api/chat/route.ts).
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx).
+  - [frontend/src/features/chat/exchanges.ts](frontend/src/features/chat/exchanges.ts).
+  - [frontend/src/features/chat/read-chat-response.test.mjs](frontend/src/features/chat/read-chat-response.test.mjs).
+  - [frontend/src/features/chat/read-chat-response.ts](frontend/src/features/chat/read-chat-response.ts).
+  - [frontend/src/lib/source-filters.test.mjs](frontend/src/lib/source-filters.test.mjs).
+  - [frontend/src/lib/source-filters.ts](frontend/src/lib/source-filters.ts).
+  - [frontend/src/server/citations/scripture-strategy.ts](frontend/src/server/citations/scripture-strategy.ts).
+  - [frontend/src/server/generation/citation-screening.ts](frontend/src/server/generation/citation-screening.ts).
+  - [frontend/src/server/generation/grounded-generation.test.mjs](frontend/src/server/generation/grounded-generation.test.mjs).
+  - [frontend/src/server/generation/grounded-generation.ts](frontend/src/server/generation/grounded-generation.ts).
+  - [frontend/src/server/ingestion/collectors.ts](frontend/src/server/ingestion/collectors.ts).
+  - [frontend/src/server/ingestion/corpus.test.mjs](frontend/src/server/ingestion/corpus.test.mjs).
+  - [frontend/src/server/ingestion/corpus.ts](frontend/src/server/ingestion/corpus.ts).
+  - [frontend/src/server/ingestion/parsers/local-samples.ts](frontend/src/server/ingestion/parsers/local-samples.ts).
+  - [frontend/src/server/ingestion/registry.ts](frontend/src/server/ingestion/registry.ts).
+  - [frontend/src/server/ingestion/study-corpus.test.mjs](frontend/src/server/ingestion/study-corpus.test.mjs).
+  - [frontend/src/server/ingestion/study-corpus.ts](frontend/src/server/ingestion/study-corpus.ts).
+  - [frontend/src/server/ingestion/types.ts](frontend/src/server/ingestion/types.ts).
+  - [frontend/src/server/retrieval/application-retrieval.ts](frontend/src/server/retrieval/application-retrieval.ts).
+  - [frontend/src/server/retrieval/question-search.ts](frontend/src/server/retrieval/question-search.ts).
+  - [frontend/src/server/retrieval/resolve-passage.ts](frontend/src/server/retrieval/resolve-passage.ts).
+  - [frontend/src/server/retrieval/retrieval.test.mjs](frontend/src/server/retrieval/retrieval.test.mjs).
+  - [frontend/src/server/retrieval/vector-search.ts](frontend/src/server/retrieval/vector-search.ts).
+  - [frontend/src/server/retrieval/work-matches.ts](frontend/src/server/retrieval/work-matches.ts).
+- Intermediate deletions: removed the archived hosted-match-adapter.ts and
+  hosted-match-adapter.test.mjs after reconciling their behavior with the newer
+  work-matches.ts; original implementations remain reachable in merged history.
+- Local artifacts: Copy retained Study source/preparation/vector/import checkpoints
+  to the normal checkout with SHA-256 verification; never overwrite conflicts.
 - Review: TODO

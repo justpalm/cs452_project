@@ -17,6 +17,8 @@ const collections: Record<string, Record<string, number>> = { bofm: bookChapters
 "nt": {"matt": 28, "mark": 16, "luke": 24, "john": 21, "acts": 28, "rom": 16, "1-cor": 16, "2-cor": 13, "gal": 6, "eph": 6, "philip": 4, "col": 4, "1-thes": 5, "2-thes": 3, "1-tim": 6, "2-tim": 4, "titus": 3, "philem": 1, "heb": 13, "james": 5, "1-pet": 5, "2-pet": 3, "1-jn": 5, "2-jn": 1, "3-jn": 1, "jude": 1, "rev": 22}
 };
 
+export const scriptureBooks = collections;
+
 export type ScriptureReference = {
   collection: string;
   book: string;

@@ -16,8 +16,8 @@ Please please please focus on token saving. I want instructions, code and output
 
 On 2026-12-10 the user requested the linked Study Helps collection as one
 publication named **Study Resources**. This expands the earlier scope below
-for that collection only, not cross-reference destinations. Inspection/preview
-exists; storage/search do not. See [checkpoint](./docs/study-resources.md).
+for that collection only, not cross-reference destinations. All 14,499 Study Resources chunks are stored; saved-vector SQL probes pass.
+Application HTTP search still times out; final end-to-end verification is pending. See [checkpoint](./docs/study-resources.md).
 The user subsequently excluded maps and photographs entirely, including captions.
 The user later authorized resuming the complete bounded collection, real embeddings,
 and import/verification as Study Resources in the existing development Supabase
@@ -249,3 +249,12 @@ Use [docs/roadmap.md](./docs/roadmap.md) for current progress and
 [docs/decisions.md](./docs/decisions.md) for architecture decisions and unresolved
 questions. Follow [README.md](./README.md) for setup and validation commands.
 Never commit local environment files, secrets, downloaded corpora, or embeddings.
+
+## Git integration workflow
+
+Use `main` as authoritative. Start new work from current `main`, one active coding
+task at a time unless the user requests parallel work. Preserve dirty work before
+integrating. Finish implementation tasks with checks, an attributed commit and
+local merge into `main`; return the normal checkout to `main`. Push only when
+explicitly authorized. Never revive superseded archived runtime/schema contracts.
+Keep ignored source snapshots and paid embeddings intact; Git does not sync them.

@@ -681,3 +681,21 @@ credential or changing saved/system settings. Both sources completed: 37 real
 separate run metadata now exist at ignored data/embeddings/sample-openai.json;
 null-vector preparation artifacts remain unchanged. Validate the saved result
 offline rather than rerunning paid requests. Persistence/retrieval remain deferred.
+
+## Reconciled integration ? 2026-12-10
+
+- Current milestone: ingestion/search integration.
+- Completed: Study Resources stored (14,499 chunks); total seven publications /
+  29,073 chunks. Existing corpus unchanged; saved-vector SQL probes pass.
+- Architecture: retain current work-aware retrieval and immutable processing IDs;
+  archived generic collectors receive new parser IDs 10?12, never redefine 4?9.
+  Generic catalogue CLI is retained separately, not substituted for the working
+  scripture/Study pipelines. Its new parser IDs are not enabled for hosted import;
+  schema authorization/testing is required before using that alternative store path.
+- Blocker: application HTTP search times out; timeout-only migration is now
+  `20261210040000_search_timeout.sql` and remains unapplied. Study migration 03
+  remains at its already-applied version. No paid embeddings were repeated.
+- Next: complete combined-code checks and main reconciliation; then diagnose
+  query performance and rerun the cached, no-new-embedding HTTP verification.
+- Workflow: one active implementation task; start from main and integrate back
+  before starting another. Keep local paid artifacts independent of Git history.

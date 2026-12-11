@@ -3,6 +3,22 @@ import "server-only";
 
 // Independent immutable ID spaces. Never redefine an assigned ID.
 export const parsers = Object.freeze({
+  12: Object.freeze({
+    source: "English Standard Works HTML chapters",
+    sourceSha256: null, // Each acquired snapshot has its own local cache hash.
+    rules: "One article body-block; consecutive p1-pN verse paragraphs; omit superscripts, note references and verse-number spans; NFC and whitespace collapse; retain whole verses; canonical work/book/chapter coverage checks",
+  }),
+  11: Object.freeze({
+    source: "English BYU speech HTML",
+    sourceSha256: null,
+    rules: "One individual-speech__content; direct paragraph blocks; h2 IDs define boundaries; recognized lists attach to preceding paragraph; omit superscripts and terminal copyright; br becomes space; NFC and whitespace collapse; reject unexpected blocks",
+  }),
+  10: Object.freeze({
+    source: "English Gospel Library HTML content pages",
+    sourceSha256: null,
+    rules: "One article body-block; whole paragraphs and attached list items; h2-h4 boundaries; preserve actual paragraph IDs; omit navigation, figures, notes and superscripts; br becomes space; NFC and whitespace collapse; reject tables/media; page-local numbering",
+  }),
+
   9: Object.freeze({ source: "Study Resources semantic-v4 retained English text",
     rules: "Semantic-v3 topic/heading extraction; table text excludes responsive card labels and verifies colspan/rowspan copies against substantive primary text before deduplication; expand spans into correct column context; exclude images and visual collections" }),
   8: Object.freeze({ source: "Study Resources semantic-v3 retained text and source topic headings",

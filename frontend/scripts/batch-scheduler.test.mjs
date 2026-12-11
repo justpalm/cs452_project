@@ -85,10 +85,12 @@ test("mocked embedding checkpoints survive concurrent failure without replaying 
   const folder = await mkdtemp(join(tmpdir(), "gospel-checkpoints-"));
   const directory = pathToFileURL(folder + "/");
   const batches = items([3, 3, 3]);
+  batches.forEach((item, index) => { item.batch[0].text = `Source ${index}.`; });
   let calls = 0, finishSuccess;
-  const provider = { execution: "remote", async embed() {
-    const call = calls++;
-    if (call === 1) throw new Error("synthetic failure");
+  const provider = { execution: "remote", async embed({ input }) {
+    calls++;
+    // Filesystem completion order need not match scheduler admission order.
+    if (input[0] === batches[1].batch[0].text) throw new Error("synthetic failure");
     await new Promise(resolve => { finishSuccess = resolve; });
     return { model: "text-embedding-3-small", usage: { prompt_tokens: 3, total_tokens: 3 },
       data: [{ index: 0, embedding: Array(1536).fill(0.1) }] };

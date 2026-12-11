@@ -1,15 +1,23 @@
 # Gospel Library AI
 
-**Current storage (2026-12-09):** publications represent whole works; book/chapter
-locators belong to chunks. Retrieval uses `search_chunks`. Supabase now contains
-six publications / 14,574 active chunks, including the completed D&C/PGP/KJV
-import. Existing Book of Mormon/BYU data was preserved. See
-[current expansion status](docs/scripture-expansion.md); older counts below are
-historical chapter-based milestones, not the current database layout.
+**Current storage (2026-12-10):** seven publications / 29,073 active chunks,
+including **Study Resources** (14,499 chunks; maps/photos excluded).
+Whole-work publications use chunk-level locators and `search_chunks`.
+Stored counts, repeat safety and saved-vector SQL probes passed; application
+HTTP search still times out, so end-to-end verification is incomplete.
+See [Study Resources](docs/study-resources.md).
 
-A source-grounded study application limited to scriptures (the Standard Works)
-and BYU Speeches. The first product goal is one question in
-Balanced mode returning an answer summary and verifiable source citations.
+A source-grounded study application limited to the Standard Works, retained BYU
+Speeches and the specifically authorized Study Resources collection.
+
+## Branch workflow
+
+`main` is the authoritative integration branch. Start each task from current
+`main`; use one active implementation task at a time. Before finishing: run
+checks, commit, merge into `main`, and switch the normal checkout back to `main`.
+Push when authorized. Old task branches are history, not places to start new work.
+Ignored source snapshots, catalogues and paid vectors are local runtime assets;
+Git merging does not transfer them. Preserve/verify them separately.
 
 ## Stack
 
@@ -44,7 +52,7 @@ readiness and returns HTTP 503 when configuration, connectivity, or vector check
 ## Grounded chat smoke check
 
 At `/`, select any combination of the five Standard Works and the retained BYU
-speech, or keep all six selected, then try one of:
+speech and Study Resources, or keep all seven selected, then try one of:
 
 - "How does Moroni define charity as the pure love of Christ?"
 - "Can I experience joy while I am still experiencing sorrow?"
