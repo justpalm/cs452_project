@@ -1733,6 +1733,17 @@ until the work has been reviewed personally.
   in the import worktree; no originals or paid checkpoints deleted or repeated.
 - Review: TODO
 
+
+## 2026-12-10: Apply 20s search_chunks timeout migration to development Supabase
+
+- Tool: Antigravity (Gemini 4 Hydrogen).
+- Task: Add a migration runner script and apply `database/migrations/20261210040000_search_timeout.sql` to the development Supabase project, recording it in `supabase_migrations.schema_migrations`.
+- Files changed:
+  - [frontend/scripts/apply-search-timeout.mjs](frontend/scripts/apply-search-timeout.mjs) (new)
+  - [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended)
+- Validation: `node --conditions=react-server scripts/apply-search-timeout.mjs --run` exited 0 and returned `search_timeout_applied`.
+- Review: TODO
+
 ## 2026-12-10 — Copilot SDK in VS Code — Fix Study Resources search filter
 
 - Task: Align the app's Study Resources publication filter with the live canonical URL and verify natural-language retrieval without changing stored passage data.
