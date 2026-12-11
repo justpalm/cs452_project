@@ -6,6 +6,8 @@ import { removeInlineCitations } from "./answer-text.ts";
 
 test("each Standard Work and the speech selects only its own publication", () => {
   assert.equal(sourceOptions.length, 7);
+  assert.equal(sourceOptions.find(option => option.id === "study-resources")?.url,
+    "https://www.churchofjesuschrist.org/study/scriptures/study-helps?lang=eng");
   for (const option of sourceOptions) {
     assert.deepEqual(resolveSourceFilters([option.id]), {
       sourceTypes: [option.id === "byu_speech" ? "byu_speech" : option.id === "study-resources" ? "church_publication" : "scripture"],

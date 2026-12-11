@@ -3,8 +3,11 @@
 **Current storage (2026-12-10):** seven publications / 29,073 active chunks,
 including **Study Resources** (14,499 chunks; maps/photos excluded).
 Whole-work publications use chunk-level locators and `search_chunks`.
-Stored counts, repeat safety and saved-vector SQL probes passed; application
-HTTP search still times out, so end-to-end verification is incomplete.
+Stored counts and saved-vector SQL probes passed. Study Resources search was
+returning no rows because the app's `beta` filter URL differed from the live
+publication's canonical `www` URL; after correction, “What is faith?” retrieved
+Bible Dictionary and Guide to the Scriptures entries. The full collection remains
+stored pending a decision on narrowing/re-chunking.
 See [Study Resources](docs/study-resources.md).
 
 A source-grounded study application limited to the Standard Works, retained BYU

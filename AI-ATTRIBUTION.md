@@ -1732,3 +1732,19 @@ until the work has been reviewed personally.
   as unnecessary for runtime. Complete source/preparation archive remains intact
   in the import worktree; no originals or paid checkpoints deleted or repeated.
 - Review: TODO
+
+## 2026-12-10 — Copilot SDK in VS Code — Fix Study Resources search filter
+
+- Task: Align the app's Study Resources publication filter with the live canonical URL and verify natural-language retrieval without changing stored passage data.
+- Files changed:
+  - `AGENTS.md`
+  - `frontend/src/lib/source-filters.ts`
+  - `frontend/src/lib/source-filters.test.mjs`
+  - `frontend/src/server/ingestion/study-corpus.ts`
+  - `frontend/src/server/ingestion/study-corpus.test.mjs`
+  - `AI-ATTRIBUTION.md`
+  - `README.md`
+  - `docs/study-resources.md`
+  - `docs/roadmap.md`
+- Validation: 7 targeted tests passed; ESLint passed. A live “What is faith?” retrieval returned Bible Dictionary and Guide to the Scriptures passages. No passage embeddings or database rows changed; no answer generation was run.
+- Review: TODO

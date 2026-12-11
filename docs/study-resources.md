@@ -7,7 +7,7 @@
 - **8,930 pages / 14,499 chunks / 2,192,828 exact embedding-input tokens**.
 - Full preparation audit: zero missing pages, failures, unresolved structures or oversized inputs; maximum 1,722 tokens/chunk.
 - All 145 real embedding batches are saved. Estimated standard embedding cost: **$0.04385656 USD**, excluding taxes/billing adjustments. [Model rate](https://developers.openai.com/api/docs/models/text-embedding-3-small): $0.02/million input tokens, checked 2026-12-10.
-- **All 14,499 chunks are stored.** Prior corpus fingerprints are unchanged. Repeat import inserted zero records; ten saved-vector SQL probes passed. Final application HTTP search failed with a statement timeout (57014), so end-to-end verification remains incomplete. Total database: seven publications / 29,073 chunks, last measured about 264 MB. No embeddings need repeating.
+- **All 14,499 chunks remain stored.** Prior corpus fingerprints are unchanged. Repeat import inserted zero records; ten saved-vector SQL probes passed. The app initially returned no Study Resources because it filtered on a `beta` publication URL while the live row uses the canonical `www` URL. After correcting that filter, a live “What is faith?” retrieval returned both Bible Dictionary and Guide to the Scriptures definitions (plus Topical Guide, since the full collection remains active). This verified retrieval, not answer generation. No passage embeddings were repeated and no database rows were changed. Total database: seven publications / 29,073 chunks, last measured about 264 MB.
 
 ## Normal standalone workflow
 
@@ -71,6 +71,10 @@ Source HTML snapshots have URL/hash/acquisition-time receipts; replay is offline
 - Stored processing IDs: **parser 9, chunker 6, embedding configuration 6**;
   `text-embedding-3-small`, 1,536 dimensions. Earlier candidate IDs/artifacts
   remain preserved and were not imported or embedded as part of this run.
+- The live publication row uses the canonical `www` URL; source-page citations
+  retain their verified `beta` URLs. The already-applied source-validation trigger
+  still checks the old `beta` publication URL. Before any future re-import, add a
+  reviewed migration to align that trigger; never edit the applied migration.
 - One `church_publication`, not a Standard Work. Reuse existing `book`/`chapter`
   columns as frozen section/page catalogue locators: section slug and positive
   page ordinal. These are not scripture chapters or verse numbers. The pinned

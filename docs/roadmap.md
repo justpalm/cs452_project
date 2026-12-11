@@ -1,5 +1,23 @@
 # Development roadmap
 
+## Study Resources retrieval URL correction — 2026-12-10
+
+- **Current milestone:** Milestone 4; validating natural-language retrieval.
+- **Completed work:** The live Study Resources publication URL is the canonical
+  `www` URL, while the app had filtered on `beta`, excluding every matching row.
+  Corrected the app filter. A live “What is faith?” query returned Bible Dictionary
+  and Guide to the Scriptures definitions; the full corpus also returned Topical
+  Guide. Existing passage vectors and database rows are unchanged.
+- **Architectural decisions:** Preserve all current Study Resources data for now;
+  the user will decide on the narrower two-section, two-paragraph chunk rebuild
+  after this retrieval fix is assessed. Entry citations retain their actual URLs.
+- **Blockers:** No retrieval blocker found for the tested question. Broader
+  relevance and generated-answer quality are not evaluated. Before a future
+  re-import, align the applied source-validation trigger with the canonical URL
+  in a new migration.
+- **Next steps:** User review; then decide whether to prepare and cost the
+  proposed Bible Dictionary / Guide to the Scriptures rebuild.
+
 ## Standalone Study Resources runner — 2026-12-10
 
 - **Current milestone:** Milestone 3; collection remains paused.

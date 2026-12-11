@@ -2,12 +2,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
-import { studySources, studyCitationUrl, studyPublicationId, studyMetadata, studyCreatedAt } from './study-corpus.ts';
+import { studySources, studyCitationUrl, studyPublicationId, studyMetadata, studyCreatedAt, studyPublicationUrl } from './study-corpus.ts';
+import { sourceOptions } from '../../lib/source-filters.ts';
 import { adaptWorkMatches } from '../retrieval/work-matches.ts';
 import { validateHostedMatches } from '../retrieval/question-search.ts';
 import { resolvePassage } from '../retrieval/resolve-passage.ts';
 
 const hash = text => createHash('sha256').update(text).digest('hex');
+test('Study Resources source filter matches the live publication URL', () => {
+  const filter = sourceOptions.find(option => option.id === 'study-resources');
+  assert.equal(studyPublicationUrl, 'https://www.churchofjesuschrist.org/study/scriptures/study-helps?lang=eng');
+  assert.equal(filter?.url, studyPublicationUrl);
+});
+
 function fixture() {
   const text = 'Charity\n\nThe pure love of Christ.';
   const draft = { start_unit: 1, end_unit: 1, start_anchor: 'p1', end_anchor: 'p1', text };

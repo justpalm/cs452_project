@@ -7,7 +7,7 @@ export const sourceOptions = [
   { id: "ot", label: "Old Testament", url: `${scriptureRoot}ot?lang=eng` },
   { id: "nt", label: "New Testament", url: `${scriptureRoot}nt?lang=eng` },
   { id: "byu_speech", label: "BYU Speech · Uchtdorf 2025", url: "https://speeches.byu.edu/talks/dieter-f-uchtdorf/joyfully-receive-the-unexpected-messiah/" },
-  { id: "study-resources", label: "Study Resources", url: "https://beta.churchofjesuschrist.org/study/scriptures/study-helps?lang=eng" },
+  { id: "study-resources", label: "Study Resources", url: "https://www.churchofjesuschrist.org/study/scriptures/study-helps?lang=eng" },
 ] as const;
 export type SourceFilter = typeof sourceOptions[number]["id"];
 export const allSourceFilters: SourceFilter[] = sourceOptions.map(option => option.id);

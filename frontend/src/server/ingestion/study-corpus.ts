@@ -6,7 +6,8 @@ import { join } from "node:path";
 import type { ChunkDraft, PublicationMetadata, SourceUnit } from "./types.ts";
 import type { RetainedSource } from "../retrieval/work-matches.ts";
 
-export const studyPublicationUrl = "https://beta.churchofjesuschrist.org/study/scriptures/study-helps?lang=eng";
+// The database publication uses the canonical www URL; entry citations use beta URLs.
+export const studyPublicationUrl = "https://www.churchofjesuschrist.org/study/scriptures/study-helps?lang=eng";
 export const studyInventoryHash = "ff13454673560403ebe9f36a5380270f6e306a06bcebd0c37f998f3aa435ec7e";
 export const studyCatalogSha256 = "3f4e267e3224ed447676bf23a28703aa69cb2cab026ebb6c035bb7d758a27412";
 export const studyCreatedAt = "2026-12-10T07:47:57.366Z";

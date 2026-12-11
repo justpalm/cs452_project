@@ -16,8 +16,13 @@ Please please please focus on token saving. I want instructions, code and output
 
 On 2026-12-10 the user requested the linked Study Helps collection as one
 publication named **Study Resources**. This expands the earlier scope below
-for that collection only, not cross-reference destinations. All 14,499 Study Resources chunks are stored; saved-vector SQL probes pass.
-Application HTTP search still times out; final end-to-end verification is pending. See [checkpoint](./docs/study-resources.md).
+for that collection only, not cross-reference destinations. All 14,499 Study
+Resources chunks remain stored; saved-vector SQL probes pass. The app's exact
+publication filter was corrected from `beta` to the live canonical `www` URL;
+"What is faith?" now retrieves Bible Dictionary and Guide to the Scriptures
+passages. The user deferred the proposed two-section/two-paragraph rebuild until
+after this retrieval fix is assessed. Preserve all current vectors and rows.
+See [checkpoint](./docs/study-resources.md).
 The user subsequently excluded maps and photographs entirely, including captions.
 The user later authorized resuming the complete bounded collection, real embeddings,
 and import/verification as Study Resources in the existing development Supabase
