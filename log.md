@@ -72,11 +72,9 @@ Summary of previously unlogged December 9-10 work, based on the separate Codex a
 - Added six persistent color themes, a sticky conversation header, compact source toggles, starter prompts, and a client/server 500-character question limit. Recorded browser checks confirmed the prompt counter, source toggles, and workspace layout updates.
 - Added a six-step first-login tutorial with Help replay, per-user completion storage, reduced-motion support, and Book of Mormon-only default selection. Latest recorded checks passed build, type checking, and lint with four existing warnings; 104/105 tests passed, with one missing-local-sample failure. These features were merged into main; student review remains pending.
 
-## 2026-12-11
+## 2026-12-10
 
-**Hours worked:** [Add hours]
-
-Summary of previously unlogged December 10-11 work from this session and repository records; validation results are recorded checks, not a fresh live evaluation.
+**Hours worked:** [6.25]
 
 - Rebuilt Study Resources around 2,342 Bible Dictionary, Guide to the Scriptures, and Joseph Smith Translation entries in 6,165 chunks, with at most two whole paragraph-like units per chunk. Verified the replacement import and Faith-entry anchor resolution, removed superseded chunks, and preserved rollback snapshots and paid vectors.
 - Improved citation cards with specific collection/entry names and one card per study entry or scripture chapter, retaining separate supporting passage links. Changed additional-source browsing to reveal grouped results from the original search without regenerating the answer or repeating paid calls; already-shown entries are excluded.
