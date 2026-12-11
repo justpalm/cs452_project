@@ -1470,4 +1470,17 @@ until the work has been reviewed personally.
 - Files changed: [AGENTS.md](AGENTS.md) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
 - Validation: Reviewed the targeted diff and checked whitespace. Application
   checks do not apply to this instructions-only change.
+
+- Review: TODO
+
+## 2026-12-10: Include source-selection controls in the import skill
+
+- Tool: OpenAI Codex using skill-creator and update-skills guidance.
+- Task: Make new searchable-source imports include the necessary working source
+  buttons, filters and corpus labels; reuse existing controls where appropriate.
+- Files: C:/Users/palme/.codex/skills/import-source-material/SKILL.md;
+  C:/Users/palme/.codex/skills/import-source-material/references/gospel-library-ai.md;
+  AI-ATTRIBUTION.md. No deletions or application changes.
+- Validation: Reviewed the plain-text additions and reference path; existing scope,
+  credential and paid-work boundaries retained. No import, database or API calls.
 - Review: TODO
