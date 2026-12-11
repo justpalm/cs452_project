@@ -5,16 +5,17 @@ import { sourceOptions, allSourceFilters, resolveSourceFilters } from "./source-
 import { removeInlineCitations } from "./answer-text.ts";
 
 test("each Standard Work and the speech selects only its own publication", () => {
-  assert.equal(sourceOptions.length, 6);
+  assert.equal(sourceOptions.length, 7);
   for (const option of sourceOptions) {
     assert.deepEqual(resolveSourceFilters([option.id]), {
-      sourceTypes: [option.id === "byu_speech" ? "byu_speech" : "scripture"],
+      sourceTypes: [option.id === "byu_speech" ? "byu_speech" : option.id === "study-resources" ? "church_publication" : "scripture"],
       publicationUrls: [option.url],
     });
   }
   assert.deepEqual(resolveSourceFilters(["ot", "nt"]).publicationUrls, sourceOptions.slice(3, 5).map(o => o.url));
-  assert.equal(resolveSourceFilters(allSourceFilters).publicationUrls.length, 6);
-  assert.deepEqual(resolveSourceFilters(["scripture", "byu_speech"]), resolveSourceFilters(allSourceFilters));
+  assert.equal(resolveSourceFilters(allSourceFilters).publicationUrls.length, 7);
+  assert.deepEqual(resolveSourceFilters(["scripture", "byu_speech", "study-resources"]), resolveSourceFilters(allSourceFilters));
+  assert.equal(resolveSourceFilters(["scripture"]).publicationUrls.length, 5);
 });
 
 test("empty, malformed, duplicate and unknown filters are rejected", () => {

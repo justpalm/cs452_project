@@ -20,7 +20,7 @@ export type ChunkDraft = {
 /** Existing ERD fields only. No schema/migration is defined here. */
 export type PublicationMetadata = {
   title: string;
-  publication_type: "scripture" | "byu_speech";
+  publication_type: "scripture" | "byu_speech" | "church_publication";
   author: string | null;
   source_url: string;
   fetch_url: string | null;

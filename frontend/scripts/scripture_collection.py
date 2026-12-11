@@ -123,6 +123,10 @@ class Collector(ABC):
         require(1 <= workers <= 4, "Use one to four download workers")
         self.workers = workers
 
+    def http_session(self):
+        """Override only transport lifetime; scope/cache/response checks stay shared."""
+        return requests.Session()
+
     def page(self, path):
         require(re.fullmatch(self.path_pattern, path), "Out-of-scope source path")
         url = f"{self.origin}{self.prefix}{path}?lang=eng"
@@ -137,7 +141,7 @@ class Collector(ABC):
         require(not receipt.exists(), f"Orphaned cache receipt: {path}")
         require(self.fetch, f"Missing cached page: {path}; network requires --fetch")
         # No browser cookies, netrc credentials, environment keys or automatic retries.
-        with requests.Session() as session:
+        with self.http_session() as session:
             session.trust_env = False
             response = session.get(url, timeout=(10, 40), allow_redirects=False,
                                    headers={"User-Agent": "GospelLibraryAI-ResearchCollector/1.0"})

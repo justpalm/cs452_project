@@ -7,7 +7,7 @@ import { searchVectors, type Publication, type SearchRecords, type VectorMatch }
 
 export const questionConfiguration = 1;
 export type QueryOptions = {
-  sources?: readonly ("scripture" | "byu_speech")[];
+  sources?: readonly ("scripture" | "byu_speech" | "church_publication")[];
   limit?: number;
   minSimilarity?: number;
 };
@@ -91,7 +91,7 @@ const chunkFields = [
   "content_hash", "parser_version", "chunking_version", "embedding_model", "created_at", "retired_at",
 ];
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-type SourceType = "scripture" | "byu_speech";
+type SourceType = "scripture" | "byu_speech" | "church_publication";
 
 function exactFields(value: unknown, fields: readonly string[]): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) &&
@@ -108,7 +108,7 @@ export function validateHostedMatches(rows: unknown, options: QueryOptions = {})
   const limit = options.limit ?? 5;
   const minimum = options.minSimilarity ?? -1;
   if (!Array.isArray(sources) || !sources.length ||
-      sources.some((source) => source !== "scripture" && source !== "byu_speech") ||
+      sources.some((source) => source !== "scripture" && source !== "byu_speech" && source !== "church_publication") ||
       new Set(sources).size !== sources.length ||
       !Number.isSafeInteger(limit) || limit < 1 || limit > 20 ||
       !Number.isFinite(minimum) || minimum < -1 || minimum > 1) {
@@ -133,9 +133,9 @@ export function validateHostedMatches(rows: unknown, options: QueryOptions = {})
         (chunk.start_anchor !== null && typeof chunk.start_anchor !== "string") ||
         (chunk.end_anchor !== null && typeof chunk.end_anchor !== "string") ||
         typeof chunk.content_hash !== "string" || !/^[0-9a-f]{64}$/.test(chunk.content_hash) ||
-        ![1, 2, 3, 4, 5, 6].includes(chunk.parser_version as number) ||
-        ![1, 2, 3].includes(chunk.chunking_version as number) ||
-        ![1, 2, 3].includes(chunk.embedding_model as number) ||
+        ![1, 2, 3, 4, 5, 6, 7, 8, 9].includes(chunk.parser_version as number) ||
+        ![1, 2, 3, 4, 5, 6].includes(chunk.chunking_version as number) ||
+        ![1, 2, 3, 4, 5, 6].includes(chunk.embedding_model as number) ||
         !validTimestamp(chunk.created_at) || chunk.retired_at !== null ||
         typeof row.similarity !== "number" || !Number.isFinite(row.similarity) ||
         row.similarity < minimum || row.similarity < -1 || row.similarity > 1) {

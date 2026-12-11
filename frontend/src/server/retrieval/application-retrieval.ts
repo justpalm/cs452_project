@@ -18,6 +18,7 @@ import { adaptWorkMatches, type RetainedSource } from "./work-matches.ts";
 import { expansionPlanSha256, expansionCollectionSha256, requireHash, expansionStreams, type ExpansionPlan, type CollectedPage } from "../ingestion/work-corpus.ts";
 import { parsers } from "../ingestion/registry.ts";
 import { resolveSourceFilters, type SourceFilter } from "../../lib/source-filters.ts";
+import { loadStudyCatalogue, studySources } from "../ingestion/study-corpus.ts";
 
 export type { SourceFilter } from "../../lib/source-filters.ts";
 export type ResolvedPassage = ReturnType<typeof resolvePassage> & {
@@ -215,6 +216,9 @@ export async function loadApplicationSources() {
 }
 
 function expandedPassage(passage: ResolvedPassage, source: { parsed: ParsedSource }) {
+  if (passage.source === "church_publication") return { ...passage, displayText: passage.text,
+    contextStartUnit: passage.startUnit, contextEndUnit: passage.endUnit, originalHashScope: true,
+    units: source.parsed.units.filter(u => u.number >= passage.startUnit && u.number <= passage.endUnit), scriptureVerseCount: null };
   const units = source.parsed.units;
   const coreStart = passage.startUnit;
   const coreEnd = passage.endUnit;
@@ -248,7 +252,11 @@ export async function retrieveApplicationPassages(question: string, filters: rea
   const { sourceTypes: sources, publicationUrls } = resolveSourceFilters(filters);
   const retrievalQuestion = [...history.slice(-3), question].filter(Boolean).join("\nFollow-up question: ");
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) throw new Error("Configure Supabase service access for full-corpus retrieval");
-  const catalog = await loadApplicationSources();
+  const catalog = sources.some(source => source !== "church_publication")
+    ? await loadApplicationSources() : new Map<string, RetainedSource>();
+  if (sources.includes("church_publication")) {
+    for (const [key, value] of studySources(await loadStudyCatalogue(root))) catalog.set(key, value);
+  }
   const embedding = await embedApplicationQuestion(retrievalQuestion);
   const client = createServiceDatabaseClient();
   const { data, error } = await client.rpc("search_chunks", {

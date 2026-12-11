@@ -9,6 +9,7 @@ import { parsers, chunkers } from "../ingestion/registry.ts";
 import { citationService } from "../citations/service.ts";
 import type { ScriptureReference } from "../citations/scripture-strategy.ts";
 import type { Publication, VectorMatch } from "./vector-search.ts";
+import { studyCitationUrl } from "../ingestion/study-corpus.ts";
 
 /** Resolve exact matched text only, with no fetch, storage or generated claims.
  * Source loading is injected; bounded callers use the hash-pinned local parsers.
@@ -34,17 +35,31 @@ export function resolvePassage(match: VectorMatch, source: {
   delete metadata.id;
   delete metadata.created_at;
   if (!isDeepStrictEqual(parsed.publication, metadata)) throw new RangeError("Publication metadata changed");
-  checkSourceUnits(parsed.units, parsed.expectedUnitCount);
+  if (publication.publication_type !== "church_publication") checkSourceUnits(parsed.units, parsed.expectedUnitCount);
   const units = Object.freeze(parsed.units.map((unit) => Object.freeze({ ...unit })));
   const drafts = chunker.chunk(units);
-  checkChunkDrafts(units, drafts, chunker.separator);
+  if (publication.publication_type !== "church_publication") checkChunkDrafts(units, drafts, chunker.separator);
   const draft = drafts.find((d) => d.start_unit === chunk.start_unit && d.end_unit === chunk.end_unit &&
     d.start_anchor === chunk.start_anchor && d.end_anchor === chunk.end_anchor);
   if (!draft || createHash("sha256").update(draft.text, "utf8").digest("hex") !== chunk.content_hash) {
     throw new RangeError("Passage boundaries, anchors or content hash changed");
   }
+  if (publication.publication_type === "church_publication") {
+    if (units.length !== parsed.expectedUnitCount || units.some((u, i) => u.number !== i + 1 || typeof u.text !== "string" || !u.text.trim())) {
+      throw new RangeError("Study Resources source units changed");
+    }
+    const core = units.slice(draft.start_unit - 1, draft.end_unit);
+    const body = core.map(u => u.text).join(chunker.separator);
+    if (core.length !== draft.end_unit - draft.start_unit + 1 ||
+        (draft.text !== body && !draft.text.endsWith(chunker.separator + body))) {
+      throw new RangeError("Study Resources units differ from the hashed source passage");
+    }
+  }
   let citation: { url: string; kind: string };
-  if (publication.publication_type === "scripture" && chunk.chunking_version === 3) {
+  if (publication.publication_type === "church_publication") {
+    const path = new URL(publication.source_url).pathname.replace("/study/scriptures/", "");
+    citation = { url: studyCitationUrl(path, draft.start_anchor), kind: "study-resource" };
+  } else if (publication.publication_type === "scripture" && chunk.chunking_version === 3) {
     if (!draft.start_anchor) throw new RangeError("Missing paragraph anchor");
     citation = { url: `${publication.source_url}&id=${draft.start_anchor}#${draft.start_anchor}`, kind: "scripture-paragraph" };
   } else if (publication.publication_type === "scripture") {

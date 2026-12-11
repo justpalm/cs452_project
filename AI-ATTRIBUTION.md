@@ -1265,3 +1265,90 @@ until the work has been reviewed personally.
   tests pass (same existing absolute PDF-path mismatch). Lint passes with four
   pre-existing warnings; final changed-file lint and diff checks pass.
 - Review: TODO
+
+# 2026-12-10 — Codex — Study Resources inspection
+
+## 2026-12-10 — Codex — Standalone collection/embedding runner
+
+- Task: Implement user-requested deterministic source collection and embeddings
+  without agent supervision; preserve the existing pause and paid boundaries.
+- Files: frontend/scripts/run-study-resources.mjs;
+  frontend/scripts/run-study-resources.test.mjs; frontend/package.json;
+  frontend/src/server/ingestion/registry.ts; docs/study-resources.md;
+  docs/roadmap.md; AI-ATTRIBUTION.md. No deletions.
+  Ignored local token-report.json refreshed from retained preparation only.
+- Verification: Eight new offline runner tests pass. Actual default check passed
+  without source/provider requests: 2,053 prepared pages / 437,365 tokens.
+  TypeScript passes; lint zero errors/four existing warnings. Main tests 101/102
+  pass; missing ignored Moroni sample artifact causes the one failure. No new
+  collection, paid calls, database changes or production build performed.
+- Review: TODO
+
+## 2026-12-10 — Codex — Full collection attempt; user-requested pause
+
+- Task: Start remaining collection, improve connection reuse, draft semantic
+  preparation/table-span handling and exact token measurement; then stop at the
+  user's explicit pause. Saved 2,305/8,930 collection checkpoints.
+- Files: frontend/scripts/scripture_collection.py;
+  frontend/scripts/study_resources.py; frontend/scripts/study_preparation.py;
+  frontend/scripts/study_preparation_test.py;
+  frontend/scripts/measure-study-resources.mjs; frontend/package.json;
+  docs/study-resources.md; AI-ATTRIBUTION.md. No deletions.
+  Ignored source/collection checkpoints and partial semantic-v1/v2 preparations
+  retained under data/. Installed frontend dependencies with npm ci.
+- Verification: 14 shared collector tests, 12 collection-adapter tests and six
+  semantic-preparation tests passed during this work. Full collection/audit and
+  token report did not finish. No embeddings, database writes or deployment.
+- Review: TODO
+
+- Task: Inspect the user-requested Study Helps collection as Study Resources;
+  reuse the source-import skill and shared collector; prepare a bounded preview.
+- Files: frontend/scripts/study_resources.py;
+  frontend/scripts/study_resources_test.py; frontend/package.json;
+  docs/study-resources.md; docs/roadmap.md; AGENTS.md; AI-ATTRIBUTION.md.
+  Ignored local artifacts: data/sources/study-resources-v1/ snapshots/receipts,
+  inventory.json, preview.json and manifest.json. No tracked deletions.
+- Verification: Nine new and 14 existing Python tests pass; offline replay and
+  whitespace checks pass. Exact offline preview tokens: 33,519; maximum 233.
+  Read ERD and live schema/history; six publications / 14,574 chunks unchanged.
+  No frontend runtime changes; lint/typecheck/build not run (dependencies absent).
+  No embeddings, database writes, migrations, commits or hosted deployment.
+- Review: TODO
+
+## 2026-12-10 — Codex — Exclude maps and photographs
+
+- Task: Apply the user's exclusion, including captions; preserve the original
+  inspection and reuse snapshots offline for a separate text-only preview.
+- Files: frontend/scripts/study_resources.py;
+  frontend/scripts/study_resources_test.py; docs/study-resources.md;
+  docs/roadmap.md; AGENTS.md; AI-ATTRIBUTION.md. No deletions.
+  Ignored output: data/preparations/study-resources-text-v1/.
+- Verification: Ten adapter tests pass; offline replay yields ten sections,
+  8,947 direct entries and 496 provisional groups. No network, paid calls or
+  database writes. Frontend checks not applicable to this Python-only change.
+- Review: TODO
+
+## 2026-12-10 — Codex — Study Resources collection continuation
+
+- Task: Resolve nested indexes; collect the JST/chronology/harmony/abbreviation
+  subsections with retained text, headings and table topology for review.
+- Files: frontend/scripts/collect-study-resources.py;
+  frontend/scripts/study_resources_test.py; frontend/package.json;
+  docs/study-resources.md; docs/roadmap.md; AI-ATTRIBUTION.md. No deletions.
+  Ignored snapshots: data/sources/study-resources-v1/pages/; checkpoint outputs:
+  data/collections/study-resources-text-v1/ and study-resources-text-v2/.
+- Verification: 17 nested indexes, 8,930 candidate leaves; 122 collected pages,
+  26 tables; complete offline subsection replay passes. Twelve adapter and 14
+  shared collector tests and diff checks pass. No frontend runtime changes;
+  frontend build/typecheck/lint not run. No embeddings or database writes.
+- Review: TODO
+
+## 2026-12-10 ? Codex ? Full Study Resources execution and integration
+
+- Task: Complete the user-authorized source collection, real embeddings, development Supabase import and source-filter/citation integration; exclude maps/photos.
+- Files: AGENTS.md; AI-ATTRIBUTION.md; README.md; database/migrations/20261210030000_study_resources.sql; docs/decisions.md; docs/roadmap.md; docs/study-resources.md; frontend/package.json; frontend/scripts/check-work-filters.mjs; frontend/scripts/collect-study-resources.py; frontend/scripts/import-study-resources.mjs; frontend/scripts/measure-study-resources.mjs; frontend/scripts/run-study-resources.mjs; frontend/scripts/run-study-resources.test.mjs; frontend/scripts/scripture_collection.py; frontend/scripts/study_preparation.py; frontend/scripts/study_preparation_test.py; frontend/scripts/study_resources.py; frontend/scripts/study_resources_test.py; frontend/scripts/verify-study-resources.mjs; frontend/src/app/api/chat/route.ts; frontend/src/features/chat/chat-workspace.tsx; frontend/src/features/chat/read-chat-response.ts; frontend/src/lib/source-filters.test.mjs; frontend/src/lib/source-filters.ts; frontend/src/server/generation/citation-screening.ts; frontend/src/server/generation/grounded-generation.ts; frontend/src/server/ingestion/registry.ts; frontend/src/server/ingestion/study-corpus.test.mjs; frontend/src/server/ingestion/study-corpus.ts; frontend/src/server/ingestion/types.ts; frontend/src/server/retrieval/application-retrieval.ts; frontend/src/server/retrieval/question-search.ts; frontend/src/server/retrieval/resolve-passage.ts; frontend/src/server/retrieval/vector-search.ts; frontend/src/server/retrieval/work-matches.ts. No tracked deletions.
+- Local artifacts: Retained source snapshots, collection/coverage receipts, semantic-v4 preparation, 145 real-vector batches, import baseline/batch receipts and catalogue under ignored data/. Three rejected Harmony candidates were preserved with hashes before correction; original preparations and paid checkpoints remain retained. Existing source artifacts were copied locally from the original checkout for verification, without paid reprocessing.
+- Architecture: One church_publication; frozen section/page locators in existing book/chapter fields; parser 9/chunker 6/embedding 6; allowlist/search/trigger migration 20261210030000; insert-only exact typed comparisons and baseline fingerprints; server-only retained-text resolution and pre-limit source filters.
+- Execution: All 8,930 pages and 14,499 chunks prepared; 2,192,828 real embedding tokens in 145 saved batches, estimated $0.04385656 at the checked standard rate. No successful paid calls repeated; no generated answers.
+- Verification: FINAL_HOSTED_VERIFICATION_PENDING. Local parser/runner/source/filter/SQL checks pass; the known historical Moroni absolute-PDF-path fixture mismatch remains, without weakened tests.
+- Review: TODO

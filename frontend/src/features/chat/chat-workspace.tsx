@@ -815,7 +815,7 @@ export function ChatWorkspace({
                               <CardContent>
                                 <p className="mb-2 text-[10px] font-semibold tracking-widest text-study-ink-subtle uppercase">
                                   {index + 1} /{" "}
-                                  {source.source === "scripture" ? "Scripture" : "BYU Speech"}
+                                  {source.source === "scripture" ? "Scripture" : source.source === "church_publication" ? "Study Resources" : "BYU Speech"}
                                 </p>
                                 <a
                                   href={source.url}

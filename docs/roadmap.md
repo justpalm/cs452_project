@@ -1,5 +1,47 @@
 # Development roadmap
 
+## Standalone Study Resources runner — 2026-12-10
+
+- **Current milestone:** Milestone 3; collection remains paused.
+- **Completed work:** Deterministic collect/prepare/count/embed orchestration,
+  opt-in paid mode with token budget, full-input preflight, immutable plan and
+  validated resumable checkpoints. Offline check: 437,365 tokens in the currently
+  prepared subset. Eight runner tests, TypeScript and lint pass (existing warnings).
+  Main suite: 101/102 pass; missing ignored Moroni sample artifact causes the failure.
+- **Architectural decisions:** Reuse collectors, semantic preparation, exact
+  tokenizer, OpenAI adapter and checkpoint validator. New embedding configuration
+  4 is local-only; no hosted schema/search change. No generative LLM orchestration.
+- **Blockers:** Full collection and preparation remain unfinished; unknown source
+  structures must be resolved before paid execution. Full embedding cost unknown.
+- **Next steps:** When resumed, run standalone collection, then preparation/cost
+  checks; explicit budgeted embedding command afterward. See
+  [runner instructions](./study-resources.md#standalone-collectprepareembed-runner).
+
+## Study Resources inspection — 2026-12-10
+
+Collection continuation: verified 17 nested indexes; 8,930 candidate leaves.
+Collected/replayed 122 pages across JST, chronology, harmony and abbreviations,
+preserving 26 tables structurally. Twelve adapter and 14 shared collector tests
+pass. Final text preparation/cost, remaining collection and hosted import pending.
+
+User follow-up: Exclude all four map/photo collections, including captions.
+Offline text-only replay: ten sections, 8,947 direct inventory entries,
+496 provisional groups; ten adapter tests pass. Original inspection preserved.
+
+- **Current milestone:** Milestone 3, new collection inspection; not imported.
+- **Completed work:** Reused collector base; 14 sections / 9,028 direct inventory
+  entries; 14-page preview / 523 provisional groups. Nine new and 14 existing
+  Python tests pass; offline replay and whitespace checks pass. Live schema/history
+  inspected read-only: six publications / 14,574 chunks unchanged.
+- **Architectural decisions:** User requested one publication named Study Resources.
+  Propose existing `church_publication` type, not Standard Work scripture type.
+  No schema changes, paid calls, database writes or deployment performed.
+- **Blockers:** Need nested-index coverage, heading/list/table/image policies,
+  and topic/page locator mapping before final preparation/storage.
+- **Next steps:** Review [checkpoint](./study-resources.md), settle those policies,
+  prepare the collection and estimate embedding cost, then import/verify and wire
+  source filters/resolution/citations. Do not advertise searchable availability yet.
+
 ## Per-work source buttons and clean answers — 2026-12-09
 
 - **Current milestone:** Milestones 4–5; source selection and response presentation.

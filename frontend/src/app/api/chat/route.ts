@@ -97,7 +97,7 @@ export async function POST(request: Request) {
     if (result.insufficient) {
       const message =
         "I do not have enough verified support in the selected sources to answer that reliably. " +
-        "The available corpus is the Standard Works and one retained BYU speech, not the full BYU Speeches collection.";
+        "The available corpus is the Standard Works, Study Resources (excluding maps/photos), and one retained BYU speech, not the full BYU Speeches collection.";
 
       const persisted = await persistConversationExchange(supabase, user.id, {
         conversationId: rawConversationId,

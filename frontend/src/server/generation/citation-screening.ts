@@ -9,7 +9,7 @@ export const citationScreeningModel = "gpt-4.1-mini";
 export type ScreenedCitation = {
   chunkId: string;
   title: string;
-  source: "scripture" | "byu_speech";
+  source: "scripture" | "byu_speech" | "church_publication";
   locator: string;
   url: string;
   startUnit: number;
@@ -74,7 +74,13 @@ export function buildScreenedCitations(
     if (!passage) throw new RangeError("Screened citation has no retrieved passage");
     let locator: string;
     let url = passage.citation.url;
-    if (passage.source === "scripture" && passage.citation.kind === "scripture-paragraph") {
+    if (passage.source === "church_publication") {
+      locator = "Study resource passage";
+      const anchor = passage.units.find(u => u.number === claim.startUnit)?.anchor;
+      const target = new URL(passage.sourceUrl);
+      if (anchor) target.hash = anchor;
+      url = target.toString();
+    } else if (passage.source === "scripture" && passage.citation.kind === "scripture-paragraph") {
       locator = `${passage.title}, paragraphs ${claim.startUnit}-${claim.endUnit}`;
       const anchor = passage.units.find(u => u.number === claim.startUnit)?.anchor;
       if (!anchor) throw new RangeError("Missing verified paragraph anchor");

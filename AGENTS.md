@@ -14,6 +14,16 @@ Please please please focus on token saving. I want instructions, code and output
 
 ## Current source scope
 
+On 2026-12-10 the user requested the linked Study Helps collection as one
+publication named **Study Resources**. This expands the earlier scope below
+for that collection only, not cross-reference destinations. Inspection/preview
+exists; storage/search do not. See [checkpoint](./docs/study-resources.md).
+The user subsequently excluded maps and photographs entirely, including captions.
+The user later authorized resuming the complete bounded collection, real embeddings,
+and import/verification as Study Resources in the existing development Supabase
+project. Required source-filter/citation integration is included. Preserve paid
+checkpoints; do not fetch cross-reference destinations or repeat successful calls.
+
 The project's source corpus is limited to scriptures (the Standard Works) and
 BYU Speeches, as confirmed by the user on 2026-12-03. Use this scope for ingestion,
 retrieval, generation context, and source filters. General Conference, Church

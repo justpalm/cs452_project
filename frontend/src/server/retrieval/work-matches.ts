@@ -2,6 +2,7 @@
 import "server-only";
 import type { ParsedSource, ChunkingStrategy } from "../ingestion/types.ts";
 import { expansionWork } from "../ingestion/work-corpus.ts";
+import { studyPublicationId, studyPublicationUrl } from "../ingestion/study-corpus.ts";
 export type RetainedSource = { parsed: ParsedSource; parserVersion: number; chunker: ChunkingStrategy };
 const workFields = "id title publication_type author source_url fetch_url language edition speech_date created_at".split(" ");
 const chunkFields = "id publication_id book chapter start_unit end_unit start_anchor end_anchor content_hash parser_version chunking_version embedding_model created_at retired_at".split(" ");
@@ -27,6 +28,11 @@ export function adaptWorkMatches(rows: unknown, sources: Map<string, RetainedSou
       const expected = collection === "bofm" ? "0110508a-e9cb-3114-fbca-662546cbbf39" : expansionWork(collection).id;
       if (p.id !== expected) throw new Error("Unregistered scripture work");
       key = `${collection}/${c.book === "abr-fac" ? `abr/fac-${c.chapter}` : `${c.book}/${c.chapter}`}/${c.chunking_version}`;
+    } else if (p.publication_type === "church_publication") {
+      if (p.id !== studyPublicationId || p.source_url !== studyPublicationUrl ||
+          typeof c.book !== "string" || !Number.isSafeInteger(c.chapter) || (c.chapter as number) < 1 ||
+          c.parser_version !== 9 || c.chunking_version !== 6 || c.embedding_model !== 6) throw new Error("Invalid Study Resources work/locator");
+      key = `study/${c.book}/${c.chapter}`;
     } else {
       if (p.publication_type !== "byu_speech" || c.book !== null || c.chapter !== null) throw new Error("Unsupported work source");
       key = String(p.id);

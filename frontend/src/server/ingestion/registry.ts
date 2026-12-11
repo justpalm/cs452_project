@@ -3,6 +3,12 @@ import "server-only";
 
 // Independent immutable ID spaces. Never redefine an assigned ID.
 export const parsers = Object.freeze({
+  9: Object.freeze({ source: "Study Resources semantic-v4 retained English text",
+    rules: "Semantic-v3 topic/heading extraction; table text excludes responsive card labels and verifies colspan/rowspan copies against substantive primary text before deduplication; expand spans into correct column context; exclude images and visual collections" }),
+  8: Object.freeze({ source: "Study Resources semantic-v3 retained text and source topic headings",
+    rules: "Semantic-v2 body and table topology retained; prefix source headings outside body-block as well as internal headings; pinned 8930-leaf inventory; exclude maps/photos and images; no cross-reference fetching" }),
+  7: Object.freeze({ source: "Study Resources retained English text, excluding visual collections",
+    rules: "Pinned leaf inventory; semantic-v2 headings, whole paragraphs and table rows with span/column context; no fetched cross-reference destinations; retained catalogue verifies exact chunk text and anchors" }),
   6: Object.freeze({
     source: "Retained expansion numbered verses; numeric locators without stored anchors",
     sourceSha256: "7fba2e71abb4ec71c86c3ba28dc792b5a1838f0c19cf34642e6d0e88de2d762f",
@@ -36,6 +42,12 @@ export const parsers = Object.freeze({
 });
 
 export const chunkers = Object.freeze({
+  6: Object.freeze({ source: "church_publication", separator: "\n\n",
+    rules: "Semantic-v4 exact whole-unit 800-character groups, heading/kind boundaries; one labeled row per table chunk; full source heading prefix once; no overlaps or truncation" }),
+  5: Object.freeze({ source: "church_publication", separator: "\n\n",
+    rules: "Semantic-v3: exact whole-unit 800-character groups, separate heading/kind boundaries, one labeled table row per chunk, prefix full source heading context once" }),
+  4: Object.freeze({ source: "church_publication", separator: "\n\n",
+    rules: "Semantic-v2 whole units accumulated to 800 characters, separate heading/kind boundaries, one table row per chunk, source headings prefixed once; retained catalogue is the deterministic grouping contract" }),
   3: Object.freeze({
     source: "scripture", paragraphsPerChunk: 3, separator: "\n\n",
     rules: "Three whole searchable paragraphs; short final groups; restart at section/exclusion/page boundaries; no overlap, splitting or truncation; paragraph ordinals are not verse/figure numbers",
@@ -51,6 +63,18 @@ export const chunkers = Object.freeze({
 });
 
 export const embeddingConfigurations = Object.freeze({
+  6: Object.freeze({ provider: "OpenAI", model: "text-embedding-3-small", dimensions: 1536,
+    encoding_format: "float", maxInputTokens: 8000,
+    preprocessing: "Exact Study Resources semantic-v4 chunk text; source headings and primary table text with column context, without responsive duplicate card labels; reject empty/oversized inputs without alteration", revision: null }),
+  5: Object.freeze({ provider: "OpenAI", model: "text-embedding-3-small", dimensions: 1536,
+    encoding_format: "float", maxInputTokens: 8000,
+    preprocessing: "Exact Study Resources semantic-v3 text including exterior source topic and internal headings and labeled table rows; no further modification or truncation", revision: null }),
+  4: Object.freeze({
+    provider: "OpenAI", model: "text-embedding-3-small", dimensions: 1536,
+    encoding_format: "float", maxInputTokens: 8000,
+    preprocessing: "Exact Study Resources semantic-v2 chunk text including source heading context and labeled table rows; no further normalization, splitting or truncation; reject empty/oversized inputs. Local artifact configuration only; not enabled in hosted storage/search.",
+    revision: null,
+  }),
   3: Object.freeze({
     provider: "OpenAI", model: "text-embedding-3-small", dimensions: 1536,
     encoding_format: "float", maxInputTokens: 8000,

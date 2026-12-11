@@ -50,7 +50,7 @@ export function searchVectors(records: SearchRecords, query: {
   const sources = query.sources ?? ["scripture", "byu_speech"];
   if (!Number.isSafeInteger(limit) || limit < 1 || limit > 20 ||
       !Number.isFinite(minimum) || minimum < -1 || minimum > 1 ||
-      !Array.isArray(sources) || sources.some((s) => s !== "scripture" && s !== "byu_speech")) {
+      !Array.isArray(sources) || sources.some((s) => s !== "scripture" && s !== "byu_speech" && s !== "church_publication")) {
     throw new RangeError("Invalid retrieval limit, similarity cutoff or source filter");
   }
   const publications = new Map<string, Publication>();
