@@ -10,6 +10,7 @@ export type ChatExchange = {
   question: string;
   answer: string;
   citations: ChatCitation[];
+  retrievedSources?: ChatCitation[];
   kind: "answer" | "insufficient";
 };
 

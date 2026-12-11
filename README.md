@@ -72,6 +72,11 @@ errors should remain visible in the composer. `/status` retains the foundation h
 Answers display clean prose; verified citations remain in the clickable source
 cards below each answer, not inline bracketed lists. Existing history uses the
 same presentation without rewriting old messages.
+For new answers, **Show more sources** reveals three additional cards at a time
+from the original ranked search (up to 20 matches), without another search or AI
+call. These are labeled separately from verified answer citations. The original
+search pool stays in memory for the current page session; reloaded history keeps
+verified citations only and does not offer a new search as a fallback.
 
 `npm run search:filters:test` checks publication filtering before ranking in a
 disposable Docker PostgreSQL instance, including browser-role access denial.

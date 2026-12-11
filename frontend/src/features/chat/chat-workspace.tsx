@@ -7,7 +7,6 @@ import {
   ArrowUp,
   BookOpen,
   Check,
-  ExternalLink,
   HelpCircle,
   LogOut,
   Menu,
@@ -24,17 +23,15 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
-  collectExcludedChunkIds,
   deriveTitlePreview,
-  isQuestionExhausted,
   MAX_CONVERSATION_TITLE_LENGTH,
   MAX_QUESTION_LENGTH,
   messagesToExchanges,
 } from "./exchanges";
+import { SourceCards } from "./source-cards";
 import { readChatResponse } from "./read-chat-response";
 import { ResponseLoadingIndicator } from "./response-loading-indicator";
 import { sourceOptions } from "@/lib/source-filters";
@@ -479,7 +476,7 @@ export function ChatWorkspace({
         throw new Error("The response stream is unavailable");
       }
 
-      await readChatResponse(response.body, (answer, citations, streamConversationId) => {
+      await readChatResponse(response.body, (answer, citations, streamConversationId, retrievedSources) => {
         if (controller.signal.aborted) return;
 
         if (!assignedConversationId && streamConversationId) {
@@ -490,6 +487,7 @@ export function ChatWorkspace({
             question,
             answer,
             citations,
+            retrievedSources,
             kind: "answer",
           };
           setConversations((current) =>
@@ -520,14 +518,14 @@ export function ChatWorkspace({
           setExchangesById((current) => ({
             ...current,
             [currentId]: (current[currentId] ?? []).map((exchange) =>
-              exchange.id === exchangeId ? { ...exchange, answer, citations } : exchange,
+              exchange.id === exchangeId ? { ...exchange, answer, citations, retrievedSources } : exchange,
             ),
           }));
           return;
         }
 
         setPendingExchange((current) =>
-          current && current.id === exchangeId ? { ...current, answer, citations } : current,
+          current && current.id === exchangeId ? { ...current, answer, citations, retrievedSources } : current,
         );
       });
       setRetryRequest(null);
@@ -911,61 +909,11 @@ export function ChatWorkspace({
                         No response was produced.
                       </p>
                     )}
-                    {exchange.citations.length > 0 && (
-                      <>
-                        <h3 className="mt-6 mb-3 text-xs font-semibold tracking-wide">
-                          Verified references · {exchange.citations.length}
-                        </h3>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                          {exchange.citations.map((source, index) => (
-                            <Card key={source.chunkId} className="bg-study-surface shadow-none ring-study-border">
-                              <CardContent>
-                                <p className="mb-2 text-[10px] font-semibold tracking-widest text-study-ink-subtle uppercase">
-                                  {index + 1} /{" "}
-                                  {source.source === "scripture" ? "Scripture" : source.source === "church_publication" ? "Study Resources" : "BYU Speech"}
-                                </p>
-                                <a
-                                  href={source.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-start gap-2 text-sm font-semibold leading-6 underline decoration-study-accent-decoration underline-offset-4 hover:text-study-accent-icon"
-                                >
-                                  {source.title}
-                                  <ExternalLink className="mt-1 size-3 shrink-0" aria-hidden="true" />
-                                  <span className="sr-only"> (opens in a new tab)</span>
-                                </a>
-                                <p className="mt-2 text-xs leading-5 text-study-ink-muted">
-                                  {source.locator}
-                                </p>
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
-                      </>
-                    )}
-                    {exchange.kind === "answer" &&
-                      exchange.answer &&
-                      exchange.question &&
-                      !isQuestionExhausted(activeExchanges, exchange.question) && (
-                        <div className="mt-4">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            disabled={loading || isFetchingActive || selected.length === 0}
-                            onClick={() =>
-                              void send(
-                                exchange.question,
-                                collectExcludedChunkIds(activeExchanges, exchange.question),
-                              )
-                            }
-                            className="gap-1.5 border-study-border bg-study-surface text-xs text-study-ink hover:bg-study-surface-hover"
-                          >
-                            <Plus className="size-3.5" aria-hidden="true" />
-                            Find more sources
-                          </Button>
-                        </div>
-                      )}
+                    <SourceCards
+                      key={exchange.id}
+                      citations={exchange.citations}
+                      retrievedSources={exchange.retrievedSources}
+                    />
                   </div>
                 </article>
               ))}

@@ -325,5 +325,6 @@ export async function retrieveApplicationPassages(
   const maxLexical = top[0]?.lexical ?? 0;
   const insufficient = top.length === 0 || (maxLexical < 0.35 && maxSimilarity < 0.22) || maxSimilarity < 0.12;
   return { passages: top.map(({ passage, lexical }) => ({ ...passage, lexicalScore: lexical })), insufficient,
+    retrievedPassages: ranked.map(({ passage }) => passage),
     retrievalQuestion, maxSimilarity, maxLexical };
 }

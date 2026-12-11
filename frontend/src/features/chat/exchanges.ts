@@ -1,5 +1,6 @@
 // AI-assisted: see AI-ATTRIBUTION.md
 // AI-assisted: see AI-ATTRIBUTION-GEMINI.md
+import type { ChatCitation } from "./read-chat-response.ts";
 import type { ChatExchange, PersistedMessage } from "./types.ts";
 
 export const MAX_CONVERSATION_TITLE_LENGTH = 200;
@@ -90,4 +91,19 @@ export function messagesToExchanges(messages: readonly PersistedMessage[]): Chat
   }
 
   return exchanges;
+}
+
+/** Keep search results separate from citations screened against the answer. */
+export function additionalRetrievedSources(
+  citations: readonly ChatCitation[],
+  retrievedSources: readonly ChatCitation[] = [],
+): ChatCitation[] {
+  const chunkIds = new Set(citations.map((source) => source.chunkId));
+  const urls = new Set(citations.map((source) => source.url));
+  return retrievedSources.filter((source) => {
+    if (chunkIds.has(source.chunkId) || urls.has(source.url)) return false;
+    chunkIds.add(source.chunkId);
+    urls.add(source.url);
+    return true;
+  });
 }

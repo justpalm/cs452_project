@@ -4,7 +4,7 @@ import "server-only";
 import { createSupabaseServerClient } from "@/server/supabase/server";
 import { retrieveApplicationPassages } from "@/server/retrieval/application-retrieval";
 import { generateGroundedAnswer, type GenerationHistory } from "@/server/generation/grounded-generation";
-import { screenCitationClaims } from "@/server/generation/citation-screening";
+import { buildScreenedCitations, screenCitationClaims } from "@/server/generation/citation-screening";
 import { MAX_QUESTION_LENGTH } from "@/features/chat/exchanges";
 import {
   getConversationChatContext,
@@ -175,6 +175,14 @@ export async function POST(request: Request) {
             `<meta>${JSON.stringify({
               conversationId: persisted.conversationId,
               citations: screened.citations,
+              retrievedSources: buildScreenedCitations(
+                result.retrievedPassages.map((passage) => ({
+                  chunkId: passage.chunkId,
+                  startUnit: passage.startUnit,
+                  endUnit: passage.endUnit,
+                })),
+                result.retrievedPassages,
+              ),
             })}</meta>${answerText}`,
           ),
         );

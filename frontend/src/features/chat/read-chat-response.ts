@@ -8,8 +8,8 @@ export type ChatCitation = {
   url: string;
 };
 
-type ChatResponseMetadata = { citations: ChatCitation[]; conversationId?: string };
-type ChatResponseUpdate = (answer: string, citations: ChatCitation[], conversationId?: string) => void;
+type ChatResponseMetadata = { citations: ChatCitation[]; retrievedSources?: ChatCitation[]; conversationId?: string };
+type ChatResponseUpdate = (answer: string, citations: ChatCitation[], conversationId?: string, retrievedSources?: ChatCitation[]) => void;
 
 const metadataOpen = "<meta>";
 const metadataClose = "</meta>";
@@ -20,13 +20,14 @@ function parseMetadata(json: string): ChatResponseMetadata {
   let value: unknown;
   try { value = JSON.parse(json); } catch { throw new Error("The response citation metadata is invalid."); }
   if (!value || typeof value !== "object" || !("citations" in value) ||
-      !Array.isArray(value.citations) || !value.citations.every((citation) =>
+      ![value.citations, "retrievedSources" in value ? value.retrievedSources : []].every((items) =>
+      Array.isArray(items) && items.every((citation) =>
         citation && typeof citation === "object" &&
         "chunkId" in citation && typeof citation.chunkId === "string" && uuid.test(citation.chunkId) &&
         "title" in citation && typeof citation.title === "string" && citation.title.trim() &&
         "source" in citation && (citation.source === "scripture" || citation.source === "byu_speech" || citation.source === "church_publication") &&
         "locator" in citation && typeof citation.locator === "string" && citation.locator.trim() &&
-        "url" in citation && typeof citation.url === "string" && citation.url.startsWith("https://"))) {
+        "url" in citation && typeof citation.url === "string" && citation.url.startsWith("https://")))) {
     throw new Error("The response citation metadata is invalid.");
   }
   const conversationId = "conversationId" in value && value.conversationId !== undefined
@@ -37,6 +38,7 @@ function parseMetadata(json: string): ChatResponseMetadata {
   }
   return {
     citations: value.citations as ChatCitation[],
+    retrievedSources: "retrievedSources" in value ? value.retrievedSources as ChatCitation[] : [],
     ...(conversationId ? { conversationId } : {}),
   };
 }
@@ -44,13 +46,14 @@ function parseMetadata(json: string): ChatResponseMetadata {
 export async function readChatResponse(
   body: ReadableStream<Uint8Array>,
   onUpdate: ChatResponseUpdate,
-): Promise<{ answer: string; citations: ChatCitation[]; conversationId?: string }> {
+): Promise<{ answer: string; citations: ChatCitation[]; retrievedSources?: ChatCitation[]; conversationId?: string }> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
   let answer = "";
   let citations: ChatCitation[] = [];
   let conversationId: string | undefined;
+  let retrievedSources: ChatCitation[] = [];
   let metadataRead = false;
 
   function consume(final: boolean) {
@@ -68,13 +71,14 @@ export async function readChatResponse(
       }
       const parsed = parseMetadata(buffer.slice(metadataOpen.length, end));
       citations = parsed.citations;
+      retrievedSources = parsed.retrievedSources ?? [];
       conversationId = parsed.conversationId;
       buffer = buffer.slice(end + metadataClose.length);
       metadataRead = true;
     }
     answer += buffer;
     buffer = "";
-    onUpdate(answer, citations, conversationId);
+    onUpdate(answer, citations, conversationId, retrievedSources);
   }
 
   while (true) {
@@ -82,7 +86,7 @@ export async function readChatResponse(
     if (done) {
       buffer += decoder.decode();
       consume(true);
-      return { answer, citations, ...(conversationId ? { conversationId } : {}) };
+      return { answer, citations, retrievedSources, ...(conversationId ? { conversationId } : {}) };
     }
     buffer += decoder.decode(value, { stream: true });
     consume(false);

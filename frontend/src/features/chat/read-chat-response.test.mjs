@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readChatResponse } from "./read-chat-response.ts";
-import { collectExcludedChunkIds, isQuestionExhausted } from "./exchanges.ts";
+import { additionalRetrievedSources, collectExcludedChunkIds, isQuestionExhausted } from "./exchanges.ts";
 
 const citation = {
   chunkId: "9c94a3e7-4b72-4a2e-8e49-000000000001",
@@ -88,4 +88,25 @@ test("isQuestionExhausted detects when the latest exchange for a prompt is insuf
   ];
   assert.equal(isQuestionExhausted(exchanges, "What is faith?"), true);
   assert.equal(isQuestionExhausted(exchanges, "What is hope?"), false);
+});
+
+test("original search sources survive byte splits without changing the answer or citations", async () => {
+  const extra = { ...citation, chunkId: "9c94a3e7-4b72-4a2e-8e49-000000000002", url: "https://example.com/extra" };
+  const wire = `<meta>${JSON.stringify({ citations: [citation], retrievedSources: [citation, extra] })}</meta>Original answer`;
+  let latest;
+  const result = await readChatResponse(byteChunks(wire), (...args) => {
+    latest = args[3];
+  });
+  assert.equal(result.answer, "Original answer");
+  assert.deepEqual(result.citations, [citation]);
+  assert.deepEqual(latest, [citation, extra]);
+  assert.deepEqual(additionalRetrievedSources(result.citations, result.retrievedSources), [extra]);
+  assert.deepEqual(additionalRetrievedSources([citation]), []);
+  assert.deepEqual(additionalRetrievedSources([citation], [citation, extra, extra, { ...extra, chunkId: citation.chunkId }]), [extra]);
+});
+
+test("malformed original search sources are rejected", async () => {
+  for (const retrievedSources of [null, {}, [{ ...citation, url: "javascript:alert(1)" }]]) {
+    await assert.rejects(readChatResponse(byteChunks(`<meta>${JSON.stringify({ citations: [citation], retrievedSources })}</meta>Answer`), () => {}), /citation metadata/);
+  }
 });

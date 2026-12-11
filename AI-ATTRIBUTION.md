@@ -1767,3 +1767,11 @@ until the work has been reviewed personally.
 - Database work: Added and verified 6,165 v7 chunks (2,342 entries; 511,443 input tokens; estimated $0.01022886). Then removed the 14,499 old v6 chunk rows and, after checking the blocking foreign key, deleted exactly three citation links in one saved message as the user directed. The publication and answer remain; the other 15 citation rows and all scripture/BYU rows remain.
 - Validation: Full frontend suite (142 tests), typecheck, targeted ESLint, four entry-preparation tests, three entry-runner tests, import verification, prune transaction, and hosted Faith-entry self-vector searches passed. Bible Dictionary and Guide to the Scriptures Faith entries resolved to verified anchors. No new natural-language question embedding or answer generation was run.
 - Review: TODO
+
+## 2026-12-10 ? Codex ? Reveal original search sources
+
+- Task: Replace source-search regeneration with local, three-card batches from the original ranked retrieval; keep additional results distinct from verified answer citations.
+- Files changed: `README.md`, `AI-ATTRIBUTION.md`, `frontend/src/app/api/chat/route.ts`, `frontend/src/server/retrieval/application-retrieval.ts`, `frontend/src/features/chat/chat-workspace.tsx`, `frontend/src/features/chat/source-cards.tsx` (new), `frontend/src/features/chat/exchanges.ts`, `frontend/src/features/chat/types.ts`, `frontend/src/features/chat/read-chat-response.ts`, `frontend/src/features/chat/read-chat-response.test.mjs`.
+- Scope: No database/schema changes, new ingestion, or live paid calls. The extra result pool is page-session memory only, not reconstructed for reloaded history.
+- Validation: All 144 offline tests, typecheck, and production build passed; lint passed with four pre-existing script warnings. Retained local fixtures were copied into ignored worktree storage for tests; originals and paid vectors were untouched.
+- Review: TODO
