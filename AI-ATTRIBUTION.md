@@ -1805,3 +1805,10 @@ until the work has been reviewed personally.
 - Files: `log.md`, `AI-ATTRIBUTION.md`. No deletions.
 - Validation: Reviewed session evidence, repository history, attribution records, and the appended Markdown diff; prior log entries and review fields preserved. Documentation-only update; no application tests rerun.
 - Review: TODO
+
+## 2026-12-11 - Codex in VS Code - Final report
+
+- Task: Polish the student's reflections, describe the verified application, include the supplied demo link, and add two Mermaid diagrams and operational limitations.
+- Files: `FINAL_REPORT.md`, `AI-ATTRIBUTION.md`. No deletions.
+- Validation: Checked technical claims against chat, retrieval, generation, history, and authentication/RLS implementation; reviewed Markdown structure and diff. Documentation only; no application tests or paid calls run.
+- Review: TODO
