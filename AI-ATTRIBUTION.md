@@ -1458,4 +1458,16 @@ until the work has been reviewed personally.
 - Task: Record verified December 5 citation preparation and planning from the adjacent interface worktree, preserving all existing log entries and hours; stage, commit, and push the authorized worktree changes.
 - Files changed: [log.md](log.md) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended). No deletions.
 - Validation: Read local Git history, working-tree diffs, and the interface worktree's progress and attribution records. Reviewed the resulting Markdown diff and whitespace. Application checks were not rerun for this documentation-only update; today's log distinguishes recorded validation from fresh execution. No unavailable ChatGPT project history was reviewed. Hours remain for the student to enter.
+
+- Review: TODO
+
+## 2026-12-04: Clarify AI collaboration requirements
+
+- Tool: OpenAI Codex.
+- Task: Remove requests for assignment AI-use levels and emphasize the user's
+  requirement to understand what they are building, preserving the other
+  Wilkerson-derived guidance and project scope.
+- Files changed: [AGENTS.md](AGENTS.md) and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Validation: Reviewed the targeted diff and checked whitespace. Application
+  checks do not apply to this instructions-only change.
 - Review: TODO
