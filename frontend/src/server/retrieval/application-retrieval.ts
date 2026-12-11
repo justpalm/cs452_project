@@ -243,10 +243,32 @@ function expandedPassage(passage: ResolvedPassage, source: { parsed: ParsedSourc
   };
 }
 
-export async function retrieveApplicationPassages(question: string, filters: readonly (SourceFilter | "scripture")[], history: readonly string[] = []) {
+export type RetrievalOptions = {
+  excludeChunkIds?: readonly string[];
+  includeHistory?: boolean;
+};
+
+export function excludeRetrievedPassages<T extends { chunkId: string }>(
+  passages: readonly T[],
+  excludeChunkIds: readonly string[] = [],
+): T[] {
+  if (!excludeChunkIds.length) return [...passages];
+  const excluded = new Set(excludeChunkIds);
+  return passages.filter((passage) => !excluded.has(passage.chunkId));
+}
+
+export async function retrieveApplicationPassages(
+  question: string,
+  filters: readonly (SourceFilter | "scripture")[],
+  history: readonly string[] = [],
+  options: RetrievalOptions = {},
+) {
   checkQuestion(question);
   const { sourceTypes: sources, publicationUrls } = resolveSourceFilters(filters);
-  const retrievalQuestion = [...history.slice(-3), question].filter(Boolean).join("\nFollow-up question: ");
+  const useHistory = options.includeHistory ?? true;
+  const retrievalQuestion = useHistory
+    ? [...history.slice(-3), question].filter(Boolean).join("\nFollow-up question: ")
+    : question;
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) throw new Error("Configure Supabase service access for full-corpus retrieval");
   const catalog = await loadApplicationSources();
   const embedding = await embedApplicationQuestion(retrievalQuestion);
@@ -259,17 +281,20 @@ export async function retrieveApplicationPassages(question: string, filters: rea
     minimum_similarity: -1,
     publication_urls: publicationUrls,
   });
-  if (error) throw new Error("Full-corpus vector search failed");
+  if (error) throw new Error(`Full-corpus vector search failed: ${error.message}`);
   if (!Array.isArray(data) || data.some(row => !publicationUrls.includes(row.publication?.source_url))) {
     throw new Error("Search returned an unselected work");
   }
   const retained = adaptWorkMatches(data, catalog);
   const matches = validateHostedMatches(retained.rows, { sources, limit: 20, minSimilarity: -1 });
-  const passages = matches.map((match) => {
-    const source = retained.sources.get(match.chunk.id);
-    if (!source) throw new RangeError("Passage publication is not registered");
-    return expandedPassage(resolvePassage(match, source) as ResolvedPassage, { parsed: source.parsed });
-  });
+  const passages = excludeRetrievedPassages(
+    matches.map((match) => {
+      const source = retained.sources.get(match.chunk.id);
+      if (!source) throw new RangeError("Passage publication is not registered");
+      return expandedPassage(resolvePassage(match, source) as ResolvedPassage, { parsed: source.parsed });
+    }),
+    options.excludeChunkIds,
+  );
   const ranked = passages.map((passage) => ({
     passage,
     lexical: lexicalScore(retrievalQuestion, passage.displayText),
@@ -290,7 +315,7 @@ export async function retrieveApplicationPassages(question: string, filters: rea
   }
   const maxSimilarity = top[0]?.passage.similarity ?? -1;
   const maxLexical = top[0]?.lexical ?? 0;
-  const insufficient = (maxLexical < 0.35 && maxSimilarity < 0.22) || maxSimilarity < 0.12;
+  const insufficient = top.length === 0 || (maxLexical < 0.35 && maxSimilarity < 0.22) || maxSimilarity < 0.12;
   return { passages: top.map(({ passage, lexical }) => ({ ...passage, lexicalScore: lexical })), insufficient,
     retrievalQuestion, maxSimilarity, maxLexical };
 }

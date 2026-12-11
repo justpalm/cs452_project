@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readChatResponse } from "./read-chat-response.ts";
+import { collectExcludedChunkIds, isQuestionExhausted } from "./exchanges.ts";
 
 const citation = {
   chunkId: "9c94a3e7-4b72-4a2e-8e49-000000000001",
@@ -56,4 +57,35 @@ test("missing or malformed citation metadata fails explicitly", async () => {
   ]) {
     await assert.rejects(readChatResponse(byteChunks(body), () => {}), /citation metadata/);
   }
+});
+
+test("collectExcludedChunkIds gathers unique chunk IDs for matching prompts", () => {
+  const secondCitation = {
+    ...citation,
+    chunkId: "9c94a3e7-4b72-4a2e-8e49-000000000002",
+  };
+  const otherCitation = {
+    ...citation,
+    chunkId: "9c94a3e7-4b72-4a2e-8e49-000000000003",
+  };
+  const exchanges = [
+    { id: "1", question: "What is faith?", answer: "A1", citations: [citation], kind: "answer" },
+    { id: "2", question: "Other question", answer: "A2", citations: [otherCitation], kind: "answer" },
+    { id: "3", question: "  What is faith? ", answer: "A3", citations: [citation, secondCitation], kind: "answer" },
+  ];
+  assert.deepEqual(collectExcludedChunkIds(exchanges, "What is faith?"), [
+    citation.chunkId,
+    secondCitation.chunkId,
+  ]);
+  assert.deepEqual(collectExcludedChunkIds(exchanges, "Unasked"), []);
+});
+
+test("isQuestionExhausted detects when the latest exchange for a prompt is insufficient", () => {
+  const exchanges = [
+    { id: "1", question: "What is faith?", answer: "A1", citations: [citation], kind: "answer" },
+    { id: "2", question: "What is faith?", answer: "No more", citations: [], kind: "insufficient" },
+    { id: "3", question: "What is hope?", answer: "A3", citations: [citation], kind: "answer" },
+  ];
+  assert.equal(isQuestionExhausted(exchanges, "What is faith?"), true);
+  assert.equal(isQuestionExhausted(exchanges, "What is hope?"), false);
 });

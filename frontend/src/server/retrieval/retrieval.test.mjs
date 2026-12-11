@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { searchVectors } from "./vector-search.ts";
 import { resolvePassage } from "./resolve-passage.ts";
+import { excludeRetrievedPassages } from "./application-retrieval.ts";
 import { scriptureChunkingStrategy } from "../ingestion/scripture-chunks.ts";
 import { byuChunkingStrategy } from "../ingestion/byu-chunks.ts";
 
@@ -125,4 +126,11 @@ test("passage resolution refuses changed content, metadata, ranges, anchors, num
     mutate(match, source);
     assert.throws(() => resolvePassage(match, source));
   }
+});
+
+test("excludeRetrievedPassages filters previously used chunk IDs without mutating input", () => {
+  const passages = [{ chunkId: "a" }, { chunkId: "b" }, { chunkId: "c" }];
+  assert.deepEqual(excludeRetrievedPassages(passages, ["b"]), [{ chunkId: "a" }, { chunkId: "c" }]);
+  assert.deepEqual(excludeRetrievedPassages(passages, []), passages);
+  assert.equal(passages.length, 3);
 });

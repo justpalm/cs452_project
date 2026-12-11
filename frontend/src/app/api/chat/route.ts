@@ -57,6 +57,20 @@ export async function POST(request: Request) {
     return Response.json({ error: "Invalid source filters" }, { status: 400 });
   }
 
+  const rawExcludeChunkIds =
+    "excludeChunkIds" in body && body.excludeChunkIds !== undefined && body.excludeChunkIds !== null
+      ? body.excludeChunkIds
+      : [];
+
+  if (
+    !Array.isArray(rawExcludeChunkIds) ||
+    rawExcludeChunkIds.length > 100 ||
+    rawExcludeChunkIds.some((id) => !isValidUuid(id))
+  ) {
+    return Response.json({ error: "Invalid excluded chunk IDs" }, { status: 400 });
+  }
+  const excludeChunkIds = Array.from(new Set(rawExcludeChunkIds as string[]));
+
   const rawConversationId =
     "conversationId" in body && body.conversationId !== undefined && body.conversationId !== null
       ? body.conversationId
@@ -92,12 +106,18 @@ export async function POST(request: Request) {
       trimmedQuestion,
       sources as SourceFilter[],
       previousUserQuestions,
+      {
+        excludeChunkIds,
+        includeHistory: excludeChunkIds.length === 0,
+      },
     );
 
     if (result.insufficient) {
       const message =
-        "I do not have enough verified support in the selected sources to answer that reliably. " +
-        "The available corpus is the Standard Works and one retained BYU speech, not the full BYU Speeches collection.";
+        excludeChunkIds.length > 0
+          ? "I could not find additional verified passages in the selected sources beyond the ones already shown."
+          : "I do not have enough verified support in the selected sources to answer that reliably. " +
+            "The available corpus is the Standard Works and one retained BYU speech, not the full BYU Speeches collection.";
 
       const persisted = await persistConversationExchange(supabase, user.id, {
         conversationId: rawConversationId,
@@ -185,6 +205,10 @@ export async function POST(request: Request) {
         { status: 503 },
       );
     }
+    console.error(
+      "POST /api/chat failed:",
+      error instanceof Error ? (process.env.NODE_ENV === "development" ? error.stack ?? error.message : error.message) : String(error),
+    );
     return Response.json(
       { error: "Full-corpus retrieval or generation failed. Check Supabase and model configuration." },
       { status: 503 },
