@@ -1487,3 +1487,36 @@ until the work has been reviewed personally.
 
 - Review: TODO
 
+
+- Review: TODO
+
+## 2026-12-08: Diagnose broken-bow retrieval and repair the hosted read contract
+
+- Tool: OpenAI Codex; Supabase/Postgres best-practices and PDF skills.
+- Task: Inspect the deployed search function, fix the application RPC name and
+  collection/chunk schema mismatch, and trace the exact question "Where does
+  Nehpi break his bow?" before cutoff evaluation. Preserve database IDs, pinned
+  source/hash checks, original samples and existing ranking/abstention policy.
+- Files changed: [frontend/src/server/retrieval/application-retrieval.ts](frontend/src/server/retrieval/application-retrieval.ts),
+  [frontend/src/server/retrieval/hosted-match-adapter.ts](frontend/src/server/retrieval/hosted-match-adapter.ts) (new),
+  [frontend/src/server/retrieval/hosted-match-adapter.test.mjs](frontend/src/server/retrieval/hosted-match-adapter.test.mjs) (new),
+  [frontend/package.json](frontend/package.json), [README.md](README.md),
+  [docs/roadmap.md](docs/roadmap.md), [docs/decisions.md](docs/decisions.md),
+  and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md). No deletions.
+- Local diagnostic outputs: ignored data/retrieval/queries-bow-diagnostic.json,
+  bow-raw-matches.json and bow-diagnostic.json in this worktree. One successful
+  new question-embedding request in this fix; subsequent runs reused the cache.
+  Loaded the existing local configuration at runtime without inspecting/displaying
+  secrets; cleared only the temporary process's inherited OpenAI key. No system
+  credential edits, database writes, source ingestion, passage re-embedding or
+  answer-generation calls. Original preview server was not restarted.
+- Validation: Live Supabase search returned 20 candidates; 1 Nephi 16:16-18 was
+  vector rank 1 (0.480054) and reranked 3, retained for generation; insufficient=false.
+  Four new adapter tests pass, including actual hash/citation resolution and
+  rejection of malformed, stale, out-of-scope and unknown-source records. Full
+  suite 78/79: one sample-rehearsal test failed because ignored sample fixtures
+  were unavailable in the worktree. Typecheck and production build pass. Lint
+  has zero errors and four existing script warnings. Retained text has pre-existing
+  inline-word omissions; source extraction repair and historical migration/CLI
+  reconciliation remain outside this fix. No tests weakened or skipped.
+- Review: TODO
