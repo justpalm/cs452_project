@@ -53,3 +53,21 @@ Summary of the December 7 work session, recorded after midnight on December 8 fr
 - Continued the process of uploading the rest of the Standard Works: the Old Testament, New Testament, Doctrine and Covenants with Official Declarations, and Pearl of Great Price. Collection and offline preparation are complete; embedding generation, database upload, and retrieval verification for this expansion remain pending in the latest project records.
 - Collected and validated 1,348 source pages and refined the preparation plan to 12,275 chunks covering 35,391 numbered verses and 71 searchable prose paragraphs. Excluded 28 signature, closing, and publication-label paragraphs while preserving substantive declarations, the Cowdery account, and facsimile explanations; retained original artifacts unchanged.
 - Established a reusable source-import workflow and documented the expansion plan. Latest recorded validation passed 83 Node tests, type checking, and production build; full-repository lint remains blocked by an existing chat-workspace apostrophe error and four script warnings. Student review remains pending.
+
+## 2026-12-10
+
+**Hours worked:** [4.25]
+
+Summary of previously unlogged December 9-10 work, based on the separate Codex and Gemini attribution records and repository history. Validation results below are recorded results, not checks rerun for this log update.
+
+### Codex
+
+- Completed the remaining Standard Works import using 12,275 saved embeddings, bringing Supabase to six publications and 14,574 active chunks. Verified existing data preservation, citation resolution, and seven saved-vector retrieval probes; no passage re-embedding was needed.
+- Fixed local API-key precedence and verified a generated answer with D&C/BYU citations. Added individual Standard Works filters and removed citation markers from answer prose while preserving clickable source cards; all six source-filter probes passed.
+- Refined the reusable import workflow. Latest recorded application checks passed build, type checking, and lint with four existing warnings; 98/99 Node tests passed, with the remaining failure caused by a saved absolute PDF path differing between worktrees. Broader answer-quality evaluation and student review remain pending.
+
+### Antigravity (Gemini)
+
+- Added Supabase email/password authentication, protected routes, and owner-isolated database tables. Replaced browser-local chat history with account-backed conversations and citations, including rename/delete controls; recorded database checks passed ownership isolation and access restrictions.
+- Added six persistent color themes, a sticky conversation header, compact source toggles, starter prompts, and a client/server 500-character question limit. Recorded browser checks confirmed the prompt counter, source toggles, and workspace layout updates.
+- Added a six-step first-login tutorial with Help replay, per-user completion storage, reduced-motion support, and Book of Mormon-only default selection. Latest recorded checks passed build, type checking, and lint with four existing warnings; 104/105 tests passed, with one missing-local-sample failure. These features were merged into main; student review remains pending.

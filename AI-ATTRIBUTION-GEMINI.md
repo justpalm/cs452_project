@@ -116,3 +116,24 @@ until the work has been reviewed personally.
   - `npm run build` passed.
   - Live browser check at `http://localhost:3002/` (`1280×800`) confirmed header cleanup, 3 starter chips + `0 / 500` → `47 / 500` counter, `aria-pressed` source pill toggles + empty-selection warning, and compact two-row sidebar footer.
 - Review: TODO
+
+## 2026-12-10: First-login 6-step tutorial & Help replay (rebased onto main)
+
+- Tool: Gemini (Antigravity).
+- Task: Fast-forward `tutorial_onboarding_flow` to `main` (including the 6-palette `ThemeSwitcher` and UI polish), implement the 6-screen first-login tutorial (`Welcome`, `Select`, `Ask`, `Verify`, `Expand`, `Try`) using `--study-*` theme tokens so all 6 palettes apply automatically, lightweight CSS/typing animations with `prefers-reduced-motion` support, Back/Next/progress/Skip controls, `Help -> Replay tutorial` next to `ThemeSwitcher`, per-user completion/dismissal persistence (`user_metadata.tutorial_completed_at` + per-user `localStorage` fallback), and default `ChatWorkspace` source selection to `["bofm"]` only.
+- Files changed:
+  - [frontend/package.json](frontend/package.json)
+  - [frontend/src/app/globals.css](frontend/src/app/globals.css)
+  - [frontend/src/app/page.tsx](frontend/src/app/page.tsx)
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx)
+  - [frontend/src/features/tutorial/tutorial-steps.ts](frontend/src/features/tutorial/tutorial-steps.ts)
+  - [frontend/src/features/tutorial/tutorial-storage.ts](frontend/src/features/tutorial/tutorial-storage.ts)
+  - [frontend/src/features/tutorial/tutorial-modal.tsx](frontend/src/features/tutorial/tutorial-modal.tsx)
+  - [frontend/src/features/tutorial/tutorial.test.mjs](frontend/src/features/tutorial/tutorial.test.mjs)
+  - [AI-ATTRIBUTION-GEMINI.md](AI-ATTRIBUTION-GEMINI.md)
+- Validation:
+  - `npm run lint` passed (0 errors, 4 pre-existing script warnings).
+  - `npm run typecheck` passed.
+  - `npm test`: 104/105 passed (including `tutorial.test.mjs` and `theme.test.mjs`); 1 pre-existing failure in `src/server/ingestion/embeddings.test.mjs` due to missing gitignored `data/samples/moroni-7/chunks.json`.
+  - `npm run build` passed.
+- Review: TODO

@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "node --conditions=react-server --test src/lib/auth-paths.test.mjs src/lib/theme.test.mjs src/lib/source-filters.test.mjs src/features/chat/read-chat-response.test.mjs src/server/history/history.test.mjs src/server/citations/urls.test.mjs src/server/ingestion/scripture-chunks.test.mjs src/server/ingestion/scripture-expansion.test.mjs src/server/ingestion/byu-chunks.test.mjs src/server/ingestion/pipeline.test.mjs src/server/ingestion/embeddings.test.mjs src/server/ingestion/openai-embeddings.test.mjs src/server/ingestion/sample-storage.test.mjs src/server/retrieval/retrieval.test.mjs src/server/retrieval/question-search.test.mjs src/server/retrieval/evaluation.test.mjs src/server/generation/grounded-generation.test.mjs src/server/generation/provider-errors.test.mjs scripts/expansion-checkpoints.test.mjs src/server/ingestion/study-corpus.test.mjs scripts/run-study-resources.test.mjs",
+    "test": "node --conditions=react-server --test src/lib/auth-paths.test.mjs src/lib/theme.test.mjs src/lib/source-filters.test.mjs src/features/chat/read-chat-response.test.mjs src/features/tutorial/tutorial.test.mjs src/server/history/history.test.mjs src/server/citations/urls.test.mjs src/server/ingestion/scripture-chunks.test.mjs src/server/ingestion/scripture-expansion.test.mjs src/server/ingestion/byu-chunks.test.mjs src/server/ingestion/pipeline.test.mjs src/server/ingestion/embeddings.test.mjs src/server/ingestion/openai-embeddings.test.mjs src/server/ingestion/sample-storage.test.mjs src/server/retrieval/retrieval.test.mjs src/server/retrieval/question-search.test.mjs src/server/retrieval/evaluation.test.mjs src/server/generation/grounded-generation.test.mjs src/server/generation/provider-errors.test.mjs scripts/expansion-checkpoints.test.mjs scripts/batch-scheduler.test.mjs scripts/import-database.test.mjs src/server/ingestion/study-corpus.test.mjs scripts/run-study-resources.test.mjs",
     "sample:uchtdorf": "node --conditions=react-server scripts/prepare-uchtdorf-sample.mjs",
     "sample:uchtdorf:check": "python -B -m unittest discover -s scripts -p uchtdorf_parser_test.py && node --conditions=react-server scripts/check-uchtdorf-sample.mjs",
     "sample:moroni": "node --conditions=react-server scripts/prepare-moroni-sample.mjs",
@@ -76,6 +76,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9.39.5",
     "eslint-config-next": "16.5.0",
+    "pg": "^8.23.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

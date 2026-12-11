@@ -22,6 +22,33 @@ until the work has been reviewed personally.
   checks were not rerun for this documentation-only task.
 - Review: TODO
 
+## 2026-12-10: Replace plain loading text with flipping-book and sheen animation
+
+- Tool: Antigravity (Gemini 4 Hydrogen Medium).
+- Task: Replace the plain `"Searching and preparing a response..."` loading text in the chat workspace with a custom flipping-book page animation and a smooth continuous text sheen effect.
+- Files changed: [frontend/src/features/chat/response-loading-indicator.tsx](frontend/src/features/chat/response-loading-indicator.tsx), [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx), [frontend/src/app/globals.css](frontend/src/app/globals.css), and [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+- Validation: Ran `npm run lint` (0 errors, 4 pre-existing warnings), `npm run typecheck` (passed), `npm test` (112 passed, 1 environment-only failure in `embeddings.test.mjs` due to ignored `data/samples/moroni-7/chunks.json` being absent from the worktree), and `npm run build`.
+- Review: TODO
+
+## 2026-12-10: Consolidate scripture expansion safeguards
+
+- Tool: Copilot SDK in VS Code.
+- Task: Merge the verified scripture-expansion batch and database-import work
+  into the main branch while preserving bounded paid/import boundaries.
+- Files: frontend/package.json; frontend/package-lock.json;
+  frontend/scripts/scripture_collection.py;
+  frontend/scripts/embed-scripture-expansion.mjs;
+  frontend/scripts/import-scripture-expansion.mjs;
+  frontend/scripts/batch-scheduler.mjs;
+  frontend/scripts/batch-scheduler.test.mjs;
+  frontend/scripts/import-database.mjs;
+  frontend/scripts/import-database.test.mjs; AI-ATTRIBUTION.md.
+- Verification: Eight focused batch/database tests pass. The standard suite
+  has 104 passes and one environment-only failure because ignored sample data
+  is absent from the worktree. No paid embedding, database write or network
+  import was performed.
+- Review: TODO
+
 ## 2026-12-03: Project foundation (retrospective entry)
 
 - Tool: OpenAI Codex, with Next.js and shadcn/ui scaffolding tools.
@@ -1351,4 +1378,17 @@ until the work has been reviewed personally.
 - Architecture: One church_publication; frozen section/page locators in existing book/chapter fields; parser 9/chunker 6/embedding 6; allowlist/search/trigger migration 20261210030000; insert-only exact typed comparisons and baseline fingerprints; server-only retained-text resolution and pre-limit source filters.
 - Execution: All 8,930 pages and 14,499 chunks prepared; 2,192,828 real embedding tokens in 145 saved batches, estimated $0.04385656 at the checked standard rate. No successful paid calls repeated; no generated answers.
 - Verification: FINAL_HOSTED_VERIFICATION_PENDING. Local parser/runner/source/filter/SQL checks pass; the known historical Moroni absolute-PDF-path fixture mismatch remains, without weakened tests.
+
+- Review: TODO
+
+## 2026-12-10: Daily log with separate Codex and Antigravity sections
+
+- Tool: OpenAI Codex using the daily-project-logger skill.
+- Task: Summarize previously unlogged December 9-10 work from both attribution
+  logs and repository history, keeping tool contributions separate and hours unset.
+- Files changed: [log.md](log.md), [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md).
+  No deletions; Gemini attribution and earlier daily entries preserved.
+- Validation: Re-read the additions and checked the documentation diff and
+  whitespace. Recorded prior validation results without rerunning application
+  tests. No sources, provider calls, credentials, or database changes.
 - Review: TODO
