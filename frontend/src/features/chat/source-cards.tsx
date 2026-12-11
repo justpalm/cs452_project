@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ExternalLink, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { citationDisplay } from "./citation-display";
 import { additionalRetrievedSources } from "./exchanges";
 import type { ChatCitation } from "./read-chat-response";
 
@@ -17,11 +18,11 @@ export function SourceCards({ citations, retrievedSources }: {
 
   function cards(sources: ChatCitation[], offset = 0) {
     return <div className="grid gap-3 sm:grid-cols-2">
-      {sources.map((source, index) => (
+      {sources.map(citationDisplay).map((source, index) => (
         <Card key={`${source.chunkId}:${source.url}`} className="bg-study-surface shadow-none ring-study-border">
           <CardContent>
             <p className="mb-2 text-[10px] font-semibold tracking-widest text-study-ink-subtle uppercase">
-              {offset + index + 1} / {source.source === "scripture" ? "Scripture" : source.source === "church_publication" ? "Study Resources" : "BYU Speech"}
+              {offset + index + 1} / {source.label}
             </p>
             <a href={source.url} target="_blank" rel="noopener noreferrer"
               className="inline-flex items-start gap-2 text-sm font-semibold leading-6 underline decoration-study-accent-decoration underline-offset-4 hover:text-study-accent-icon">

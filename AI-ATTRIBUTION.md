@@ -1775,3 +1775,12 @@ until the work has been reviewed personally.
 - Scope: No database/schema changes, new ingestion, or live paid calls. The extra result pool is page-session memory only, not reconstructed for reloaded history.
 - Validation: All 144 offline tests, typecheck, and production build passed; lint passed with four pre-existing script warnings. Retained local fixtures were copied into ignored worktree storage for tests; originals and paid vectors were untouched.
 - Review: TODO
+
+## 2026-12-10 — Codex in VS Code — Specific citation display labels
+
+- Task: Show Study Resources citations by collection and entry (for example, Bible Dictionary — Faith), including saved conversations. Keep verified links, stored records, source filters, and embeddings unchanged.
+- Files changed: `frontend/src/features/chat/citation-display.ts`, `frontend/src/features/chat/chat-workspace.tsx`, `frontend/src/features/chat/read-chat-response.test.mjs`, `AI-ATTRIBUTION.md`. No deletions.
+- Validation: 144 offline tests, typecheck, and production build passed; lint passed with four pre-existing unused-variable warnings. Initial full tests lacked ignored source fixtures in the worktree; rerun passed using a junction to the retained local data (no new downloads or paid calls).
+- Review: TODO
+
+- Integration: Preserved concurrent specific source labels in `frontend/src/features/chat/source-cards.tsx` and both sets of tests. Final validation: 146 tests, lint (four existing warnings), typecheck and build passed. Review: TODO
