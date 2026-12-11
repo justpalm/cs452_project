@@ -310,13 +310,14 @@ export async function retrieveApplicationPassages(
     (0.55 * a.passage.similarity + 0.45 * a.lexical) ||
     (a.passage.chunkId < b.passage.chunkId ? -1 : a.passage.chunkId > b.passage.chunkId ? 1 : 0));
 
-  let top = ranked.slice(0, 3);
+  const answerPassageLimit = 4;
+  let top = ranked.slice(0, answerPassageLimit);
   if (sources.length === 2) {
     for (const source of sources) {
       if (!top.some((candidate) => candidate.passage.source === source)) {
         const covered = ranked.find((candidate) => candidate.passage.source === source);
         if (covered) {
-          top = [...top.slice(0, 2), covered];
+          top = [...top.slice(0, answerPassageLimit - 1), covered];
         }
       }
     }

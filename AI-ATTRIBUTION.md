@@ -1791,3 +1791,10 @@ until the work has been reviewed personally.
 - Files: `frontend/src/features/chat/citation-display.ts`, `frontend/src/features/chat/exchanges.ts`, `frontend/src/features/chat/source-cards.tsx`, `frontend/src/features/chat/read-chat-response.test.mjs`, `frontend/src/server/generation/citation-screening.ts`, `frontend/src/server/generation/grounded-generation.test.mjs`, `AI-ATTRIBUTION.md`. No deletions.
 - Validation: 149 offline tests, typecheck, and production build passed; lint passed with four pre-existing unused-variable warnings. No live generation or browser smoke test performed.
 - Review: TODO
+
+## 2026-12-10 - Codex in VS Code - Use four answer passages
+
+- Task: Increase initial answer evidence from three ranked passages to four, retaining four slots when applying the existing two-source coverage rule. Display grouping and show-more batch size are unchanged.
+- Files: `frontend/src/server/retrieval/application-retrieval.ts`, `AI-ATTRIBUTION.md`. No deletions.
+- Validation: 149 offline tests, typecheck, and production build passed; lint passed with four pre-existing warnings. No live API calls or database changes.
+- Review: TODO
