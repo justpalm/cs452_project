@@ -28,7 +28,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import {
+  collectExcludedChunkIds,
   deriveTitlePreview,
+  isQuestionExhausted,
   MAX_CONVERSATION_TITLE_LENGTH,
   MAX_QUESTION_LENGTH,
   messagesToExchanges,
@@ -121,7 +123,10 @@ export function ChatWorkspace({
   const [tutorialRunId, setTutorialRunId] = useState(0);
   const [helpOpen, setHelpOpen] = useState(false);
   const [error, setError] = useState(initialError);
-  const [retryQuestion, setRetryQuestion] = useState("");
+  const [retryRequest, setRetryRequest] = useState<{
+    question: string;
+    excludeChunkIds?: string[];
+  } | null>(null);
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
@@ -231,7 +236,7 @@ export function ChatWorkspace({
     setPendingExchange(null);
     setDraft("");
     setError("");
-    setRetryQuestion("");
+    setRetryRequest(null);
     setSidebarError("");
     setEditingId(null);
     setConfirmDeleteId(null);
@@ -277,7 +282,7 @@ export function ChatWorkspace({
     setLoadingConversationId(null);
     setDraft("");
     setError("");
-    setRetryQuestion("");
+    setRetryRequest(null);
     setSidebarError("");
     setEditingId(null);
     setConfirmDeleteId(null);
@@ -371,7 +376,7 @@ export function ChatWorkspace({
         setActiveId(null);
         setPendingExchange(null);
         setError("");
-        setRetryQuestion("");
+        setRetryRequest(null);
         syncConversationUrl(null);
       }
     } catch (caught) {
@@ -381,7 +386,7 @@ export function ChatWorkspace({
     }
   }
 
-  async function send(questionOverride?: string) {
+  async function send(questionOverride?: string, excludeChunkIds?: string[]) {
     const question = (questionOverride ?? draft).trim();
     if (!question || question.length > MAX_QUESTION_LENGTH || !selected.length || loading || isFetchingActive) {
       return;
@@ -399,7 +404,7 @@ export function ChatWorkspace({
     };
 
     setError("");
-    setRetryQuestion(question);
+    setRetryRequest({ question, excludeChunkIds });
     const controller = new AbortController();
     abortRef.current = controller;
     setLoading(true);
@@ -423,6 +428,7 @@ export function ChatWorkspace({
           question,
           sources: selected,
           ...(targetConversationId ? { conversationId: targetConversationId } : {}),
+          ...(excludeChunkIds?.length ? { excludeChunkIds } : {}),
         }),
       });
 
@@ -463,7 +469,7 @@ export function ChatWorkspace({
               ),
             }));
           }
-          setRetryQuestion("");
+          setRetryRequest(null);
           return;
         }
         throw new Error(data.error || data.answer || "The response could not be completed");
@@ -524,7 +530,7 @@ export function ChatWorkspace({
           current && current.id === exchangeId ? { ...current, answer, citations } : current,
         );
       });
-      setRetryQuestion("");
+      setRetryRequest(null);
     } catch (caught) {
       if (assignedConversationId === targetConversationId) {
         if (targetConversationId) {
@@ -937,6 +943,29 @@ export function ChatWorkspace({
                         </div>
                       </>
                     )}
+                    {exchange.kind === "answer" &&
+                      exchange.answer &&
+                      exchange.question &&
+                      !isQuestionExhausted(activeExchanges, exchange.question) && (
+                        <div className="mt-4">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={loading || isFetchingActive || selected.length === 0}
+                            onClick={() =>
+                              void send(
+                                exchange.question,
+                                collectExcludedChunkIds(activeExchanges, exchange.question),
+                              )
+                            }
+                            className="gap-1.5 border-study-border bg-study-surface text-xs text-study-ink hover:bg-study-surface-hover"
+                          >
+                            <Plus className="size-3.5" aria-hidden="true" />
+                            Find more sources
+                          </Button>
+                        </div>
+                      )}
                   </div>
                 </article>
               ))}
@@ -950,10 +979,10 @@ export function ChatWorkspace({
                 className="mb-3 flex items-center justify-between rounded-lg border border-[#d9cda7] bg-[#fbf7e9] px-3 py-2 text-xs text-[#6d6143]"
               >
                 <span>{error}</span>
-                {retryQuestion && (
+                {retryRequest && (
                   <button
                     type="button"
-                    onClick={() => void send(retryQuestion)}
+                    onClick={() => void send(retryRequest.question, retryRequest.excludeChunkIds)}
                     className="inline-flex items-center gap-1 font-semibold"
                   >
                     <RotateCcw className="size-3" /> Retry
@@ -994,6 +1023,11 @@ export function ChatWorkspace({
               {selected.length === 0 && (
                 <p id="source-help" role="status" className="mt-1.5 text-xs text-[#9a5f5f]">
                   Select at least one source to send a question.
+                </p>
+              )}
+              {selected.length > 4 && (
+                <p id="source-warning" role="status" className="mt-1.5 text-xs text-[#6d6143]">
+                  The larger the text that you search, the less reliable or focused the answers may be.
                 </p>
               )}
             </fieldset>

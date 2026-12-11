@@ -1392,3 +1392,44 @@ until the work has been reviewed personally.
   whitespace. Recorded prior validation results without rerunning application
   tests. No sources, provider calls, credentials, or database changes.
 - Review: TODO
+
+
+## 2026-12-10: Add "Find more sources" flow on feat/find-more-sources
+
+- Tool: Antigravity (Gemini 4 Hydrogen).
+- Task: Create branch `feat/find-more-sources` and implement a "Find more sources" action after grounded answers that re-queries the original prompt while excluding previously cited `chunkId`s for that prompt.
+- Files changed:
+  - [frontend/src/server/retrieval/application-retrieval.ts](frontend/src/server/retrieval/application-retrieval.ts)
+  - [frontend/src/app/api/chat/route.ts](frontend/src/app/api/chat/route.ts)
+  - [frontend/src/features/chat/exchanges.ts](frontend/src/features/chat/exchanges.ts)
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx)
+  - [frontend/src/features/chat/read-chat-response.test.mjs](frontend/src/features/chat/read-chat-response.test.mjs)
+  - [frontend/src/server/retrieval/retrieval.test.mjs](frontend/src/server/retrieval/retrieval.test.mjs)
+  - [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended)
+- Validation: `npm run typecheck` and `npm run lint` pass (0 errors, 4 pre-existing script warnings). `npm test` ran 116 tests: 115 passed (including new tests for `excludeRetrievedPassages`, `collectExcludedChunkIds`, and `isQuestionExhausted`) and 1 failed in `src/server/ingestion/embeddings.test.mjs` due to sandbox `spawn python EACCES`.
+- Review: TODO
+
+
+## 2026-12-10: Add broad-source warning, error logging, and HNSW/timeout migration
+
+- Tool: Antigravity (Gemini 4 Hydrogen).
+- Task: Add safe server error logging to `POST /api/chat`, show a UI warning when more than 4 sources are selected, and create a migration adding a partial HNSW cosine index on `content_chunks.embedding` plus a `30s` `statement_timeout` on `search_chunks`.
+- Files changed:
+  - [frontend/src/app/api/chat/route.ts](frontend/src/app/api/chat/route.ts)
+  - [frontend/src/server/retrieval/application-retrieval.ts](frontend/src/server/retrieval/application-retrieval.ts)
+  - [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx)
+  - [database/migrations/20261210030000_hnsw_index_and_search_timeout.sql](database/migrations/20261210030000_hnsw_index_and_search_timeout.sql) (new)
+  - [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended)
+- Validation: `npm run typecheck` and `npm run lint` pass (0 errors, 4 pre-existing script warnings). Migration has not yet been applied to the hosted Supabase database.
+- Review: TODO
+
+
+## 2026-12-10: Update search_chunks timeout migration to 20s without HNSW index
+
+- Tool: Antigravity (Gemini 4 Hydrogen).
+- Task: Replace the unapplied HNSW + 30s timeout migration with a timeout-only migration (`20s` on `public.search_chunks`) to avoid ~100 MB index storage overhead, while keeping the `> 4` sources UI warning in `chat-workspace.tsx`.
+- Files changed:
+  - [database/migrations/20261210030000_search_timeout.sql](database/migrations/20261210030000_search_timeout.sql) (new, replacing deleted `20261210030000_hnsw_index_and_search_timeout.sql`)
+  - [AI-ATTRIBUTION.md](AI-ATTRIBUTION.md) (appended)
+- Validation: Verified [frontend/src/features/chat/chat-workspace.tsx](frontend/src/features/chat/chat-workspace.tsx) still contains the `selected.length > 4` warning (`typecheck` and `lint` passed on the previous turn with no subsequent TS/TSX edits). Migration has not yet been applied to the hosted Supabase database.
+- Review: TODO

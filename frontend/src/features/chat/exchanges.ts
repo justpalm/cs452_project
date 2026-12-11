@@ -1,8 +1,39 @@
+// AI-assisted: see AI-ATTRIBUTION.md
 // AI-assisted: see AI-ATTRIBUTION-GEMINI.md
 import type { ChatExchange, PersistedMessage } from "./types.ts";
 
 export const MAX_CONVERSATION_TITLE_LENGTH = 200;
 export const MAX_QUESTION_LENGTH = 500;
+
+export function collectExcludedChunkIds(
+  exchanges: readonly ChatExchange[],
+  question: string,
+): string[] {
+  const normalized = question.trim();
+  if (!normalized) return [];
+  const ids = new Set<string>();
+  for (const exchange of exchanges) {
+    if (exchange.question.trim() !== normalized) continue;
+    for (const citation of exchange.citations) {
+      ids.add(citation.chunkId);
+    }
+  }
+  return Array.from(ids);
+}
+
+export function isQuestionExhausted(
+  exchanges: readonly ChatExchange[],
+  question: string,
+): boolean {
+  const normalized = question.trim();
+  if (!normalized) return false;
+  for (let i = exchanges.length - 1; i >= 0; i--) {
+    if (exchanges[i].question.trim() === normalized) {
+      return exchanges[i].kind === "insufficient";
+    }
+  }
+  return false;
+}
 
 export function deriveTitlePreview(question: string): string {
   const collapsed = question.trim().replace(/\s+/g, " ");
