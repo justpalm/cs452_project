@@ -1812,3 +1812,10 @@ until the work has been reviewed personally.
 - Files: `FINAL_REPORT.md`, `AI-ATTRIBUTION.md`. No deletions.
 - Validation: Checked technical claims against chat, retrieval, generation, history, and authentication/RLS implementation; reviewed Markdown structure and diff. Documentation only; no application tests or paid calls run.
 - Review: TODO
+
+## 2026-12-11 - Codex in VS Code - Save final report revisions
+
+- Task: Commit the student's final report edits unchanged and integrate into main for the requested push.
+- Files: `FINAL_REPORT.md`, `AI-ATTRIBUTION.md`. No deletions.
+- Validation: Reviewed the report diff and ran git diff --check. Documentation only; no application tests run.
+- Review: TODO
