@@ -1718,3 +1718,17 @@ until the work has been reviewed personally.
 - Local artifacts: Copy retained Study source/preparation/vector/import checkpoints
   to the normal checkout with SHA-256 verification; never overwrite conflicts.
 - Review: TODO
+
+## 2026-12-10: Verify reconciled main checkout
+
+- Tool: OpenAI Codex, Git, npm, Python.
+- Task: Fast-forward main and every active worktree; normal checkout is now main.
+  All local branches are ancestors of main. GitHub push remains unrequested.
+- Files changed: AI-ATTRIBUTION.md, docs/roadmap.md, docs/decisions.md.
+- Validation: Dependencies installed in normal checkout; restarted its existing
+  dev server and received HTTP 200 from /api/health. Pinned catalogue resolves all
+  8,930 Study pages there. All 295 catalogue/import-receipt/paid-vector files copied
+  and hash verified. 6,668 copied files verified in total; bulk duplication stopped
+  as unnecessary for runtime. Complete source/preparation archive remains intact
+  in the import worktree; no originals or paid checkpoints deleted or repeated.
+- Review: TODO

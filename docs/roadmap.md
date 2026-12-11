@@ -729,7 +729,8 @@ and explicit user reports; do not mark planned features complete.
 - Blocker: application HTTP search times out; timeout-only migration is now
   `20261210040000_search_timeout.sql` and remains unapplied. Study migration 03
   remains at its already-applied version. No paid embeddings were repeated.
-- Next: complete combined-code checks and main reconciliation; then diagnose
-  query performance and rerun the cached, no-new-embedding HTTP verification.
+- Integration complete: all local branch histories reconciled; active worktrees
+  synchronized. Combined checks pass. Next: diagnose query performance and rerun
+  cached, no-new-embedding HTTP verification.
 - Workflow: one active implementation task; start from main and integrate back
   before starting another. Keep local paid artifacts independent of Git history.
