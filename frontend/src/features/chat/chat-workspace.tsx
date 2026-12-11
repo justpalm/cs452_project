@@ -36,6 +36,7 @@ import {
   messagesToExchanges,
 } from "./exchanges";
 import { readChatResponse } from "./read-chat-response";
+import { citationDisplay } from "./citation-display";
 import { ResponseLoadingIndicator } from "./response-loading-indicator";
 import { sourceOptions } from "@/lib/source-filters";
 import { removeInlineCitations } from "@/lib/answer-text";
@@ -917,12 +918,12 @@ export function ChatWorkspace({
                           Verified references · {exchange.citations.length}
                         </h3>
                         <div className="grid gap-3 sm:grid-cols-2">
-                          {exchange.citations.map((source, index) => (
+                          {exchange.citations.map(citationDisplay).map((source, index) => (
                             <Card key={source.chunkId} className="bg-study-surface shadow-none ring-study-border">
                               <CardContent>
                                 <p className="mb-2 text-[10px] font-semibold tracking-widest text-study-ink-subtle uppercase">
                                   {index + 1} /{" "}
-                                  {source.source === "scripture" ? "Scripture" : source.source === "church_publication" ? "Study Resources" : "BYU Speech"}
+                                  {source.label}
                                 </p>
                                 <a
                                   href={source.url}

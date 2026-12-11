@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readChatResponse } from "./read-chat-response.ts";
+import { citationDisplay } from "./citation-display.ts";
 import { collectExcludedChunkIds, isQuestionExhausted } from "./exchanges.ts";
 
 const citation = {
@@ -88,4 +89,33 @@ test("isQuestionExhausted detects when the latest exchange for a prompt is insuf
   ];
   assert.equal(isQuestionExhausted(exchanges, "What is faith?"), true);
   assert.equal(isQuestionExhausted(exchanges, "What is hope?"), false);
+});
+
+test("study citation cards name the collection without changing saved links", () => {
+  for (const [section, name] of [["bd", "Bible Dictionary"], ["gs", "Guide to the Scriptures"],
+    ["jst", "Joseph Smith Translation"], ["tg", "Topical Guide"]]) {
+    for (const host of ["www", "beta"]) {
+      const saved = { ...citation, source: "church_publication", title: "Study Resources — Faith",
+        locator: "Study resource passage",
+        url: `https://${host}.churchofjesuschrist.org/study/scriptures/${section}/faith?lang=eng#p3` };
+      const display = citationDisplay(saved);
+      assert.equal(display.label, name);
+      assert.equal(display.title, `${name} — Faith`);
+      assert.equal(display.locator, "Study Resources");
+      assert.equal(display.url, saved.url);
+      assert.equal(saved.title, "Study Resources — Faith");
+    }
+  }
+});
+
+test("citation labels preserve other sources and safely fall back for unrecognized URLs", () => {
+  assert.deepEqual(citationDisplay(citation), { ...citation, label: "Scripture" });
+  const speech = { ...citation, source: "byu_speech" };
+  assert.deepEqual(citationDisplay(speech), { ...speech, label: "BYU Speech" });
+  for (const url of ["invalid", "https://example.com/study/scriptures/bd/faith",
+    "https://www.churchofjesuschrist.org/study/scriptures/unknown/faith",
+    "https://www.churchofjesuschrist.org/study/scriptures/__proto__/faith"]) {
+    const saved = { ...citation, source: "church_publication", title: "Study Resources — Faith", url };
+    assert.deepEqual(citationDisplay(saved), { ...saved, label: "Study Resources" });
+  }
 });

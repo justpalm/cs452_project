@@ -1767,3 +1767,10 @@ until the work has been reviewed personally.
 - Database work: Added and verified 6,165 v7 chunks (2,342 entries; 511,443 input tokens; estimated $0.01022886). Then removed the 14,499 old v6 chunk rows and, after checking the blocking foreign key, deleted exactly three citation links in one saved message as the user directed. The publication and answer remain; the other 15 citation rows and all scripture/BYU rows remain.
 - Validation: Full frontend suite (142 tests), typecheck, targeted ESLint, four entry-preparation tests, three entry-runner tests, import verification, prune transaction, and hosted Faith-entry self-vector searches passed. Bible Dictionary and Guide to the Scriptures Faith entries resolved to verified anchors. No new natural-language question embedding or answer generation was run.
 - Review: TODO
+
+## 2026-12-10 — Codex in VS Code — Specific citation display labels
+
+- Task: Show Study Resources citations by collection and entry (for example, Bible Dictionary — Faith), including saved conversations. Keep verified links, stored records, source filters, and embeddings unchanged.
+- Files changed: `frontend/src/features/chat/citation-display.ts`, `frontend/src/features/chat/chat-workspace.tsx`, `frontend/src/features/chat/read-chat-response.test.mjs`, `AI-ATTRIBUTION.md`. No deletions.
+- Validation: 144 offline tests, typecheck, and production build passed; lint passed with four pre-existing unused-variable warnings. Initial full tests lacked ignored source fixtures in the worktree; rerun passed using a junction to the retained local data (no new downloads or paid calls).
+- Review: TODO
