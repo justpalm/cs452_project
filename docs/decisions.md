@@ -682,21 +682,42 @@ separate run metadata now exist at ignored data/embeddings/sample-openai.json;
 null-vector preparation artifacts remain unchanged. Validate the saved result
 offline rather than rerunning paid requests. Persistence/retrieval remain deferred.
 
-## Reconciled integration ? 2026-12-10
+## Pre-rebuild integration status — 2026-12-10
 
 - Current milestone: ingestion/search integration.
-- Completed: Study Resources stored (14,499 chunks); total seven publications /
-  29,073 chunks. Existing corpus unchanged; saved-vector SQL probes pass.
+- At this point: the full Study Resources collection had 14,499 chunks; total
+  seven publications / 29,073 chunks. Existing corpus unchanged; saved-vector
+  SQL probes passed. The later entry rebuild below supersedes these counts.
 - Architecture: retain current work-aware retrieval and immutable processing IDs;
   archived generic collectors receive new parser IDs 10?12, never redefine 4?9.
   Generic catalogue CLI is retained separately, not substituted for the working
   scripture/Study pipelines. Its new parser IDs are not enabled for hosted import;
   schema authorization/testing is required before using that alternative store path.
-- Blocker: application HTTP search times out; timeout-only migration is now
-  `20261210040000_search_timeout.sql` and remains unapplied. Study migration 03
-  remains at its already-applied version. No paid embeddings were repeated.
+- Blocker at this point: application HTTP search timed out; migration
+  `20261210040000_search_timeout.sql` was then unapplied. It was applied and
+  preserved by the later entry migration. Study migration 03 remains at its
+  already-applied version. No paid embeddings had yet been repeated.
 - Integration complete: all local branch histories reconciled; active worktrees
   synchronized. Combined checks pass. Next: diagnose query performance and rerun
   cached, no-new-embedding HTTP verification.
 - Workflow: one active implementation task; start from main and integrate back
   before starting another. Keep local paid artifacts independent of Git history.
+
+## Study Resources entry chunking and active scope — 2026-12-10
+
+- Retain Bible Dictionary, Guide to the Scriptures, and JST only in the active
+  Study Resources publication. Keep the 2,342 source entries organized by section
+  and entry ordinal; repeat entry/heading context in every chunk and cap each
+  chunk at two whole paragraph-like units. Keep table rows standalone.
+- Use parser 9 unchanged and add immutable chunker/embedding configuration 7.
+  Store no passage text or derived labels in database rows; preserve actual
+  source anchors and verified beta citation URLs while filtering on the canonical
+  www publication URL.
+- Add and verify all 6,165 replacement vectors before deleting legacy v6 rows.
+  Remove dependent citation rows only after user approval; retain publication
+  metadata, scripture/BYU data, unrelated citations, and old local snapshots and
+  paid vectors.
+- Applied migration `20261210050000_study_resource_entry_chunks.sql`; active
+  totals are seven publications / 20,739 chunks. Hosted self-vector retrieval for
+  both Faith entries resolves correctly. Natural-language retrieval and answer
+  generation against the new index remain to be tested.

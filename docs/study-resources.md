@@ -2,59 +2,76 @@
 
 ## Current status
 
-- English text from the user-requested [Study Helps collection](https://beta.churchofjesuschrist.org/study/scriptures/study-helps?lang=eng), as one **Study Resources** publication.
-- Maps and photographs, including their captions, are excluded. Cross-reference destinations are not fetched.
-- **8,930 pages / 14,499 chunks / 2,192,828 exact embedding-input tokens**.
-- Full preparation audit: zero missing pages, failures, unresolved structures or oversized inputs; maximum 1,722 tokens/chunk.
-- All 145 real embedding batches are saved. Estimated standard embedding cost: **$0.04385656 USD**, excluding taxes/billing adjustments. [Model rate](https://developers.openai.com/api/docs/models/text-embedding-3-small): $0.02/million input tokens, checked 2026-12-10.
-- **All 14,499 chunks remain stored.** Prior corpus fingerprints are unchanged. Repeat import inserted zero records; ten saved-vector SQL probes passed. The app initially returned no Study Resources because it filtered on a `beta` publication URL while the live row uses the canonical `www` URL. After correcting that filter, a live “What is faith?” retrieval returned both Bible Dictionary and Guide to the Scriptures definitions (plus Topical Guide, since the full collection remains active). This verified retrieval, not answer generation. No passage embeddings were repeated and no database rows were changed. Total database: seven publications / 29,073 chunks, last measured about 264 MB.
+- Active source set: Bible Dictionary, Guide to the Scriptures, and Joseph Smith
+  Translation (JST), stored as one **Study Resources** publication. Maps/photos,
+  captions, Topical Guide, indexes, and other sections are excluded. No
+  cross-reference destinations are fetched.
+- **2,342 entries / 10,181 source units / 6,165 chunks / 511,443 exact input
+  tokens.** Every chunk repeats section + entry title + heading context, contains
+  at most two whole paragraph-like units, and preserves real anchors. Table rows
+  remain standalone.
+- Counts: Bible Dictionary 1,275 pages / 1,885 chunks; Guide to the Scriptures
+  958 / 3,800; JST 109 / 480. Processing IDs: parser 9, chunker 7, embedding
+  configuration 7 (`text-embedding-3-small`, 1,536 dimensions).
+- All 6,165 new vectors are saved in 62 validated batches; no old input was an
+  exact text match. Estimated new embedding cost: **$0.01022886 USD** at
+  $0.02/million input tokens. Keep the prior 14,499 chunk vectors and all
+  checkpoints locally for rollback; do not repeat successful requests.
+- The development database now has **7 publications / 20,739 active chunks**.
+  Study Resources has only the 6,165 v7 chunks. The old 14,499 chunk rows were
+  removed after replacement verification; three dependent citation links in one
+  saved message were also removed at the user's direction. The message and its
+  answer remain; the other 15 citation rows remain. Scripture/BYU fingerprints
+  are unchanged.
+- Hosted self-vector searches for `bd/faith` and `gs/faith` each returned their
+  exact new chunk (similarity 1) and resolved to their verified `beta` citation
+  anchors. This validates stored vectors, filters, and source resolution, not
+  natural-language retrieval after re-chunking or answer generation. The earlier
+  natural-language “What is faith?” retrieval succeeded after the `www` filter fix.
 
-## Normal standalone workflow
+## Entry workflow
 
-From `frontend/`; scripts do not require conversational LLM supervision:
+From `frontend/`; use the retained snapshots only:
 
 ```powershell
-npm run study:run                                      # Offline check; no keys/network/provider calls.
-npm run study:run -- --collect                         # Resume bounded public downloads.
-npm run study:run -- --prepare                         # Offline preparation/audit and checks.
-npm run study:measure                                 # Exact tokens and cost estimate.
-npm run study:run -- --embed --max-tokens 2192828       # Explicit paid stage; reuse saved vectors.
-npm run study:store -- --check                         # Offline import preflight.
-npm run study:store -- --run                           # Development Supabase migration/import.
-npm run study:verify:hosted                            # Verify storage, filters and citations.
+npm run study:entries:prepare
+npm run study:entries:prepare:test
+npm run study:entries:runner:test
+npm run study:entries:embed:check
+npm run study:entries:embed -- --max-tokens 511443
+npm run study:entries:store:check
+npm run study:entries:store -- --import
+npm run study:entries:store:verify
+npm run study:entries:prune -- --run  # One-time guarded removal after verification.
+npm run study:entries:verify
 ```
 
-`--run --max-tokens N` on `study:run` composes collection, preparation and
-embeddings; storage remains a separate explicit stage. The budget must cover the
-full exact-input plan. It limits tokens, not the provider's dollar invoice.
-Credentials load only at runtime from ignored `frontend/.env.local`, or the
-optional `GOSPEL_ENV_FILE` override. Never display keys or put service keys in
-browser code. Do not repeat paid work: matching checkpoints are reused; a
-changed plan, invalid vector, conflicting record or uncertain paid reservation
-stops the runner. Investigate `.pending` files; never delete one to force a retry.
+The embedding runner loads credentials only at runtime from ignored
+`frontend/.env.local` (or `GOSPEL_ENV_FILE`), never displays keys, and retains
+uncertain `.pending` reservations to prevent automatic retries. The import is
+additive and conflict-safe; the separate prune checks row/citation IDs, scope,
+counts, and unrelated-corpus fingerprints in one transaction. Imports do not run
+at app startup or per question. The app searches stored vectors and resolves
+text from the hash-pinned local catalogue.
 
-Imports are not run at app startup or per question. The app searches stored
-vectors and resolves retrieved text from the retained, hash-pinned catalogue.
-This is a source-specific runner, not a generic URL importer or scheduled job.
+## Current coverage
 
-## Coverage
+| Active section | Pages | Stored chunks |
+| --- | ---: | ---: |
+| Bible Dictionary | 1,275 | 1,885 |
+| Guide to the Scriptures | 958 | 3,800 |
+| Joseph Smith Translation | 109 | 480 |
 
-| Section | Content pages |
-| --- | ---: |
-| Guide to the Scriptures | 958 |
-| Topical Guide | 3,513 |
-| Bible Dictionary | 1,275 |
-| Triple Combination index | 3,060 |
-| Book of Mormon reference guide | 1 |
-| Holy Bible reference guide | 1 |
-| Bible chronology | 3 |
-| Harmony of the Gospels | 9 |
-| Joseph Smith Translation | 109 |
-| Abbreviations | 1 |
+Excluded from the active database: Topical Guide (3,513 pages), Triple
+Combination index (3,060), Book of Mormon reference guide (1), Holy Bible
+reference guide (1), Bible chronology (3), Harmony of the Gospels (9), and
+Abbreviations (1). These total 6,588 pages. Maps/photos and captions were never
+part of the imported inventory.
 
 Seventeen nested JST indexes were verified and removed from the original direct
-inventory. An independent raw-index-link comparison found exactly 8,930 leaves,
-with zero missing or unexpected paths. Inventory SHA-256:
+inventory. The original full collection had 8,930 leaves; 2,342 are retained.
+An independent raw-index-link comparison found zero missing or unexpected paths.
+Inventory SHA-256:
 `ff13454673560403ebe9f36a5380270f6e306a06bcebd0c37f998f3aa435ec7e`.
 Source HTML snapshots have URL/hash/acquisition-time receipts; replay is offline.
 
@@ -62,27 +79,30 @@ Source HTML snapshots have URL/hash/acquisition-time receipts; replay is offline
 
 - Extract article body text, introductory notes and source headings. Preserve
   linked words and meaningful Unicode; omit annotation markers and visual assets.
-- Accumulate whole units toward 800 characters within page/heading/kind boundaries;
-  keep short tails. Table rows are separate units with source column context.
-  No silent truncation, splitting or overlap; reject inputs above 8,000 tokens.
-- Preserve chronology spans and inherited headers in the reviewed full-width
-  nested Harmony tables. Responsive copies must match substantive primary text
-  before deduplication. Do not turn responsive card labels into source prose.
-- Stored processing IDs: **parser 9, chunker 6, embedding configuration 6**;
-  `text-embedding-3-small`, 1,536 dimensions. Earlier candidate IDs/artifacts
-  remain preserved and were not imported or embedded as part of this run.
+- Each entry is one `book`/`chapter` locator (section slug + entry ordinal).
+  Chunks repeat the section title, entry title, and heading context; include at
+  most two whole paragraph-like units; preserve short tails, anchors, and units.
+  Table rows are standalone chunks with source column context. No splitting,
+  overlap, truncation, or combining across headings; reject inputs above 8,000
+  tokens.
+- Stored processing IDs: **parser 9, chunker 7, embedding configuration 7**;
+  `text-embedding-3-small`, 1,536 dimensions. Old v6 checkpoints remain local
+  for rollback, but only v7 chunks remain active in the database.
 - The live publication row uses the canonical `www` URL; source-page citations
-  retain their verified `beta` URLs. The already-applied source-validation trigger
-  still checks the old `beta` publication URL. Before any future re-import, add a
-  reviewed migration to align that trigger; never edit the applied migration.
+  retain their verified `beta` URLs. Migration
+  `20261210050000_study_resource_entry_chunks.sql` aligns the source trigger,
+  permits v7, and preserves the 20-second search timeout.
 - One `church_publication`, not a Standard Work. Reuse existing `book`/`chapter`
-  columns as frozen section/page catalogue locators: section slug and positive
-  page ordinal. These are not scripture chapters or verse numbers. The pinned
-  inventory fixes their assignment; citation URLs come from verified page paths
-  and actual source anchors. No passage-text or duplicate display columns added.
+  columns as frozen section/entry locators; these are not scripture chapters or
+  verse numbers. The pinned inventory fixes their assignment; citation URLs come
+  from verified page paths and actual source anchors. No passage-text or duplicate
+  display columns added.
 - Deterministic IDs and the first retained snapshot timestamp identify records.
   Insert-only transactions compare exact typed records/vectors, accept exact
-  repeats and reject conflicts. Never update/delete/retire existing corpus rows.
+  repeats and reject conflicts. After exact replacement verification, only old
+  Study Resources v6 chunks and their three dependent citation links were
+  removed. The publication, scripture/BYU rows, other citation rows, and retained
+  local snapshots/checkpoints remain unchanged.
 - Preserve RLS/browser denials. The server-only search RPC filters selected
   publication URLs before ranking/limits. Study Resources is a separate selector;
   the legacy scripture category still selects only the five Standard Works.
@@ -95,35 +115,27 @@ Source HTML snapshots have URL/hash/acquisition-time receipts; replay is offline
 All corpus text and embeddings stay ignored under `data/`:
 
 - `sources/study-resources-v1/`: immutable HTML/receipts; original inspection.
-- `collections/study-resources-text-v2/`: leaf inventory, coverage audit,
-  structured page checkpoints and per-section collection receipts.
-- `preparations/study-resources-semantic-v4/`: current unit/chunk candidates,
-  full audit and token report. Three rejected nested-table candidates were moved
-  with hashes into `rejected-candidates/`; corrected pages passed the full audit.
-- `embeddings/study-resources-semantic-v4/`: immutable input plan and 145 validated
-  real-vector checkpoints; no successful batches were repeated.
-- `imports/study-resources-v1/`: baseline fingerprints, batch receipts, final
-  catalogue, manifest, storage receipt and hosted verification receipt.
-
-Earlier preview/semantic-v1/v2/v3 artifacts remain intact. The initial 14-section
-inspection included four visual samples; those historical samples are not part
-of the active inventory, embeddings or database import. At the user's earlier
-pause, 2,305 page checkpoints were retained; the subsequent explicit instruction
-resumed full collection, embeddings and development storage/integration.
+- `imports/study-resources-v1/catalogue.json`: retained legacy text/catalogue for
+  rollback and exact old-vector validation.
+- `embeddings/study-resources-semantic-v4/`: original 145 paid vector batches;
+  these files were not overwritten or deleted.
+- `preparations/study-resources-entry-v1/`: validated new page chunks and audit.
+- `imports/study-resources-entry-v1/`: new catalogue, baseline, batch receipts,
+  additive verification, and prune verification.
+- `embeddings/study-resources-entry-v1/`: immutable v7 plan and 62 validated
+  real-vector checkpoints.
 
 ## Verification and remaining limits
 
-New runner, parser, source-resolution and disposable database checks cover
-budgets, no paid retries, checkpoint reuse/conflicts, table topology, source
-isolation before limits, insert/no-op/conflict behavior and browser-role denials.
-The main suite has one known historical absolute-PDF-path fixture mismatch in a
-Git worktree; tests were not weakened to hide it. Student review remains TODO.
+The full frontend suite passes (142 tests); TypeScript typecheck and targeted
+ESLint pass. The import verified all 6,165 vectors and exact section totals before
+pruning. The prune transaction verified 6,165 remaining v7 chunks, zero v6 or
+out-of-scope chunks, 15 remaining citation rows, and unchanged fingerprints for
+the other six publications / 14,574 chunks. Faith-entry hosted self-searches
+resolved both sections to actual source anchors.
 
-Hosted verification must check all counts/versions, previous-corpus fingerprints,
-actual no-op repeat, saved-vector retrieval/citations across all ten sections,
-and a cached natural-language charity query through isolated/mixed app filters.
-These are representative integration checks, not broad relevance/citation
-accuracy or generated-answer evaluation. No held-out evaluation or new answer
-generation is included. App changes are in this worktree, not a public frontend
-deployment. Runtime catalogue/source artifacts must remain available; do not
-commit source corpora, vectors or environment files to Git.
+Not verified: a fresh natural-language question embedding against the new index,
+generated answers, or broad retrieval/citation quality. The existing successful
+“What is faith?” question embedding was not repeated, and no answer generation
+was run. Student review remains TODO. Runtime catalogue/source artifacts must
+remain available; do not commit source corpora, vectors or environment files.

@@ -29,10 +29,12 @@ export function adaptWorkMatches(rows: unknown, sources: Map<string, RetainedSou
       if (p.id !== expected) throw new Error("Unregistered scripture work");
       key = `${collection}/${c.book === "abr-fac" ? `abr/fac-${c.chapter}` : `${c.book}/${c.chapter}`}/${c.chunking_version}`;
     } else if (p.publication_type === "church_publication") {
+      const versionedStudyWork = (c.chunking_version === 6 && c.embedding_model === 6) ||
+        (c.chunking_version === 7 && c.embedding_model === 7);
       if (p.id !== studyPublicationId || p.source_url !== studyPublicationUrl ||
           typeof c.book !== "string" || !Number.isSafeInteger(c.chapter) || (c.chapter as number) < 1 ||
-          c.parser_version !== 9 || c.chunking_version !== 6 || c.embedding_model !== 6) throw new Error("Invalid Study Resources work/locator");
-      key = `study/${c.book}/${c.chapter}`;
+          c.parser_version !== 9 || !versionedStudyWork) throw new Error("Invalid Study Resources work/locator");
+      key = `study/${c.book}/${c.chapter}/${c.chunking_version}`;
     } else {
       if (p.publication_type !== "byu_speech" || c.book !== null || c.chapter !== null) throw new Error("Unsupported work source");
       key = String(p.id);

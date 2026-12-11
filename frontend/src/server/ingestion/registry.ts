@@ -58,6 +58,8 @@ export const parsers = Object.freeze({
 });
 
 export const chunkers = Object.freeze({
+  7: Object.freeze({ source: "church_publication", separator: "\n\n",
+    rules: "Study Resources: one publication page per entry; repeat section and entry title plus heading context in every chunk; at most two whole paragraph-like units per chunk; table rows stay standalone; preserve all source units and anchors without overlap or truncation" }),
   6: Object.freeze({ source: "church_publication", separator: "\n\n",
     rules: "Semantic-v4 exact whole-unit 800-character groups, heading/kind boundaries; one labeled row per table chunk; full source heading prefix once; no overlaps or truncation" }),
   5: Object.freeze({ source: "church_publication", separator: "\n\n",
@@ -79,6 +81,9 @@ export const chunkers = Object.freeze({
 });
 
 export const embeddingConfigurations = Object.freeze({
+  7: Object.freeze({ provider: "OpenAI", model: "text-embedding-3-small", dimensions: 1536,
+    encoding_format: "float", maxInputTokens: 8000,
+    preprocessing: "Exact Study Resources entry chunk text: section title, entry title, heading context, and up to two whole paragraph-like units; standalone table rows; no further modification or truncation; reject empty/oversized inputs", revision: null }),
   6: Object.freeze({ provider: "OpenAI", model: "text-embedding-3-small", dimensions: 1536,
     encoding_format: "float", maxInputTokens: 8000,
     preprocessing: "Exact Study Resources semantic-v4 chunk text; source headings and primary table text with column context, without responsive duplicate card labels; reject empty/oversized inputs without alteration", revision: null }),

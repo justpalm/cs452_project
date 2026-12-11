@@ -16,25 +16,33 @@ Please please please focus on token saving. I want instructions, code and output
 
 On 2026-12-10 the user requested the linked Study Helps collection as one
 publication named **Study Resources**. This expands the earlier scope below
-for that collection only, not cross-reference destinations. All 14,499 Study
-Resources chunks remain stored; saved-vector SQL probes pass. The app's exact
-publication filter was corrected from `beta` to the live canonical `www` URL;
-"What is faith?" now retrieves Bible Dictionary and Guide to the Scriptures
-passages. The user deferred the proposed two-section/two-paragraph rebuild until
-after this retrieval fix is assessed. Preserve all current vectors and rows.
-See [checkpoint](./docs/study-resources.md).
-The user subsequently excluded maps and photographs entirely, including captions.
-The user later authorized resuming the complete bounded collection, real embeddings,
-and import/verification as Study Resources in the existing development Supabase
-project. Required source-filter/citation integration is included. Preserve paid
-checkpoints; do not fetch cross-reference destinations or repeat successful calls.
+for that collection only, not cross-reference destinations. The active database
+now retains only Bible Dictionary, Guide to the Scriptures, and JST: 2,342
+entries / 6,165 chunks (parser 9, chunker 7, embedding configuration 7). Each
+chunk repeats entry context and contains at most two whole paragraph-like units;
+table rows remain standalone. The canonical `www` publication filter is used,
+while citations retain verified `beta` URLs.
 
-The project's source corpus is limited to scriptures (the Standard Works) and
-BYU Speeches, as confirmed by the user on 2026-12-03. Use this scope for ingestion,
-retrieval, generation context, and source filters. General Conference, Church
-manuals, and other collections mentioned in earlier discussions are outside the
-current scope. See the user's confirmed authorization below for current source
-processing; do not infer authorization for new sources from a citation URL.
+The old 14,499 database chunks and three dependent citation links were removed
+after replacement verification. Keep the old source snapshots and paid vectors
+under ignored local `data/` for rollback. Scripture/BYU data is untouched. Hosted
+Faith-entry self-search and anchor resolution pass; the new index has not been
+retested with a fresh natural-language question embedding or answer generation.
+See [Study Resources status and workflow](./docs/study-resources.md).
+
+Maps and photographs, including captions, remain excluded. The bounded rebuild,
+real embeddings, import, verification, and removal of old Study Resources rows
+were explicitly authorized. Preserve all paid checkpoints; do not fetch
+cross-reference destinations or repeat successful calls.
+
+Except for the explicitly authorized Study Resources collection described above,
+the project's source corpus is limited to scriptures (the Standard Works) and
+BYU Speeches, as confirmed by the user on 2026-12-03. Use this scope for
+ingestion, retrieval, generation context, and source filters. General Conference,
+Church manuals, and other collections mentioned in earlier discussions are
+outside the current scope. See the user's confirmed authorization below for
+current source processing; do not infer authorization for new sources from a
+citation URL.
 
 ## AI collaboration
 

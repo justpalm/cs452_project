@@ -1,5 +1,33 @@
 # Development roadmap
 
+## Study Resources entry rebuild and cleanup — 2026-12-10
+
+- **Current milestone:** Milestones 3–4; bounded re-ingestion and retrieval
+  verification for the user-selected Study Resources sections.
+- **Completed work:** Prepared 2,342 Bible Dictionary / Guide to the Scriptures /
+  JST entries into 6,165 chunks (maximum two whole paragraph-like units, with
+  entry context and verified anchors). Generated 511,443 input tokens of new
+  vectors in 62 saved batches (estimated $0.01022886). Imported and verified all
+  chunks, then removed 14,499 old chunks and their three dependent citation links
+  in one guarded transaction. The saved message and answer remain; those three
+  source links were removed at the user's direction. Active database: seven
+  publications / 20,739 chunks. Scripture/BYU fingerprints are unchanged.
+- **Architectural decisions:** Keep one Study Resources publication; section slug
+  and entry ordinal remain in `book`/`chapter`, not scripture chapter/verse
+  numbers. Parser 9 remains unchanged; chunker and embedding configuration 7
+  define the new immutable entry format. Preserve old local snapshots/vectors;
+  only active database rows were pruned. The canonical `www` publication URL
+  differs from verified `beta` citation URLs.
+- **Validation:** Full frontend suite: 142 tests passed; typecheck and targeted
+  ESLint passed. Hosted `bd/faith` and `gs/faith` self-vector searches each
+  returned the exact chunk at similarity 1 and resolved to source anchors.
+- **Blockers:** A fresh natural-language question embedding against the rebuilt
+  index and answer generation were not run; broad retrieval/citation quality
+  remains unmeasured.
+- **Next steps:** Test natural-language Study Resources retrieval using an
+  existing cached question vector if available; continue evaluation without
+  repeating successful paid embedding calls.
+
 ## Study Resources retrieval URL correction — 2026-12-10
 
 - **Current milestone:** Milestone 4; validating natural-language retrieval.

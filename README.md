@@ -1,14 +1,14 @@
 # Gospel Library AI
 
-**Current storage (2026-12-10):** seven publications / 29,073 active chunks,
-including **Study Resources** (14,499 chunks; maps/photos excluded).
-Whole-work publications use chunk-level locators and `search_chunks`.
-Stored counts and saved-vector SQL probes passed. Study Resources search was
-returning no rows because the app's `beta` filter URL differed from the live
-publication's canonical `www` URL; after correction, “What is faith?” retrieved
-Bible Dictionary and Guide to the Scriptures entries. The full collection remains
-stored pending a decision on narrowing/re-chunking.
-See [Study Resources](docs/study-resources.md).
+**Current storage (2026-12-10):** seven publications / 20,739 active chunks,
+including **Study Resources** (6,165 chunks from Bible Dictionary, Guide to the
+Scriptures, and JST; maps/photos and other sections excluded).
+Study Resources chunks repeat their entry context and contain at most two whole
+paragraphs; table rows remain standalone. Exact Faith-entry vector searches and
+citations resolve for Bible Dictionary and Guide to the Scriptures. A prior
+natural-language “What is faith?” search also retrieved definitions after the
+canonical `www` publication-filter fix. See [Study Resources](docs/study-resources.md)
+for the rebuild, verification, and remaining evaluation limit.
 
 A source-grounded study application limited to the Standard Works, retained BYU
 Speeches and the specifically authorized Study Resources collection.
@@ -57,6 +57,7 @@ readiness and returns HTTP 503 when configuration, connectivity, or vector check
 At `/`, select any combination of the five Standard Works and the retained BYU
 speech and Study Resources, or keep all seven selected, then try one of:
 
+- Select **Study Resources** and ask “What is faith?”
 - "How does Moroni define charity as the pure love of Christ?"
 - "Can I experience joy while I am still experiencing sorrow?"
 - "How can following Jesus Christ change my heart?"

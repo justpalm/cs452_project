@@ -15,10 +15,10 @@ test('Study Resources source filter matches the live publication URL', () => {
   assert.equal(filter?.url, studyPublicationUrl);
 });
 
-function fixture() {
+function fixture(chunkerVersion = 6) {
   const text = 'Charity\n\nThe pure love of Christ.';
   const draft = { start_unit: 1, end_unit: 1, start_anchor: 'p1', end_anchor: 'p1', text };
-  const page = { path: 'gs/charity', title: 'Charity', book: 'gs', chapter: 1, htmlSha256: 'x',
+  const page = { path: 'gs/charity', title: 'Charity', book: 'gs', chapter: 1, chunkerVersion, htmlSha256: 'x',
     units: [{ number: 1, text: 'The pure love of Christ.', boundary: 'gs/charity/0', anchor: 'p1' }], chunks: [draft] };
   const sources = studySources({ pages: [page] });
   const { scripture_type, scripture_book, scripture_chapter_or_section, ...metadata } = studyMetadata;
@@ -26,7 +26,7 @@ function fixture() {
   const row = { publication: { ...metadata, id: studyPublicationId, created_at: studyCreatedAt },
     chunk: { id: '12345678-1234-1234-1234-123456789012', publication_id: studyPublicationId,
       book: 'gs', chapter: 1, start_unit: 1, end_unit: 1, start_anchor: 'p1', end_anchor: 'p1',
-      content_hash: hash(text), parser_version: 9, chunking_version: 6, embedding_model: 6,
+      content_hash: hash(text), parser_version: 9, chunking_version: chunkerVersion, embedding_model: chunkerVersion,
       created_at: studyCreatedAt, retired_at: null }, similarity: 1 };
   return { sources, row, text };
 }
@@ -40,6 +40,16 @@ test('whole-publication RPC row resolves to exact page text and source anchor', 
   assert.equal(resolved.citation.url, 'https://beta.churchofjesuschrist.org/study/scriptures/gs/charity?lang=eng#p1');
   assert.equal(resolved.title, 'Study Resources — Charity');
   assert.equal(resolved.source, 'church_publication');
+});
+
+test('entry-oriented version 7 chunks resolve without breaking retained version 6 rows', () => {
+  const { sources, row, text } = fixture(7);
+  const adapted = adaptWorkMatches([row], sources);
+  const matches = validateHostedMatches(adapted.rows, { sources: ['church_publication'] });
+  assert.equal(resolvePassage(matches[0], adapted.sources.get(row.chunk.id)).text, text);
+  assert.throws(() => adaptWorkMatches([{
+    ...row, chunk: { ...row.chunk, embedding_model: 6 },
+  }], sources), /Invalid Study Resources work/);
 });
 
 test('source filters and retained hashes reject cross-source or altered results', () => {
